@@ -16,6 +16,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -45,12 +48,18 @@ import io.github.rhlshlt.expensetracker.personal.CategoryChoices
 import io.github.rhlshlt.expensetracker.personal.ChipGroup
 import io.github.rhlshlt.expensetracker.personal.ChoiceChip
 import io.github.rhlshlt.expensetracker.personal.DateChoices
+import io.github.rhlshlt.expensetracker.personal.Destination
+import io.github.rhlshlt.expensetracker.personal.DestinationChoices
+import io.github.rhlshlt.expensetracker.personal.DestinationsViewModel
 import io.github.rhlshlt.expensetracker.personal.EditorScaffold
+import io.github.rhlshlt.expensetracker.personal.EntryDraft
+import io.github.rhlshlt.expensetracker.personal.MoveDialog
 import io.github.rhlshlt.expensetracker.personal.dayLabel
 import io.github.rhlshlt.expensetracker.ui.AmountText
 import kotlin.math.abs
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import io.github.rhlshlt.expensetracker.personal.R as PersonalR
 
 @Composable
 fun SharedExpenseScreen(
@@ -59,9 +68,12 @@ fun SharedExpenseScreen(
     onClose: () -> Unit,
     onDeleted: (String) -> Unit,
     onAddAccount: () -> Unit,
+    draft: EntryDraft? = null,
+    /** For a new expense: the user chose Personal (null) or another group. What they typed goes along. */
+    onMoveTo: ((groupId: String?, draft: EntryDraft) -> Unit)? = null,
 ) {
     val viewModel = koinViewModel<SharedExpenseViewModel> {
-        parametersOf(*listOfNotNull(groupId, expenseId).toTypedArray())
+        parametersOf(*listOfNotNull(groupId, expenseId, draft).toTypedArray())
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val haptics = LocalHapticFeedback.current
@@ -84,6 +96,10 @@ fun SharedExpenseScreen(
         return
     }
     val readOnly = state.readOnly
+    val destinations by koinViewModel<DestinationsViewModel>().destinations.collectAsStateWithLifecycle()
+    // Null: not moving. Empty: to Personal.
+    var moving by rememberSaveable { mutableStateOf<String?>(null) }
+    fun move(to: String) = onMoveTo?.invoke(to.ifEmpty { null }, EntryDraft(state.amount, state.title))
     EditorScaffold(
         title = stringResource(
             when {
@@ -97,7 +113,19 @@ fun SharedExpenseScreen(
         deleteLabel = if (state.isNew || readOnly != null) null else stringResource(R.string.expense_delete),
         onDelete = viewModel::delete,
         canSave = readOnly == null,
+        // Says where it goes, so nothing personal lands in a group by mistake.
+        saveLabel = if (state.isNew && state.groupName.isNotEmpty()) stringResource(R.string.save_to, state.groupName) else null,
     ) {
+        if (state.isLoaded && state.isNew && onMoveTo != null) {
+            DestinationChoices(destinations, selected = groupId) { to ->
+                val target = to.orEmpty()
+                when {
+                    to == groupId -> Unit
+                    state.amount.isNotBlank() || state.title.isNotBlank() -> moving = target
+                    else -> move(target)
+                }
+            }
+        }
         when {
             !state.isLoaded -> Unit
             readOnly != null -> ExpenseDetails(groupId, readOnly, state)
@@ -107,6 +135,22 @@ fun SharedExpenseScreen(
             }
         }
     }
+    moving?.let { to ->
+        MoveConfirm(to, destinations, onMove = {
+            moving = null
+            move(to)
+        }, onDismiss = { moving = null })
+    }
+}
+
+@Composable
+internal fun MoveConfirm(to: String, destinations: List<Destination>, onMove: () -> Unit, onDismiss: () -> Unit) {
+    MoveDialog(
+        to = destinations.find { it.id == to }?.name ?: stringResource(PersonalR.string.destination_personal),
+        kept = stringResource(R.string.destination_kept_group),
+        onMove = onMove,
+        onDismiss = onDismiss,
+    )
 }
 
 @Composable

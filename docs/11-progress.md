@@ -130,7 +130,7 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 | 1. Data model and permissions | Done (21 December 2026) |
 | 2. Members and invitations | Done (21 December 2026) |
 | 3. Group modes | Done (21 December 2026); fixes from the phone test on `fix/v2-feedback` |
-| 4. New Entry selector | Not started |
+| 4. New Entry selector | Written on `feat/v2-new-entry`; not built on GitHub yet |
 | 5. Recovery | Not started |
 | 6. Reports | Not started |
 | 7. Analytics | Not started |
@@ -178,6 +178,16 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
   - "Who are you?" and the group screen say the group is not on this phone yet, and why, instead of staying empty
   - a group that needs a newer app no longer holds up the user's own entries
   - a name typed in, or already in the group, is not suggested again, so the same person is not added twice
+
+**Phase 4: New Entry selector** (branch `feat/v2-new-entry`)
+- [x] "For": Personal, then the user's groups, on New Entry and on a group's expense form. Four groups show as chips, the rest under "More"
+- [x] New Entry starts at Personal; "Add expense" in a group starts at that group
+- [x] Choosing another destination keeps the amount and the note or title; if something was typed, the app asks first and says what stays behind (tags and account stay personal; who paid and the split stay in the group)
+- [x] The group form's button says where it saves: "Save to Goa trip"
+- [x] "Added by" on expenses (done in phase 1)
+- [x] Tests: two screen tests
+- [ ] Build passes on GitHub
+- [ ] Tried on the phone
 
 ### Version 1, later phases
 - [ ] **Phase 6, receipts:** postponed. Decide at the end whether the app gets pictures of bills at all (**you**). See the [plan](12-receipts-plan.md)

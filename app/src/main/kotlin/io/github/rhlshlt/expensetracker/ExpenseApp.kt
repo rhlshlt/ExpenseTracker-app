@@ -72,6 +72,7 @@ import io.github.rhlshlt.expensetracker.personal.CategoriesScreen
 import io.github.rhlshlt.expensetracker.personal.CategoryEditorScreen
 import io.github.rhlshlt.expensetracker.personal.EntriesScreen
 import io.github.rhlshlt.expensetracker.personal.EntriesTarget
+import io.github.rhlshlt.expensetracker.personal.EntryDraft
 import io.github.rhlshlt.expensetracker.personal.EntryEditorScreen
 import io.github.rhlshlt.expensetracker.personal.ExportScreen
 import io.github.rhlshlt.expensetracker.personal.HomeScreen
@@ -113,7 +114,13 @@ internal data class GroupEditorKey(val id: String? = null) : NavKey
 
 /** [id] is null when adding. */
 @Serializable
-internal data class SharedExpenseKey(val groupId: String, val id: String? = null) : NavKey
+internal data class SharedExpenseKey(
+    val groupId: String,
+    val id: String? = null,
+    /** What was typed before choosing this group in New Entry. */
+    val draftAmount: String = "",
+    val draftTitle: String = "",
+) : NavKey
 
 /** With [memberId], an invitation for that person only. */
 @Serializable
@@ -149,9 +156,9 @@ internal data class SettlementKey(
     val paise: Long = 0,
 ) : NavKey
 
-/** [id] is null when adding. */
+/** [id] is null when adding. The draft is what was typed in a group's form before choosing Personal. */
 @Serializable
-internal data class EntryEditorKey(val id: String? = null) : NavKey
+internal data class EntryEditorKey(val id: String? = null, val draftAmount: String = "", val draftTitle: String = "") : NavKey
 
 /** A new entry with what was found in a bank message. The date is ISO text. */
 @Serializable
@@ -369,6 +376,8 @@ private fun MainScreens(
                     onClose = backStack::close,
                     onDeleted = { id -> offerUndo { viewModel.restoreGroupRecord(id) } },
                     onAddAccount = { backStack.open(AccountEditorKey()) },
+                    draft = EntryDraft(key.draftAmount, key.draftTitle).takeIf { !it.isEmpty },
+                    onMoveTo = { groupId, draft -> backStack.switchEntry(groupId, draft) },
                 )
             }
             entry<InviteKey> { key -> InviteScreen(key.groupId, key.groupName, backStack::close, key.memberId, key.memberName) }
@@ -435,6 +444,8 @@ private fun MainScreens(
                     onDeleted = { id -> offerUndo { viewModel.restoreEntry(id) } },
                     onAddAccount = { backStack.open(AccountEditorKey()) },
                     onAddCategory = { backStack.open(CategoryEditorKey(null, it)) },
+                    draft = EntryDraft(key.draftAmount, key.draftTitle).takeIf { !it.isEmpty },
+                    onMoveTo = { groupId, draft -> backStack.switchEntry(groupId, draft) },
                 )
             }
             entry<MessageKey> { key ->
@@ -561,6 +572,18 @@ internal fun MutableList<NavKey>.showTab(key: NavKey) {
 /** Ignores a second tap on something that is already opening. */
 internal fun MutableList<NavKey>.open(key: NavKey) {
     if (last() != key) add(key)
+}
+
+/** Replaces the open entry form with the one for [groupId], or Personal for null, keeping what was typed. */
+internal fun MutableList<NavKey>.switchEntry(groupId: String?, draft: EntryDraft) {
+    close()
+    open(
+        if (groupId == null) {
+            EntryEditorKey(draftAmount = draft.amount, draftTitle = draft.title)
+        } else {
+            SharedExpenseKey(groupId, draftAmount = draft.amount, draftTitle = draft.title)
+        },
+    )
 }
 
 /** Never removes the last screen, even if a screen asks to close twice. */

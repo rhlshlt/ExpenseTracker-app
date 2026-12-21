@@ -124,6 +124,43 @@ class GroupScreensTest {
     }
 
     @Test
+    fun `a new entry can go to a group, taking what was typed along`() {
+        runBlocking { groups.addExamples() }
+        start()
+        compose.onNodeWithContentDescription("Add expense").performClick()
+        button("Personal").assertIsSelected()
+        field("Amount").performTextInput("250")
+        field("Description (optional)").performTextInput("Snacks")
+        button("Goa trip").performClick()
+        compose.onNodeWithText("Move what you typed to Goa trip?").assertIsDisplayed()
+        button("Move").performClick()
+        compose.waitForIdle()
+
+        button("Goa trip").assertIsSelected()
+        field("Total").assertTextContains("250")
+        button("Save to Goa trip").performClick()
+        compose.waitForIdle()
+        val added = groups.expenses.value.single { it.title == "Snacks" }
+        assertEquals("goa", added.groupId)
+        assertEquals(250_00L, added.totalPaise)
+    }
+
+    @Test
+    fun `adding from a group starts there, and can go back to personal`() {
+        runBlocking { groups.addExamples() }
+        start()
+        button("Flat").performClick()
+        compose.onNodeWithContentDescription("Add expense").performClick()
+        button("Flat").assertIsSelected()
+        button("Save to Flat").assertExists()
+
+        button("Personal").performClick()
+        compose.waitForIdle()
+        button("Personal").assertIsSelected()
+        field("Description (optional)").assertExists()
+    }
+
+    @Test
     fun `amounts that do not add up are not saved`() {
         runBlocking { groups.addExamples() }
         start()

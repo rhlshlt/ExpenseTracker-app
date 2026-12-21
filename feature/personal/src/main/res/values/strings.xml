@@ -294,4 +294,10 @@
     <string name="message_account">No account has the digits %s. Choose the right one, or add these digits to an account.</string>
     <string name="detection">Notice bank messages</string>
     <string name="detection_details">Offers to add a payment when its message arrives</string>
+    <string name="destination_label">For</string>
+    <string name="destination_personal">Personal</string>
+    <string name="destination_more">More</string>
+    <string name="destination_move_title">Move what you typed to %s?</string>
+    <string name="destination_move">Move</string>
+    <string name="destination_kept_personal">The amount and the note go along. Tags and the account stay personal.</string>
 </resources>

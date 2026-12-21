@@ -294,4 +294,10 @@
     <string name="message_account">किसी खाते में अंक %s नहीं हैं। सही खाता चुनें, या ये अंक किसी खाते में जोड़ें।</string>
     <string name="detection">बैंक संदेश पहचानें</string>
     <string name="detection_details">भुगतान का संदेश आने पर उसे जोड़ने के लिए पूछता है</string>
+    <string name="destination_label">किसके लिए</string>
+    <string name="destination_personal">निजी</string>
+    <string name="destination_more">और</string>
+    <string name="destination_move_title">जो लिखा है उसे %s में ले जाएँ?</string>
+    <string name="destination_move">ले जाएँ</string>
+    <string name="destination_kept_personal">रकम और नोट साथ जाएँगे। टैग और खाता निजी रहेंगे।</string>
 </resources>

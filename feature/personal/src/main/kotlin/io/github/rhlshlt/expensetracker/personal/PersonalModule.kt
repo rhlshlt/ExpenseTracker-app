@@ -8,7 +8,15 @@ val personalModule = module {
     viewModel { HomeViewModel(get(), get()) }
     viewModel { parameters -> EntriesViewModel(get(), parameters.getOrNull()) }
     viewModel { AnalyticsViewModel(get(), get()) }
-    viewModel { parameters -> EntryEditorViewModel(parameters.getOrNull<String>(), get(), message = parameters.getOrNull<BankMessage>()) }
+    viewModel { parameters ->
+        EntryEditorViewModel(
+            parameters.getOrNull<String>(),
+            get(),
+            message = parameters.getOrNull<BankMessage>(),
+            draft = parameters.getOrNull<EntryDraft>(),
+        )
+    }
+    viewModel { DestinationsViewModel(get()) }
     viewModel { parameters -> AccountEditorViewModel(parameters.getOrNull(), get()) }
     viewModel { CategoriesViewModel(get()) }
     viewModel { BackupViewModel(get()) }
