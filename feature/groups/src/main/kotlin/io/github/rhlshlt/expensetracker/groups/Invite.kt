@@ -4,18 +4,12 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
-import android.graphics.Bitmap
 import android.os.PersistableBundle
 import androidx.annotation.StringRes
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -23,32 +17,22 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.FilterQuality
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.core.graphics.createBitmap
-import androidx.core.graphics.set
 import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
-import com.google.zxing.BarcodeFormat
-import com.google.zxing.EncodeHintType
-import com.google.zxing.qrcode.QRCodeWriter
 import io.github.rhlshlt.expensetracker.data.InviteException
 import io.github.rhlshlt.expensetracker.data.InviteProblem
 import io.github.rhlshlt.expensetracker.data.InviteRepository
 import io.github.rhlshlt.expensetracker.ui.ListScaffold
+import io.github.rhlshlt.expensetracker.ui.QrCode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -156,31 +140,6 @@ internal fun ProblemText(problem: InviteProblem, @StringRes notAdmin: Int = R.st
     )
 }
 
-/** Black on white in both themes, because scanners read that best. */
-@Composable
-private fun QrCode(text: String, description: String) {
-    val image = remember(text) { qrBitmap(text).asImageBitmap() }
-    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Image(
-            bitmap = image,
-            contentDescription = description,
-            modifier = Modifier
-                .size(240.dp)
-                .background(Color.White, RoundedCornerShape(12.dp))
-                .padding(12.dp),
-            filterQuality = FilterQuality.None,
-        )
-    }
-}
-
-private fun qrBitmap(text: String): Bitmap {
-    val matrix = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, 0, 0, mapOf(EncodeHintType.MARGIN to 0))
-    val bitmap = createBitmap(matrix.width, matrix.height)
-    for (y in 0 until matrix.height) {
-        for (x in 0 until matrix.width) bitmap[x, y] = if (matrix[x, y]) android.graphics.Color.BLACK else android.graphics.Color.WHITE
-    }
-    return bitmap
-}
 
 /** Opens the user's own email app, so the invitation comes from their own address and costs nothing. */
 private fun email(context: Context, subject: String, message: String) {

@@ -24,6 +24,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -33,9 +34,15 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.credentials.CreatePasswordRequest
+import androidx.credentials.CredentialManager
+import androidx.credentials.exceptions.CreateCredentialException
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import io.github.rhlshlt.expensetracker.data.AccountException
 import io.github.rhlshlt.expensetracker.data.AccountProblem
 import io.github.rhlshlt.expensetracker.data.AccountRepository
@@ -46,7 +53,10 @@ import io.github.rhlshlt.expensetracker.data.SyncState
 import io.github.rhlshlt.expensetracker.data.SyncStatus
 import io.github.rhlshlt.expensetracker.domain.RecoveryCode
 import io.github.rhlshlt.expensetracker.ui.ListScaffold
+import io.github.rhlshlt.expensetracker.ui.QrCode
 import io.github.rhlshlt.expensetracker.ui.RecoveryCodeField
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -54,6 +64,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 import org.koin.compose.viewmodel.koinViewModel
 
 enum class AccountMessage(internal val text: Int) {
@@ -63,6 +74,14 @@ enum class AccountMessage(internal val text: Int) {
     NotACode(R.string.recovery_not_a_code),
     WrongCode(R.string.recovery_wrong),
     CodeSaved(R.string.recovery_saved),
+    NotATransfer(R.string.transfer_not_a_code),
+    TransferExpired(R.string.transfer_expired),
+    PhoneAdded(R.string.transfer_done),
+    KeySent(R.string.transfer_sent),
+    SavedToPasswords(R.string.recovery_saved_password),
+    ;
+
+    internal val isGood: Boolean get() = this in setOf(CodeSaved, PhoneAdded, KeySent, SavedToPasswords)
 }
 
 /** The recovery code is only ever kept here, in memory, and is gone when the screen closes. */
@@ -71,6 +90,8 @@ data class AccountScreenState(
     val message: AccountMessage? = null,
     /** Shown until the user proves it was written down. */
     val newCode: RecoveryCode? = null,
+    /** Shown as a QR code while this phone waits for the key from another phone. Holds nothing secret. */
+    val transferCode: String? = null,
 )
 
 class AccountViewModel(private val repository: AccountRepository, private val sync: SyncRepository) : ViewModel() {
@@ -120,7 +141,38 @@ class AccountViewModel(private val repository: AccountRepository, private val sy
 
     fun syncNow() = work { sync.syncNow() }
 
-    fun signOut() = work { repository.signOut() }
+    /** Keeps the key on this phone unless [removeKeys], so signing in again needs no recovery code. */
+    fun signOut(removeKeys: Boolean = false) = work { repository.signOut(removeKeys) }
+
+    fun startTransfer() = work {
+        val code = repository.startTransfer()
+        mutableState.update { it.copy(transferCode = code) }
+    }
+
+    fun stopTransfer() = mutableState.update { it.copy(transferCode = null) }
+
+    /** Asks once whether the other phone sent the key. True when there is nothing more to wait for. */
+    suspend fun pollTransfer(): Boolean = try {
+        val isDone = repository.takeTransfer()
+        if (isDone) {
+            mutableState.update { it.copy(transferCode = null, message = AccountMessage.PhoneAdded) }
+            sync.syncNow()
+        }
+        isDone
+    } catch (e: AccountException) {
+        // Offline for a moment: keep asking.
+        if (e.problem != AccountProblem.Offline) expireTransfer()
+        e.problem != AccountProblem.Offline
+    }
+
+    fun expireTransfer() = mutableState.update { it.copy(transferCode = null, message = AccountMessage.TransferExpired) }
+
+    fun sendTransfer(code: String) = work {
+        repository.sendTransfer(code)
+        mutableState.update { it.copy(message = AccountMessage.KeySent) }
+    }
+
+    fun savedToPasswords() = mutableState.update { it.copy(message = AccountMessage.SavedToPasswords) }
 
     fun deleteAccount() = work { repository.deleteAccount() }
 
@@ -134,6 +186,7 @@ class AccountViewModel(private val repository: AccountRepository, private val sy
                 val message = when (e.problem) {
                     AccountProblem.Offline -> AccountMessage.Offline
                     AccountProblem.Rejected -> AccountMessage.Rejected
+                    AccountProblem.NotATransfer -> AccountMessage.NotATransfer
                 }
                 mutableState.update { it.copy(message = message) }
             } finally {
@@ -156,7 +209,7 @@ fun AccountScreen(
     ListScaffold(stringResource(R.string.account), onClose) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             state.message?.let {
-                val isGood = it == AccountMessage.CodeSaved
+                val isGood = it.isGood
                 Text(
                     text = stringResource(it.text),
                     color = if (isGood) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
@@ -170,14 +223,17 @@ fun AccountScreen(
                 AccountStatus.SignedOut -> SignIn(state.isBusy, askGoogle, viewModel::signIn)
                 is AccountStatus.SignedIn -> {
                     Text(stringResource(R.string.account_signed_in, current.email))
+                    val transferCode = state.transferCode
                     when {
-                        newCode != null -> NewCode(newCode, state.isBusy, viewModel)
+                        newCode != null -> NewCode(newCode, current.email, state.isBusy, viewModel)
                         current.keys == KeyStatus.Unknown -> CheckKeys(state.isBusy, viewModel::checkKeys)
                         current.keys == KeyStatus.NeedsNewCode -> Introduction(viewModel::createCode)
-                        current.keys == KeyStatus.NeedsExistingCode -> ExistingCode(state.isBusy, viewModel::unlock)
+                        current.keys == KeyStatus.NeedsExistingCode && transferCode != null -> Transfer(transferCode, viewModel)
+                        current.keys == KeyStatus.NeedsExistingCode ->
+                            ExistingCode(state.isBusy, viewModel::unlock, onUseOtherPhone = viewModel::startTransfer)
                         else -> SyncCard(syncStatus, state.isBusy, viewModel::syncNow)
                     }
-                    if (newCode == null) AccountActions(current.keys, state.isBusy, viewModel)
+                    if (newCode == null && transferCode == null) AccountActions(current.keys, state.isBusy, viewModel)
                 }
             }
         }
@@ -246,7 +302,7 @@ private fun Introduction(onCreate: () -> Unit) {
 
 /** Saved only after two parts are typed back, because a code nobody wrote down protects nothing. */
 @Composable
-private fun NewCode(code: RecoveryCode, isBusy: Boolean, viewModel: AccountViewModel) {
+private fun NewCode(code: RecoveryCode, email: String, isBusy: Boolean, viewModel: AccountViewModel) {
     BlockScreenshots()
     var second by remember(code) { mutableStateOf("") }
     var fifth by remember(code) { mutableStateOf("") }
@@ -261,6 +317,7 @@ private fun NewCode(code: RecoveryCode, isBusy: Boolean, viewModel: AccountViewM
         )
     }
     Text(stringResource(R.string.recovery_warning), style = MaterialTheme.typography.titleSmall)
+    SaveToPasswords(code, email, onSaved = viewModel::savedToPasswords)
     Text(stringResource(R.string.recovery_confirm))
     CodeField(stringResource(R.string.recovery_group, 2), second, { second = it }, isWrong)
     CodeField(stringResource(R.string.recovery_group, 5), fifth, { fifth = it }, isWrong)
@@ -276,7 +333,7 @@ private fun NewCode(code: RecoveryCode, isBusy: Boolean, viewModel: AccountViewM
 }
 
 @Composable
-private fun ExistingCode(isBusy: Boolean, onUnlock: (String) -> Unit) {
+private fun ExistingCode(isBusy: Boolean, onUnlock: (String) -> Unit, onUseOtherPhone: () -> Unit) {
     BlockScreenshots()
     var text by remember { mutableStateOf("") }
     Text(stringResource(R.string.recovery_enter_title), style = MaterialTheme.typography.titleLarge)
@@ -285,7 +342,92 @@ private fun ExistingCode(isBusy: Boolean, onUnlock: (String) -> Unit) {
     Button(onClick = { onUnlock(text) }, Modifier.fillMaxWidth(), enabled = !isBusy && text.isNotBlank()) {
         Text(stringResource(R.string.recovery_unlock))
     }
+    OutlinedButton(onClick = onUseOtherPhone, Modifier.fillMaxWidth(), enabled = !isBusy) {
+        Text(stringResource(R.string.transfer_use_other_phone))
+    }
     Text(stringResource(R.string.recovery_lost), color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+/** On the new phone: a code for the other phone to scan, while waiting for the key to arrive. */
+@Composable
+private fun Transfer(code: String, viewModel: AccountViewModel) {
+    LaunchedEffect(code) {
+        val until = System.currentTimeMillis() + TRANSFER_MINUTES * 60_000L
+        while (System.currentTimeMillis() < until) {
+            delay(TRANSFER_POLL)
+            if (viewModel.pollTransfer()) return@LaunchedEffect
+        }
+        viewModel.expireTransfer()
+    }
+    Text(stringResource(R.string.transfer_title), style = MaterialTheme.typography.titleLarge)
+    Text(stringResource(R.string.transfer_steps))
+    QrCode(code, stringResource(R.string.transfer_qr))
+    CircularProgressIndicator()
+    TextButton(onClick = viewModel::stopTransfer) { Text(stringResource(R.string.transfer_code_instead)) }
+}
+
+/** On a phone that is ready: scans the new phone's code and, after asking, sends it the key. */
+@Composable
+private fun AddPhone(isBusy: Boolean, onSend: (String) -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var scanned by remember { mutableStateOf<String?>(null) }
+    OutlinedButton(
+        onClick = {
+            scope.launch {
+                val options = GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build()
+                // Cancelling, or a phone without Google's scanner, simply leaves the screen as it was.
+                scanned = try {
+                    GmsBarcodeScanning.getClient(context, options).startScan().await().rawValue
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    null
+                }
+            }
+        },
+        modifier = Modifier.fillMaxWidth(),
+        enabled = !isBusy,
+    ) { Text(stringResource(R.string.transfer_add_phone)) }
+    scanned?.let { code ->
+        AlertDialog(
+            onDismissRequest = { scanned = null },
+            title = { Text(stringResource(R.string.transfer_send_title)) },
+            text = { Text(stringResource(R.string.transfer_send_message)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        scanned = null
+                        onSend(code)
+                    },
+                ) { Text(stringResource(R.string.transfer_send)) }
+            },
+            dismissButton = { TextButton(onClick = { scanned = null }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+}
+
+/** The code in Google Password Manager, so a new phone can find it. Asks Android, which asks the user. */
+@Composable
+private fun SaveToPasswords(code: RecoveryCode, email: String, onSaved: () -> Unit) {
+    val activity = LocalActivity.current ?: return
+    val scope = rememberCoroutineScope()
+    OutlinedButton(
+        onClick = {
+            scope.launch {
+                try {
+                    CredentialManager.create(activity).createCredential(
+                        activity,
+                        CreatePasswordRequest(id = "EvenUp recovery code ($email)", password = code.groups.joinToString("-")),
+                    )
+                    onSaved()
+                } catch (_: CreateCredentialException) {
+                    // Declined, or no password manager: the user still writes it down.
+                }
+            }
+        },
+        modifier = Modifier.fillMaxWidth(),
+    ) { Text(stringResource(R.string.recovery_save_password)) }
 }
 
 /** One part of a new code, typed back as a check. */
@@ -321,8 +463,30 @@ private fun AccountActions(keys: KeyStatus, isBusy: Boolean, viewModel: AccountV
             Text(stringResource(R.string.recovery_new))
         }
     }
-    OutlinedButton(onClick = viewModel::signOut, Modifier.fillMaxWidth(), enabled = !isBusy) {
+    if (keys == KeyStatus.Ready) AddPhone(isBusy, viewModel::sendTransfer)
+    var isConfirmingRemove by remember { mutableStateOf(false) }
+    OutlinedButton(onClick = { viewModel.signOut() }, Modifier.fillMaxWidth(), enabled = !isBusy) {
         Text(stringResource(R.string.account_sign_out))
+    }
+    Text(stringResource(R.string.account_sign_out_details), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    TextButton(onClick = { isConfirmingRemove = true }, Modifier.fillMaxWidth(), enabled = !isBusy) {
+        Text(stringResource(R.string.account_sign_out_remove))
+    }
+    if (isConfirmingRemove) {
+        AlertDialog(
+            onDismissRequest = { isConfirmingRemove = false },
+            title = { Text(stringResource(R.string.account_sign_out_remove_title)) },
+            text = { Text(stringResource(R.string.account_sign_out_remove_message)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        isConfirmingRemove = false
+                        viewModel.signOut(removeKeys = true)
+                    },
+                ) { Text(stringResource(R.string.account_remove)) }
+            },
+            dismissButton = { TextButton(onClick = { isConfirmingRemove = false }) { Text(stringResource(R.string.cancel)) } },
+        )
     }
     TextButton(onClick = { isConfirmingDelete = true }, Modifier.fillMaxWidth(), enabled = !isBusy) {
         Text(stringResource(R.string.account_delete), color = MaterialTheme.colorScheme.error)
@@ -357,3 +521,7 @@ private fun BlockScreenshots() {
         onDispose { if (!wasBlocked) window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
     }
 }
+
+/** A transfer works for 10 minutes; the phone asks every 3 seconds. */
+private const val TRANSFER_MINUTES = 10
+private const val TRANSFER_POLL = 3_000L

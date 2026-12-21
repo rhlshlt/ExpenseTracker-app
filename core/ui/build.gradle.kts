@@ -26,6 +26,9 @@ dependencies {
     api(platform(libs.compose.bom))
     api(libs.compose.material3)
     api(libs.compose.ui)
+    implementation(libs.core.ktx)
+    // Draws QR codes: invitations, and adding a phone.
+    implementation(libs.zxing)
 
     testImplementation(libs.junit)
 }
