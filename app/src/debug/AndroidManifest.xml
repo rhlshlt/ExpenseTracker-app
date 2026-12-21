@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Only in the test version. In India, Play Protect can refuse to install an app from outside the
+    Play Store if it merely declares notification access, so the version for friends leaves it out.
+    Without this service the app hides the setting.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- To find out which app receives text messages. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="smsto" />
+        </intent>
+        <intent>
+            <action android:name="android.provider.Telephony.SMS_DELIVER" />
+        </intent>
+    </queries>
+
+    <application>
+        <service
+            android:name=".MessageListener"
+            android:exported="true"
+            android:label="@string/detection_service"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+            <!-- Music, downloads and the like are never delivered. -->
+            <meta-data
+                android:name="android.service.notification.disabled_filter_types"
+                android:value="ongoing" />
+        </service>
+    </application>
+</manifest>

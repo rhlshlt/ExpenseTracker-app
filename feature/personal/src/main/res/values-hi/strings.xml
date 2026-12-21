@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_title">होम</string>
+    <string name="home_spent_this_month">इस महीने का खर्च</string>
+    <string name="home_recent">हाल के</string>
+    <string name="home_see_all">सभी देखें</string>
+    <string name="home_no_entries">अपना पहला खर्च जोड़ने के लिए + दबाएँ।</string>
+
+    <string name="entries_title">लेन-देन</string>
+    <string name="entries_empty_title">अभी कोई लेन-देन नहीं</string>
+    <string name="entries_empty_message">आपके खर्च और आय यहाँ दिखाई देंगे।</string>
+
+    <string name="analytics_title">विश्लेषण</string>
+    <string name="analytics_empty_title">अभी दिखाने के लिए कुछ नहीं</string>
+    <string name="analytics_empty_message">कुछ लेन-देन जोड़ें और देखें कि पैसा कहाँ जाता है।</string>
+
+    <string name="entry_add">लेन-देन जोड़ें</string>
+    <string name="entry_edit">लेन-देन बदलें</string>
+    <string name="entry_delete">लेन-देन हटाएँ</string>
+    <string name="entry_kind">यह क्या है?</string>
+    <string name="entry_type_expense">खर्च</string>
+    <string name="entry_type_income">आय</string>
+    <string name="entry_type_refund">रिफ़ंड</string>
+    <string name="entry_type_transfer">ट्रांसफ़र</string>
+    <string name="entry_description">विवरण (वैकल्पिक)</string>
+    <string name="amount">राशि</string>
+    <string name="amount_missing">राशि डालें</string>
+    <string name="category">श्रेणी</string>
+    <string name="date">तारीख</string>
+    <string name="date_other">दूसरी तारीख</string>
+    <string name="today">आज</string>
+    <string name="yesterday">कल</string>
+
+    <string name="accounts">खाते</string>
+    <string name="account_add">खाता जोड़ें</string>
+    <string name="account_edit">खाता बदलें</string>
+    <string name="account_remove">खाता हटाएँ</string>
+    <string name="account_remove_message">आप इस खाते में नए लेन-देन नहीं जोड़ पाएँगे। पहले से जोड़े गए लेन-देन आपके इतिहास में बने रहेंगे।</string>
+    <string name="account_paid_from">कहाँ से चुकाया</string>
+    <string name="account_received_in">कहाँ मिला</string>
+    <string name="account_from">कहाँ से</string>
+    <string name="account_to">कहाँ</string>
+    <string name="account_missing">खाता चुनें</string>
+    <string name="account_type">प्रकार</string>
+    <string name="account_type_cash">नकद</string>
+    <string name="account_type_bank">बैंक</string>
+    <string name="account_type_wallet">वॉलेट</string>
+    <string name="account_type_credit">क्रेडिट कार्ड</string>
+    <string name="account_name_hint">जैसे, आपके बैंक का नाम</string>
+    <string name="account_starting_balance">शुरुआती बैलेंस (वैकल्पिक)</string>
+    <string name="account_starting_debt">पहले से बकाया राशि (वैकल्पिक)</string>
+    <string name="account_starting_hint">यह यहाँ कोई भी लेन-देन जोड़ने से पहले की राशि है। मौजूदा बैलेंस ऐप खुद निकालता है।</string>
+    <string name="account_digits">खाते या कार्ड के आखिरी अंक (वैकल्पिक)</string>
+    <string name="account_digits_hint">जैसे बैंक के संदेशों में दिखते हैं, ताकि साझा किया संदेश इस खाते को पहचान ले</string>
+
+    <string name="categories">श्रेणियाँ</string>
+    <string name="categories_details">अपनी श्रेणियाँ जोड़ें और पहले से मौजूद देखें</string>
+    <string name="category_add">नई श्रेणी</string>
+    <string name="category_edit">श्रेणी बदलें</string>
+    <string name="category_remove">श्रेणी हटाएँ</string>
+    <string name="category_remove_message">आप यह श्रेणी अब नहीं चुन पाएँगे। जिन लेन-देन में यह पहले से है, उनमें बनी रहेगी।</string>
+    <string name="category_kind">किसके लिए</string>
+    <string name="built_in">पहले से मौजूद</string>
+    <string name="icon">आइकन</string>
+    <string name="icon_position">आइकन %2$d में से %1$d</string>
+    <string name="color">रंग</string>
+    <string name="color_position">रंग %2$d में से %1$d</string>
+
+    <string name="tags">टैग</string>
+    <string name="tag_new">नया टैग (वैकल्पिक)</string>
+    <string name="tag_add">टैग जोड़ें</string>
+
+    <string name="filter_search">खोजें</string>
+    <string name="filter_clear_search">खोज मिटाएँ</string>
+    <string name="filters">फ़िल्टर</string>
+    <string name="filters_count">फ़िल्टर (%d)</string>
+    <string name="filters_clear">सब हटाएँ</string>
+    <string name="filters_show">नतीजे दिखाएँ</string>
+    <string name="filter_kind">प्रकार</string>
+    <string name="filter_account">खाता</string>
+    <string name="filter_this_month">इस महीने</string>
+    <string name="filter_last_month">पिछले महीने</string>
+    <string name="filter_this_year">इस साल</string>
+    <string name="filter_dates">तारीखें चुनें</string>
+    <string name="filter_amount_min">कम से कम</string>
+    <string name="filter_amount_max">ज़्यादा से ज़्यादा</string>
+    <string name="filter_none_title">कुछ नहीं मिला</string>
+    <string name="filter_none_message">कम शब्द या फ़िल्टर आज़माएँ।</string>
+    <plurals name="filter_results">
+        <item quantity="one">%d लेन-देन</item>
+        <item quantity="other">%d लेन-देन</item>
+    </plurals>
+    <string name="filter_spent">खर्च</string>
+
+    <string name="home_coming_up">आने वाले</string>
+    <string name="tomorrow">आने वाला कल</string>
+    <string name="due_title">%s का समय हो गया</string>
+    <string name="due_add">जोड़ें</string>
+    <string name="due_skip">छोड़ें</string>
+
+    <string name="recurring">बार-बार होने वाले लेन-देन</string>
+    <string name="recurring_details">किराया, सब्सक्रिप्शन, वेतन</string>
+    <string name="recurring_empty_title">अभी कुछ नहीं दोहराया जाता</string>
+    <string name="recurring_empty_message">किराया, सब्सक्रिप्शन या वेतन एक बार जोड़ें, ऐप याद रखेगा।</string>
+    <string name="recurring_add">नया दोहराने वाला लेन-देन</string>
+    <string name="recurring_edit">दोहराने वाला लेन-देन बदलें</string>
+    <string name="recurring_remove">दोहराने वाला लेन-देन हटाएँ</string>
+    <string name="recurring_remove_message">यह अब नहीं दोहराया जाएगा। पहले से जोड़े गए लेन-देन बने रहेंगे।</string>
+    <string name="recurring_name_hint">जैसे, किराया</string>
+    <string name="recurring_next_date">अगली तारीख</string>
+    <string name="recurring_when_due">समय आने पर</string>
+    <string name="recurring_ask">पहले मुझसे पूछें</string>
+    <string name="recurring_automatic">अपने आप जोड़ें</string>
+    <string name="recurring_ends">समाप्ति</string>
+    <string name="recurring_never">कभी नहीं</string>
+    <string name="recurring_end_date">तारीख चुनें</string>
+    <string name="recurring_finished">समाप्त</string>
+    <string name="repeat">कब दोहराएँ</string>
+    <string name="repeat_daily">हर दिन</string>
+    <string name="repeat_weekly">हर हफ़्ते</string>
+    <string name="repeat_two_weeks">हर 2 हफ़्ते</string>
+    <string name="repeat_monthly">हर महीने</string>
+    <string name="repeat_three_months">हर 3 महीने</string>
+    <string name="repeat_six_months">हर 6 महीने</string>
+    <string name="repeat_yearly">हर साल</string>
+
+    <string name="budgets">बजट</string>
+    <string name="budgets_details">महीने की सीमा, कुल और श्रेणी के अनुसार</string>
+    <string name="budgets_hint">बजट हर महीने लागू रहता है, जब तक आप उसे न बदलें।</string>
+    <string name="budget_whole_month">पूरा महीना</string>
+    <string name="budget_by_category">श्रेणी के अनुसार</string>
+    <string name="budget_set">तय करें</string>
+    <string name="budget_amount">हर महीने की राशि</string>
+    <string name="budget_remove">बजट हटाएँ</string>
+    <string name="budget_left">%s बाकी</string>
+    <string name="budget_close">लगभग खत्म: %s बाकी</string>
+    <string name="budget_over">बजट से %s ज़्यादा</string>
+
+    <string name="deleted">हाल ही में हटाए गए</string>
+    <string name="deleted_details">हटाए गए लेन-देन वापस लाएँ</string>
+    <string name="deleted_empty_title">यहाँ कुछ नहीं है</string>
+    <plurals name="deleted_hint">
+        <item quantity="one">हटाए गए लेन-देन यहाँ %d दिन रहते हैं, फिर हमेशा के लिए हट जाते हैं।</item>
+        <item quantity="other">हटाए गए लेन-देन यहाँ %d दिन रहते हैं, फिर हमेशा के लिए हट जाते हैं।</item>
+    </plurals>
+    <string name="restore">वापस लाएँ</string>
+
+    <string name="analytics_no_spending">इस महीने कोई खर्च नहीं।</string>
+    <string name="month_previous">पिछला महीना</string>
+    <string name="month_next">अगला महीना</string>
+    <string name="this_week">इस हफ़्ते</string>
+    <string name="compare_more">%2$s से %1$s ज़्यादा</string>
+    <string name="compare_less">%2$s से %1$s कम</string>
+    <string name="compare_same">%s के बराबर</string>
+    <string name="compare_month">उससे पिछले महीने के खर्च</string>
+    <string name="compare_month_so_far">पिछले महीने इसी दिन तक के खर्च</string>
+    <string name="compare_week">पिछले हफ़्ते इसी दिन तक के खर्च</string>
+    <string name="daily_title">हर दिन का खर्च</string>
+    <string name="daily_description">महीने के हर दिन का खर्च। सबसे ज़्यादा %1$s को %2$s था।</string>
+    <string name="show_entries">लेन-देन दिखाएँ</string>
+    <string name="by_category_title">पैसा कहाँ गया</string>
+    <string name="income_title">आय और खर्च</string>
+    <string name="income_description">छह महीनों की आय और खर्च। आँकड़े नीचे दिए गए हैं।</string>
+    <string name="numbers_show">सभी महीने दिखाएँ</string>
+    <string name="numbers_hide">एक महीना दिखाएँ</string>
+    <string name="left_over">बचा हुआ</string>
+    <string name="planned_title">तय और असली खर्च</string>
+    <string name="planned_amounts">%2$s में से %1$s</string>
+    <string name="places_title">सबसे ज़्यादा खर्च</string>
+
+    <string name="backup">बैकअप</string>
+    <string name="backup_details">अपना सारा डेटा सेव करें या वापस लाएँ</string>
+    <string name="backup_intro">बैकअप फ़ाइल में सब कुछ होता है और उसे कहीं भी रख सकते हैं, जैसे Google Drive। आपके पासवर्ड के बिना उसे कोई नहीं खोल सकता।</string>
+    <string name="backup_last">पिछली बार सेव किया: %s</string>
+    <string name="backup_never">कभी नहीं</string>
+    <string name="backup_save_title">बैकअप फ़ाइल</string>
+    <string name="backup_password">इस बैकअप का पासवर्ड</string>
+    <string name="backup_password_repeat">पासवर्ड दोबारा डालें</string>
+    <plurals name="backup_password_short">
+        <item quantity="one">कम से कम %d अक्षर डालें</item>
+        <item quantity="other">कम से कम %d अक्षर डालें</item>
+    </plurals>
+    <string name="backup_password_different">पासवर्ड अलग-अलग हैं</string>
+    <string name="backup_password_warning">यह पासवर्ड सँभालकर रखें। इसके बिना बैकअप कोई नहीं खोल सकता, हम भी नहीं।</string>
+    <string name="password_show">पासवर्ड दिखाएँ</string>
+    <string name="password_hide">पासवर्ड छिपाएँ</string>
+    <string name="backup_save">बैकअप फ़ाइल सेव करें</string>
+    <plurals name="backup_saved">
+        <item quantity="one">बैकअप सेव हुआ और जाँचा गया: %d लेन-देन।</item>
+        <item quantity="other">बैकअप सेव हुआ और जाँचा गया: %d लेन-देन।</item>
+    </plurals>
+    <string name="backup_restore_title">बैकअप फ़ाइल वापस लाएँ</string>
+    <string name="backup_restore_intro">यह ऐप का सारा डेटा बदल देगा। फ़ैसला करने से पहले आप बैकअप जाँच सकते हैं।</string>
+    <string name="backup_restore_password">बैकअप का पासवर्ड</string>
+    <string name="backup_choose">बैकअप फ़ाइल चुनें</string>
+    <string name="backup_confirm_title">सारा डेटा बदलें?</string>
+    <string name="backup_confirm_message">बैकअप में %s हैं। ऐप में अभी जो कुछ है वह बदल जाएगा और ऐप फिर से शुरू होगा।</string>
+    <string name="backup_newest">, सबसे नया: %s</string>
+    <string name="backup_confirm">बदलें</string>
+    <string name="backup_wrong">पासवर्ड गलत है, या यह बैकअप फ़ाइल नहीं है।</string>
+    <string name="backup_too_new">यह बैकअप ऐप के नए संस्करण से बना है। पहले ऐप अपडेट करें।</string>
+    <string name="backup_file_failed">फ़ाइल पढ़ी या सेव नहीं की जा सकी। ऐप में आपका डेटा वैसा ही है।</string>
+
+    <string name="lock">ऐप लॉक</string>
+    <string name="lock_details">ऐप को पिन या फ़िंगरप्रिंट से खोलें</string>
+
+    <string name="account">अकाउंट</string>
+    <string name="account_details">समूह और सिंक के लिए Google से साइन इन करें</string>
+
+    <string name="settings">सेटिंग</string>
+    <string name="version">संस्करण %s</string>
+
+    <string name="category_food">खाना</string>
+    <string name="category_groceries">किराना</string>
+    <string name="category_transport">यातायात</string>
+    <string name="category_shopping">खरीदारी</string>
+    <string name="category_rent">किराया</string>
+    <string name="category_bills">बिल</string>
+    <string name="category_health">स्वास्थ्य</string>
+    <string name="category_entertainment">मनोरंजन</string>
+    <string name="category_travel">यात्रा</string>
+    <string name="category_education">शिक्षा</string>
+    <string name="category_family">परिवार</string>
+    <string name="category_other">अन्य</string>
+    <string name="category_salary">वेतन</string>
+    <string name="category_other_income">अन्य आय</string>
+
+    <string name="name">नाम</string>
+    <string name="name_missing">नाम डालें</string>
+    <string name="remove_title">%s को हटाएँ?</string>
+    <string name="save">सेव करें</string>
+    <string name="cancel">रद्द करें</string>
+    <string name="remove">हटाएँ</string>
+    <string name="ok">ठीक है</string>
+
+    <string name="export">एक्सपोर्ट</string>
+    <string name="export_details">अपने लेन-देन PDF या स्प्रेडशीट में सेव करें</string>
+    <string name="export_title">खर्च की रिपोर्ट</string>
+    <string name="export_period">अवधि</string>
+    <string name="export_everything">सब कुछ</string>
+    <string name="export_pdf">PDF सेव करें</string>
+    <string name="export_pdf_details">पढ़ने, प्रिंट करने और भेजने के लिए</string>
+    <string name="export_csv">स्प्रेडशीट (CSV) सेव करें</string>
+    <string name="export_csv_details">Excel और Google Sheets के लिए</string>
+    <string name="export_saved">फ़ाइल सेव हुई</string>
+    <string name="export_failed">फ़ाइल सेव नहीं हो सकी।</string>
+    <string name="export_warning">ये फ़ाइलें लॉक नहीं होतीं। जिसके पास फ़ाइल है वह उसे पढ़ सकता है।</string>
+    <string name="export_date">तारीख</string>
+    <string name="export_type">प्रकार</string>
+    <string name="export_amount">रकम</string>
+    <string name="export_account">खाता</string>
+    <string name="export_to_account">इस खाते में</string>
+    <string name="export_description">विवरण</string>
+    <string name="export_tags">टैग</string>
+    <string name="drive_title">Google Drive बैकअप</string>
+    <string name="drive_intro">हर हफ़्ते आपके Google Drive के उस हिस्से में बैकअप सेव होता है जिसे सिर्फ़ यह ऐप देख सकता है। Google उसे नहीं पढ़ सकता। नए फ़ोन पर वह आपके रिकवरी कोड से खुलता है।</string>
+    <string name="drive_off">साप्ताहिक बैकअप बंद है</string>
+    <string name="drive_on">साप्ताहिक बैकअप चालू है</string>
+    <string name="drive_needs_permission">रुका हुआ: Google को आपकी अनुमति फिर से चाहिए</string>
+    <string name="drive_last">Drive में पिछली बार सेव: %s</string>
+    <string name="drive_no_account">Drive में बैकअप के लिए पहले सेटिंग्स के अकाउंट में साइन इन करें और रिकवरी कोड सेव करें।</string>
+    <string name="drive_turn_on">साप्ताहिक बैकअप चालू करें</string>
+    <string name="drive_save_now">अभी बैकअप लें</string>
+    <string name="drive_allow">अनुमति दें और बैकअप लें</string>
+    <string name="drive_turn_off">साप्ताहिक बैकअप बंद करें</string>
+    <string name="drive_find">Drive के बैकअप दिखाएँ</string>
+    <string name="drive_restore">%s वाला वापस लाएँ</string>
+    <string name="drive_saved">बैकअप Google Drive में सेव हुआ</string>
+    <string name="drive_nothing">इस Google Drive में कोई बैकअप नहीं है।</string>
+    <string name="drive_offline">कनेक्शन नहीं है। इंटरनेट जाँचें और फिर कोशिश करें।</string>
+    <string name="drive_no_permission">आपकी अनुमति के बिना ऐप Google Drive का इस्तेमाल नहीं कर सकता।</string>
+    <string name="drive_rejected">Google Drive ने मना कर दिया। बाद में फिर कोशिश करें।</string>
+    <string name="drive_full">आपका Google स्टोरेज भर गया है।</string>
+    <string name="drive_not_a_code">यह पूरा कोड नहीं है। छूटे या बदले हुए अक्षर जाँचें।</string>
+    <string name="drive_wrong_code">यह कोड इस बैकअप को नहीं खोलता।</string>
+    <string name="drive_damaged">यह बैकअप खराब है। कोई दूसरा आज़माएँ।</string>
+    <string name="drive_needs_code">यह बैकअप खोलने के लिए अपना रिकवरी कोड डालें।</string>
+    <string name="drive_code">रिकवरी कोड</string>
+    <string name="drive_open">बैकअप खोलें</string>
+
+    <string name="entry_settled_out">%s को दिए</string>
+    <string name="entry_settled_in">%s से मिले</string>
+    <string name="entry_you_paid">आपने %s दिए</string>
+    <string name="replaced_title">दो फ़ोन पर बदला गया</string>
+    <string name="replaced_hint">बाद वाला बदलाव रखा गया। ये दूसरे रूप हैं।</string>
+    <string name="replaced_use">यही रखें</string>
+
+    <!-- Bank messages -->
+    <string name="message_paste">कॉपी किए गए बैंक संदेश से भरें</string>
+    <string name="message_check">आपके संदेश से भरा गया। सहेजने से पहले जाँच लें।</string>
+    <string name="message_no_amount">इस संदेश में राशि नहीं मिली। उसे खुद डालें।</string>
+    <string name="message_password">इस संदेश में वन-टाइम पासवर्ड है, इसलिए इससे कुछ नहीं लिया गया।</string>
+    <string name="message_added">आप यह संदेश पहले ही जोड़ चुके हैं। सहेजने पर यह दोबारा जुड़ेगा।</string>
+    <string name="message_account">किसी खाते में अंक %s नहीं हैं। सही खाता चुनें, या ये अंक किसी खाते में जोड़ें।</string>
+    <string name="detection">बैंक संदेश पहचानें</string>
+    <string name="detection_details">भुगतान का संदेश आने पर उसे जोड़ने के लिए पूछता है</string>
+</resources>

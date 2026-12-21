@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Join a group - EvenUp</title>
+<meta name="description" content="You are invited to a group in EvenUp.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<script src="/join/join.js" defer></script>
+</head>
+<body>
+<header class="field"><div class="band top"><a class="brand" href="/">EvenUp</a></div></header>
+<main class="band">
+  <div class="join">
+    <div id="invited">
+      <h1>You are invited to a group</h1>
+      <p>Someone wants to share expenses with you in EvenUp, an app for Android phones.</p>
+      <p><a class="button" id="open" href="/join/">Open in the app</a></p>
+      <p class="soft" id="other-device" hidden>Open this link on your Android phone, because the app does not run on this device.</p>
+      <h2>No app yet?</h2>
+      <ol>
+        <li><a href="/install/">Install EvenUp</a>. It takes about three minutes.</li>
+        <li>Come back to this page and tap the button again.</li>
+        <li>Sign in with Google and save your recovery code. Then choose who you are in the group.</li>
+      </ol>
+      <p class="soft">This link works for 7 days. Do not pass it on: anyone who has it can join the group and see its expenses.</p>
+      <section class="hindi" lang="hi">
+        <h2>आपको एक समूह में बुलाया गया है</h2>
+        <p>कोई आपके साथ EvenUp ऐप में खर्च बाँटना चाहता है। ऊपर “Open in the app” पर टैप करें।</p>
+        <p>ऐप नहीं है? <a href="/install/hi/">EvenUp इंस्टॉल करें</a> और फिर इसी पेज पर लौटें। यह लिंक 7 दिन चलता है। इसे किसी और को न भेजें।</p>
+      </section>
+    </div>
+    <div id="incomplete" hidden>
+      <h1>This link is not complete</h1>
+      <p>Part of the invitation is missing. It may have been cut off when it was copied. Ask for the link again, or scan the QR code inside the app.</p>
+      <div class="hindi" lang="hi">
+        <h2>यह लिंक अधूरा है</h2>
+        <p>निमंत्रण का कुछ हिस्सा गायब है। लिंक फिर से माँगें, या ऐप के अंदर QR कोड स्कैन करें।</p>
+      </div>
+    </div>
+    <noscript><p>This page needs JavaScript to pass the invitation on to the app.</p></noscript>
+  </div>
+</main>
+<footer class="band"><div class="inner"><a href="/privacy/">Privacy policy</a></div></footer>
+</body>
+</html>

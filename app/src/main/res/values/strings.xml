@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">EvenUp</string>
+    <string name="tab_home">Home</string>
+    <string name="tab_entries">Entries</string>
+    <string name="tab_groups">Groups</string>
+    <string name="tab_analytics">Analytics</string>
+    <string name="add_expense">Add expense</string>
+    <string name="add_from_message">Add to expenses</string>
+    <string name="entry_deleted">Entry deleted</string>
+    <string name="use_pin">Use PIN</string>
+    <string name="undo">Undo</string>
+    <string name="storage_lost_title">Your data cannot be opened</string>
+    <string name="storage_lost_message">The key that protects it is missing or damaged. Nothing has been deleted.</string>
+    <string name="reminder_channel">Recurring entries</string>
+    <plurals name="reminder_title">
+        <item quantity="one">%d recurring entry is due</item>
+        <item quantity="other">%d recurring entries are due</item>
+    </plurals>
+    <string name="widget_name">Spending</string>
+    <string name="widget_description">Today\'s spending and a quick add button</string>
+    <string name="widget_today">Spent today</string>
+    <string name="widget_month">This month %s</string>
+    <string name="backup_channel">Backup</string>
+    <string name="backup_paused">Drive backup is paused</string>
+    <string name="backup_paused_message">Google needs your permission again. Open Settings, then Backup.</string>
+
+    <!-- Group notifications -->
+    <string name="groups_channel">Group changes</string>
+    <string name="groups_channel_details">When someone else adds, changes or comments on something in a group you share</string>
+    <string name="group_changed">%s changed</string>
+    <string name="news_someone">Someone</string>
+    <string name="news_untitled">an expense</string>
+    <string name="news_added">%1$s added %2$s, %3$s</string>
+    <string name="news_changed">%1$s changed %2$s</string>
+    <string name="news_deleted">%1$s deleted %2$s</string>
+    <string name="news_restored">%1$s brought back %2$s</string>
+    <string name="news_changed_payment">%1$s changed a payment to %2$s</string>
+    <string name="news_deleted_payment">%1$s deleted a payment to %2$s</string>
+    <string name="news_restored_payment">%1$s brought back a payment to %2$s</string>
+    <string name="news_paid">%1$s paid %2$s %3$s</string>
+    <string name="news_paid_you">%1$s paid you %2$s</string>
+    <string name="news_commented">%1$s on %2$s: %3$s</string>
+
+    <!-- Budget notifications -->
+    <string name="budget_channel">Budgets</string>
+    <string name="budget_channel_details">When a budget is almost used up or exceeded</string>
+    <string name="budget_alert_month">Monthly</string>
+    <string name="budget_alert_close">%s budget almost used up</string>
+    <string name="budget_alert_over">%s budget exceeded</string>
+    <string name="budget_alert_left">%1$s left of %2$s</string>
+    <string name="budget_alert_over_by">%1$s over the limit of %2$s</string>
+    <string name="budget_alert_close_hidden">A budget is almost used up</string>
+    <string name="budget_alert_over_hidden">A budget is exceeded</string>
+
+    <!-- Bank messages noticed by the app -->
+    <string name="detection_service">EvenUp: bank messages</string>
+    <string name="detection_channel">Bank messages</string>
+    <string name="detection_channel_details">When a new message tells about a payment</string>
+    <string name="detection_spent_at">%1$s at %2$s. Add it?</string>
+    <string name="detection_spent">%s spent. Add it?</string>
+    <string name="detection_received">%s received. Add it?</string>
+    <string name="detection_hidden">New payment. Add it?</string>
+    <string name="detection_tap">Tap to check and save</string>
+
+    <!-- A newer version on the website -->
+    <string name="update_title">New version: EvenUp %s</string>
+    <string name="update_details">Install it over this one. Your entries stay.</string>
+    <string name="update_open">Get it</string>
+    <string name="update_later">Later</string>
+    <string name="update_page">https://rhlshlt.github.io/install/</string>
+</resources>

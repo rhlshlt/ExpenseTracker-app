@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_title">Home</string>
+    <string name="home_spent_this_month">Spent this month</string>
+    <string name="home_recent">Recent</string>
+    <string name="home_see_all">See all</string>
+    <string name="home_no_entries">Tap + to add your first expense.</string>
+
+    <string name="entries_title">Entries</string>
+    <string name="entries_empty_title">No entries yet</string>
+    <string name="entries_empty_message">Your expenses and income will appear here.</string>
+
+    <string name="analytics_title">Analytics</string>
+    <string name="analytics_empty_title">Nothing to show yet</string>
+    <string name="analytics_empty_message">Add a few entries to see where your money goes.</string>
+
+    <string name="entry_add">Add entry</string>
+    <string name="entry_edit">Edit entry</string>
+    <string name="entry_delete">Delete entry</string>
+    <string name="entry_kind">What is it?</string>
+    <string name="entry_type_expense">Expense</string>
+    <string name="entry_type_income">Income</string>
+    <string name="entry_type_refund">Refund</string>
+    <string name="entry_type_transfer">Transfer</string>
+    <string name="entry_description">Description (optional)</string>
+    <string name="amount">Amount</string>
+    <string name="amount_missing">Enter an amount</string>
+    <string name="category">Category</string>
+    <string name="date">Date</string>
+    <string name="date_other">Other date</string>
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+
+    <string name="accounts">Accounts</string>
+    <string name="account_add">Add account</string>
+    <string name="account_edit">Edit account</string>
+    <string name="account_remove">Remove account</string>
+    <string name="account_remove_message">You will not be able to add new entries to this account. Entries you already added stay in your history.</string>
+    <string name="account_paid_from">Paid from</string>
+    <string name="account_received_in">Received in</string>
+    <string name="account_from">From</string>
+    <string name="account_to">To</string>
+    <string name="account_missing">Choose an account</string>
+    <string name="account_type">Type</string>
+    <string name="account_type_cash">Cash</string>
+    <string name="account_type_bank">Bank</string>
+    <string name="account_type_wallet">Wallet</string>
+    <string name="account_type_credit">Credit card</string>
+    <string name="account_name_hint">For example, the name of your bank</string>
+    <string name="account_starting_balance">Starting balance (optional)</string>
+    <string name="account_starting_debt">Amount you already owed (optional)</string>
+    <string name="account_starting_hint">This is the amount before any entries you add here. The app works out the current balance for you.</string>
+    <string name="account_digits">Last digits of the account or card (optional)</string>
+    <string name="account_digits_hint">As shown in messages from your bank, so a shared message finds this account</string>
+
+    <string name="categories">Categories</string>
+    <string name="categories_details">Add your own and see the built-in ones</string>
+    <string name="category_add">New category</string>
+    <string name="category_edit">Edit category</string>
+    <string name="category_remove">Remove category</string>
+    <string name="category_remove_message">You will not be able to choose this category any more. Entries that already use it will keep it.</string>
+    <string name="category_kind">Used for</string>
+    <string name="built_in">Built in</string>
+    <string name="icon">Icon</string>
+    <string name="icon_position">Icon %1$d of %2$d</string>
+    <string name="color">Colour</string>
+    <string name="color_position">Colour %1$d of %2$d</string>
+
+    <string name="tags">Tags</string>
+    <string name="tag_new">New tag (optional)</string>
+    <string name="tag_add">Add tag</string>
+
+    <string name="filter_search">Search</string>
+    <string name="filter_clear_search">Clear search</string>
+    <string name="filters">Filters</string>
+    <string name="filters_count">Filters (%d)</string>
+    <string name="filters_clear">Clear all</string>
+    <string name="filters_show">Show results</string>
+    <string name="filter_kind">Kind</string>
+    <string name="filter_account">Account</string>
+    <string name="filter_this_month">This month</string>
+    <string name="filter_last_month">Last month</string>
+    <string name="filter_this_year">This year</string>
+    <string name="filter_dates">Choose dates</string>
+    <string name="filter_amount_min">At least</string>
+    <string name="filter_amount_max">At most</string>
+    <string name="filter_none_title">Nothing matches</string>
+    <string name="filter_none_message">Try fewer words or filters.</string>
+    <plurals name="filter_results">
+        <item quantity="one">%d entry</item>
+        <item quantity="other">%d entries</item>
+    </plurals>
+    <string name="filter_spent">Spent</string>
+
+    <string name="home_coming_up">Coming up</string>
+    <string name="tomorrow">Tomorrow</string>
+    <string name="due_title">%s is due</string>
+    <string name="due_add">Add</string>
+    <string name="due_skip">Skip</string>
+
+    <string name="recurring">Recurring entries</string>
+    <string name="recurring_details">Rent, subscriptions, salary</string>
+    <string name="recurring_empty_title">Nothing repeats yet</string>
+    <string name="recurring_empty_message">Add rent, subscriptions or salary once, and the app remembers them.</string>
+    <string name="recurring_add">New recurring entry</string>
+    <string name="recurring_edit">Edit recurring entry</string>
+    <string name="recurring_remove">Remove recurring entry</string>
+    <string name="recurring_remove_message">It will stop repeating. Entries it already added stay.</string>
+    <string name="recurring_name_hint">For example, Rent</string>
+    <string name="recurring_next_date">Next date</string>
+    <string name="recurring_when_due">When it is due</string>
+    <string name="recurring_ask">Ask me first</string>
+    <string name="recurring_automatic">Add automatically</string>
+    <string name="recurring_ends">Ends</string>
+    <string name="recurring_never">Never</string>
+    <string name="recurring_end_date">Choose a date</string>
+    <string name="recurring_finished">Finished</string>
+    <string name="repeat">Repeats</string>
+    <string name="repeat_daily">Every day</string>
+    <string name="repeat_weekly">Every week</string>
+    <string name="repeat_two_weeks">Every 2 weeks</string>
+    <string name="repeat_monthly">Every month</string>
+    <string name="repeat_three_months">Every 3 months</string>
+    <string name="repeat_six_months">Every 6 months</string>
+    <string name="repeat_yearly">Every year</string>
+
+    <string name="budgets">Budgets</string>
+    <string name="budgets_details">Monthly limits, overall and by category</string>
+    <string name="budgets_hint">A budget applies every month until you change it.</string>
+    <string name="budget_whole_month">Whole month</string>
+    <string name="budget_by_category">By category</string>
+    <string name="budget_set">Set</string>
+    <string name="budget_amount">Amount each month</string>
+    <string name="budget_remove">Remove budget</string>
+    <string name="budget_left">%s left</string>
+    <string name="budget_close">Almost used up: %s left</string>
+    <string name="budget_over">Over budget by %s</string>
+
+    <string name="deleted">Recently deleted</string>
+    <string name="deleted_details">Bring back entries you deleted</string>
+    <string name="deleted_empty_title">Nothing here</string>
+    <plurals name="deleted_hint">
+        <item quantity="one">Deleted entries stay here for %d day and are then removed for good.</item>
+        <item quantity="other">Deleted entries stay here for %d days and are then removed for good.</item>
+    </plurals>
+    <string name="restore">Restore</string>
+
+    <string name="analytics_no_spending">No spending this month.</string>
+    <string name="month_previous">Previous month</string>
+    <string name="month_next">Next month</string>
+    <string name="this_week">This week</string>
+    <string name="compare_more">%1$s more than %2$s</string>
+    <string name="compare_less">%1$s less than %2$s</string>
+    <string name="compare_same">Same as %s</string>
+    <string name="compare_month">the month before</string>
+    <string name="compare_month_so_far">at this point last month</string>
+    <string name="compare_week">at this point last week</string>
+    <string name="daily_title">Day by day</string>
+    <string name="daily_description">Spending for each day of the month. The highest was %1$s with %2$s.</string>
+    <string name="show_entries">Show entries</string>
+    <string name="by_category_title">Where it went</string>
+    <string name="income_title">Income and spending</string>
+    <string name="income_description">Income and spending for six months. The numbers follow below.</string>
+    <string name="numbers_show">Show all months</string>
+    <string name="numbers_hide">Show one month</string>
+    <string name="left_over">Left over</string>
+    <string name="planned_title">Planned and actual</string>
+    <string name="planned_amounts">%1$s of %2$s</string>
+    <string name="places_title">Most spent on</string>
+
+    <string name="backup">Backup</string>
+    <string name="backup_details">Save or restore all your data</string>
+    <string name="backup_intro">A backup file holds everything and can be kept anywhere, such as Google Drive. Nobody can open it without your password.</string>
+    <string name="backup_last">Last saved: %s</string>
+    <string name="backup_never">Never</string>
+    <string name="backup_save_title">Backup file</string>
+    <string name="backup_password">Password for this backup</string>
+    <string name="backup_password_repeat">Repeat the password</string>
+    <plurals name="backup_password_short">
+        <item quantity="one">Use at least %d character</item>
+        <item quantity="other">Use at least %d characters</item>
+    </plurals>
+    <string name="backup_password_different">The passwords are different</string>
+    <string name="backup_password_warning">Keep this password safe. Without it, the backup cannot be opened by anyone, including us.</string>
+    <string name="password_show">Show passwords</string>
+    <string name="password_hide">Hide passwords</string>
+    <string name="backup_save">Save backup file</string>
+    <plurals name="backup_saved">
+        <item quantity="one">Backup saved and checked: %d entry.</item>
+        <item quantity="other">Backup saved and checked: %d entries.</item>
+    </plurals>
+    <string name="backup_restore_title">Restore a backup file</string>
+    <string name="backup_restore_intro">This replaces everything in the app. You can check the backup before deciding.</string>
+    <string name="backup_restore_password">Password of the backup</string>
+    <string name="backup_choose">Choose backup file</string>
+    <string name="backup_confirm_title">Replace all data?</string>
+    <string name="backup_confirm_message">The backup has %s. Everything in the app now will be replaced, and the app will restart.</string>
+    <string name="backup_newest">, the newest from: %s</string>
+    <string name="backup_confirm">Replace</string>
+    <string name="backup_wrong">The password is wrong, or this is not a backup file.</string>
+    <string name="backup_too_new">This backup was made by a newer version of the app. Update the app first.</string>
+    <string name="backup_file_failed">The file could not be read or saved. Your data in the app is unchanged.</string>
+
+    <string name="lock">App lock</string>
+    <string name="lock_details">Open the app with a PIN or fingerprint</string>
+
+    <string name="account">Account</string>
+    <string name="account_details">Sign in with Google for groups and sync</string>
+
+    <string name="settings">Settings</string>
+    <string name="version">Version %s</string>
+
+    <string name="category_food">Food</string>
+    <string name="category_groceries">Groceries</string>
+    <string name="category_transport">Transport</string>
+    <string name="category_shopping">Shopping</string>
+    <string name="category_rent">Rent</string>
+    <string name="category_bills">Bills</string>
+    <string name="category_health">Health</string>
+    <string name="category_entertainment">Entertainment</string>
+    <string name="category_travel">Travel</string>
+    <string name="category_education">Education</string>
+    <string name="category_family">Family</string>
+    <string name="category_other">Other</string>
+    <string name="category_salary">Salary</string>
+    <string name="category_other_income">Other income</string>
+
+    <string name="name">Name</string>
+    <string name="name_missing">Enter a name</string>
+    <string name="remove_title">Remove %s?</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="remove">Remove</string>
+    <string name="ok">OK</string>
+
+    <string name="export">Export</string>
+    <string name="export_details">Save your entries as a PDF or spreadsheet</string>
+    <string name="export_title">Expense report</string>
+    <string name="export_period">Period</string>
+    <string name="export_everything">Everything</string>
+    <string name="export_pdf">Save as PDF</string>
+    <string name="export_pdf_details">For reading, printing and sharing</string>
+    <string name="export_csv">Save as spreadsheet (CSV)</string>
+    <string name="export_csv_details">For Excel and Google Sheets</string>
+    <string name="export_saved">File saved</string>
+    <string name="export_failed">The file could not be saved.</string>
+    <string name="export_warning">These files are not locked. Anyone who has one can read it.</string>
+    <string name="export_date">Date</string>
+    <string name="export_type">Type</string>
+    <string name="export_amount">Amount</string>
+    <string name="export_account">Account</string>
+    <string name="export_to_account">To account</string>
+    <string name="export_description">Description</string>
+    <string name="export_tags">Tags</string>
+    <string name="drive_title">Google Drive backup</string>
+    <string name="drive_intro">Saves a backup every week in a part of your Google Drive that only this app can see. Google cannot read it. Your recovery code opens it on a new phone.</string>
+    <string name="drive_off">Weekly backup is off</string>
+    <string name="drive_on">Weekly backup is on</string>
+    <string name="drive_needs_permission">Paused: Google needs your permission again</string>
+    <string name="drive_last">Last saved to Drive: %s</string>
+    <string name="drive_no_account">To back up to Drive, first sign in and save your recovery code in Settings, Account.</string>
+    <string name="drive_turn_on">Turn on weekly backup</string>
+    <string name="drive_save_now">Back up now</string>
+    <string name="drive_allow">Allow and back up now</string>
+    <string name="drive_turn_off">Turn off weekly backup</string>
+    <string name="drive_find">Show backups in Drive</string>
+    <string name="drive_restore">Restore %s</string>
+    <string name="drive_saved">Backup saved to Google Drive</string>
+    <string name="drive_nothing">There are no backups in this Google Drive.</string>
+    <string name="drive_offline">No connection. Check your internet and try again.</string>
+    <string name="drive_no_permission">Without your permission, the app cannot use Google Drive.</string>
+    <string name="drive_rejected">Google Drive refused the request. Try again later.</string>
+    <string name="drive_full">Your Google storage is full.</string>
+    <string name="drive_not_a_code">This is not a complete code. Check for missing or mixed-up characters.</string>
+    <string name="drive_wrong_code">This code does not open this backup.</string>
+    <string name="drive_damaged">This backup is damaged. Try another one.</string>
+    <string name="drive_needs_code">Enter your recovery code to open this backup.</string>
+    <string name="drive_code">Recovery code</string>
+    <string name="drive_open">Open backup</string>
+
+    <string name="entry_settled_out">Paid %s</string>
+    <string name="entry_settled_in">Received from %s</string>
+    <string name="entry_you_paid">You paid %s</string>
+    <string name="replaced_title">Changed on two phones</string>
+    <string name="replaced_hint">The later change was kept. These are the other versions.</string>
+    <string name="replaced_use">Use this</string>
+
+    <!-- Bank messages -->
+    <string name="message_paste">Fill in from a copied bank message</string>
+    <string name="message_check">Filled in from your message. Check it before saving.</string>
+    <string name="message_no_amount">We could not find an amount in this message. Enter it yourself.</string>
+    <string name="message_password">This message contains a one-time password, so nothing was taken from it.</string>
+    <string name="message_added">You already added this message. Saving adds it a second time.</string>
+    <string name="message_account">No account has the digits %s. Choose the right one, or add these digits to an account.</string>
+    <string name="detection">Notice bank messages</string>
+    <string name="detection_details">Offers to add a payment when its message arrives</string>
+</resources>

@@ -1,0 +1,97 @@
+name: Release
+
+# A version tag such as v0.9.0 builds and publishes the signed app. Started by hand, it only
+# builds and checks, which shows whether the signing key still works.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  actions: read # to see that the tests of this commit passed
+  contents: write # to publish the release
+
+concurrency:
+  group: release
+
+env:
+  # Public. Android accepts an update only if it is signed with this key.
+  CERTIFICATE: 28fb3801315d781e955a57380032bdf51f20a6689fc88d0fdd205af9dda851b9
+  PACKAGE: io.github.rhlshlt.expensetracker
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check that this version may be released
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if ! [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::A version looks like v1.2.3, not $GITHUB_REF_NAME."
+            exit 1
+          fi
+          if ! grep -qE 'name="firebase_app_id"[^>]*>1:[0-9]+:android:[0-9a-f]+<' app/src/main/res/values/firebase.xml; then
+            echo "::error::The final app is not registered in Firebase yet. See docs/09-sign-in-setup.md, part 8."
+            exit 1
+          fi
+          passed=$(gh run list --workflow build.yml --commit "$GITHUB_SHA" --status success --json databaseId --jq length)
+          if [ "$passed" -eq 0 ]; then
+            echo "::error::The Build workflow has not passed for this commit. Start it, wait, and run this again."
+            exit 1
+          fi
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: "9.6.1"
+          cache-provider: basic
+          cache-read-only: true
+
+      - name: Build the signed app
+        env:
+          RELEASE_KEY: ${{ secrets.RELEASE_KEY }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          RELEASE_KEY_FILE: ${{ runner.temp }}/release.p12
+        run: |
+          printf '%s' "$RELEASE_KEY" | tr -cd 'A-Za-z0-9+/=' | base64 -d > "$RELEASE_KEY_FILE"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then export VERSION_NAME="${GITHUB_REF_NAME#v}"; fi
+          gradle :app:assembleRelease
+
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.p12"
+
+      - name: Check the finished app
+        run: |
+          apk=app/build/outputs/apk/release/app-release.apk
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/apksigner" verify --print-certs "$apk" > certificate.txt
+          grep -qi "SHA-256 digest: $CERTIFICATE" certificate.txt || { echo "::error::Signed with the wrong key."; exit 1; }
+          "$tools/aapt2" dump badging "$apk" > badging.txt
+          grep -q "^package: name='$PACKAGE' " badging.txt || { echo "::error::Wrong package name."; exit 1; }
+          ! grep -q "^application-debuggable" badging.txt || { echo "::error::This is a test build."; exit 1; }
+          # Play Protect may refuse an app that declares this. Only the test version has it.
+          "$tools/aapt2" dump xmltree --file AndroidManifest.xml "$apk" > manifest.txt
+          ! grep -q "BIND_NOTIFICATION_LISTENER_SERVICE" manifest.txt || { echo "::error::Declares notification access."; exit 1; }
+          head -1 badging.txt
+          ls -l "$apk"
+
+      - name: Publish
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mkdir dist
+          cp app/build/outputs/apk/release/app-release.apk "dist/EvenUp-${GITHUB_REF_NAME#v}.apk"
+          gh release create "$GITHUB_REF_NAME" dist/*.apk --verify-tag --title "EvenUp ${GITHUB_REF_NAME#v}" --generate-notes

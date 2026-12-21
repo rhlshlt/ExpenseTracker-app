@@ -1,0 +1,17 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+
+# Signing keys and service credentials must never be committed.
+*.jks
+*.keystore
+keystore.properties
+google-services.json
+.env*
+
+# The test app's key is not in the repository either: GitHub writes it from the DEBUG_KEYSTORE
+# secret, so a new test build can replace the installed one without anyone else being able to.

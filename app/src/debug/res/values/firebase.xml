@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The test version in Firebase. Not secret: it is in every copy of the app. -->
+    <string name="firebase_app_id" translatable="false">1:1086655899569:android:5871fccf7331f1fb96ff90</string>
+</resources>

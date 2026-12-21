@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">EvenUp</string>
+    <string name="tab_home">होम</string>
+    <string name="tab_entries">लेन-देन</string>
+    <string name="tab_groups">समूह</string>
+    <string name="tab_analytics">विश्लेषण</string>
+    <string name="add_expense">खर्च जोड़ें</string>
+    <string name="add_from_message">खर्च में जोड़ें</string>
+    <string name="entry_deleted">लेन-देन हटाया गया</string>
+    <string name="use_pin">पिन इस्तेमाल करें</string>
+    <string name="undo">वापस लाएँ</string>
+    <string name="storage_lost_title">आपका डेटा खोला नहीं जा सका</string>
+    <string name="storage_lost_message">इसे सुरक्षित रखने वाली कुंजी गुम या खराब है। कुछ भी हटाया नहीं गया है।</string>
+    <string name="reminder_channel">बार-बार होने वाले लेन-देन</string>
+    <plurals name="reminder_title">
+        <item quantity="one">%d बार-बार होने वाला लेन-देन बाकी है</item>
+        <item quantity="other">%d बार-बार होने वाले लेन-देन बाकी हैं</item>
+    </plurals>
+    <string name="widget_name">खर्च</string>
+    <string name="widget_description">आज का खर्च और जल्दी जोड़ने का बटन</string>
+    <string name="widget_today">आज का खर्च</string>
+    <string name="widget_month">इस महीने %s</string>
+    <string name="backup_channel">बैकअप</string>
+    <string name="backup_paused">Drive बैकअप रुका हुआ है</string>
+    <string name="backup_paused_message">Google को आपकी अनुमति फिर से चाहिए। सेटिंग्स और फिर बैकअप खोलें।</string>
+
+    <!-- Group notifications -->
+    <string name="groups_channel">समूह में बदलाव</string>
+    <string name="groups_channel_details">जब आपके साझा समूह में कोई और कुछ जोड़े, बदले या टिप्पणी करे</string>
+    <string name="group_changed">%s में बदलाव</string>
+    <string name="news_someone">किसी ने</string>
+    <string name="news_untitled">एक खर्च</string>
+    <string name="news_added">%1$s ने %2$s जोड़ा, %3$s</string>
+    <string name="news_changed">%1$s ने %2$s बदला</string>
+    <string name="news_deleted">%1$s ने %2$s हटाया</string>
+    <string name="news_restored">%1$s ने %2$s वापस लाया</string>
+    <string name="news_changed_payment">%1$s ने %2$s को किया भुगतान बदला</string>
+    <string name="news_deleted_payment">%1$s ने %2$s को किया भुगतान हटाया</string>
+    <string name="news_restored_payment">%1$s ने %2$s को किया भुगतान वापस लाया</string>
+    <string name="news_paid">%1$s ने %2$s को %3$s दिए</string>
+    <string name="news_paid_you">%1$s ने आपको %2$s दिए</string>
+    <string name="news_commented">%2$s पर %1$s: %3$s</string>
+
+    <!-- Budget notifications -->
+    <string name="budget_channel">बजट</string>
+    <string name="budget_channel_details">जब कोई बजट लगभग खत्म हो जाए या उससे ज़्यादा खर्च हो</string>
+    <string name="budget_alert_month">पूरा महीना</string>
+    <string name="budget_alert_close">%s: बजट लगभग खत्म</string>
+    <string name="budget_alert_over">%s: बजट से ज़्यादा खर्च</string>
+    <string name="budget_alert_left">%2$s में से %1$s बाकी</string>
+    <string name="budget_alert_over_by">%2$s की सीमा से %1$s ज़्यादा</string>
+    <string name="budget_alert_close_hidden">एक बजट लगभग खत्म है</string>
+    <string name="budget_alert_over_hidden">एक बजट से ज़्यादा खर्च हुआ</string>
+
+    <!-- Bank messages noticed by the app -->
+    <string name="detection_service">EvenUp: बैंक संदेश</string>
+    <string name="detection_channel">बैंक संदेश</string>
+    <string name="detection_channel_details">जब किसी नए संदेश में भुगतान की जानकारी हो</string>
+    <string name="detection_spent_at">%2$s पर %1$s। जोड़ें?</string>
+    <string name="detection_spent">%s खर्च हुए। जोड़ें?</string>
+    <string name="detection_received">%s मिले। जोड़ें?</string>
+    <string name="detection_hidden">नया भुगतान। जोड़ें?</string>
+    <string name="detection_tap">जाँचने और सहेजने के लिए टैप करें</string>
+
+    <!-- A newer version on the website -->
+    <string name="update_title">नया वर्शन: EvenUp %s</string>
+    <string name="update_details">इसे मौजूदा ऐप के ऊपर इंस्टॉल करें। आपके लेन-देन बने रहेंगे।</string>
+    <string name="update_open">डाउनलोड करें</string>
+    <string name="update_later">बाद में</string>
+    <string name="update_page">https://rhlshlt.github.io/install/hi/</string>
+</resources>

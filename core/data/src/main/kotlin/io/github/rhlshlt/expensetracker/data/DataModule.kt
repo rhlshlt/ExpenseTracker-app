@@ -1,0 +1,55 @@
+package io.github.rhlshlt.expensetracker.data
+
+import android.content.Context
+import org.koin.android.ext.koin.androidContext
+import org.koin.dsl.module
+
+val dataModule = module {
+    single { DatabaseKeyStore(androidContext(), ExpenseDatabase.NAME) }
+    single {
+        val context = androidContext()
+        val keyStore = get<DatabaseKeyStore>()
+        DatabaseProvider(
+            starterAccountName = context.getString(R.string.starter_account_name),
+            open = {
+                SqlCipherBackupRepository.finishRestore(context)
+                ExpenseDatabase.open(context, keyStore.getOrCreate())
+            },
+        )
+    }
+    single { CorrectedClock(androidContext().getSharedPreferences("clock", Context.MODE_PRIVATE)) }
+    single<PersonalRepository> { RoomPersonalRepository(get(), now = get<CorrectedClock>()::now) }
+    single<GroupsRepository> { RoomGroupsRepository(get(), now = get<CorrectedClock>()::now) }
+    single<PlanningRepository> { RoomPlanningRepository(get(), now = get<CorrectedClock>()::now) }
+    single { SupabaseConnection(androidContext()) }
+    single<AccountRepository> { SupabaseAccountRepository(get(), forgetSync = { get<DatabaseProvider>().get().sync().clear() }) }
+    single<SyncRepository> {
+        val connection = get<SupabaseConnection>()
+        val clock = get<CorrectedClock>()
+        val scope = this
+        EncryptedSyncRepository(get(), SupabaseSyncServer(connection), connection::accountKey, clock::learn, clock::now) { news ->
+            scope.getOrNull<NewsListener>()?.show(news)
+        }
+    }
+    single {
+        val keyStore = get<DatabaseKeyStore>()
+        SqlCipherBackupRepository(androidContext(), get(), databaseKey = keyStore::getOrCreate)
+    }
+    single<BackupRepository> { get<SqlCipherBackupRepository>() }
+    single<InviteRepository> {
+        val connection = get<SupabaseConnection>()
+        EncryptedInviteRepository(get(), SupabaseInviteServer(connection), connection, get(), now = get<CorrectedClock>()::now)
+    }
+    single<PushRepository> {
+        SupabasePushRepository(get(), androidContext().getSharedPreferences("push", Context.MODE_PRIVATE))
+    }
+    single<MembersRepository> { EncryptedMembersRepository(get(), SupabaseInviteServer(get()), get()) }
+    single<DriveBackupRepository> {
+        EncryptedDriveBackupRepository(
+            files = get<SqlCipherBackupRepository>(),
+            drive = GoogleDrive(androidContext()),
+            account = get<SupabaseConnection>(),
+            preferences = androidContext().getSharedPreferences("drive-backup", Context.MODE_PRIVATE),
+        )
+    }
+}

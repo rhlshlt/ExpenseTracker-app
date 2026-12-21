@@ -1,0 +1,10 @@
+# Used by .github/workflows/secrets.yml.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The app's Firebase and Supabase keys, which are public: they are in every copy of the app"
+regexes = [
+  '''^AIzaSyA8Hiz2PfeSLDrhwypCIDyOayNWZMZfTBs$''',
+  '''^sb_publishable_bAtky0gEGwsAp90Nlu_W0w_-aHW_EfG$''',
+]

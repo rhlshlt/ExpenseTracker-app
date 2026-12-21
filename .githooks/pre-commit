@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Stops a commit that adds a password or key. Turn it on once per copy of the repository:
+#   git config core.hooksPath .githooks
+# GitHub checks again with more rules after a push (.github/workflows/secrets.yml).
+# It names the file and the kind of secret, never the secret itself.
+set -o pipefail
+
+files=$(git diff --cached --name-only --no-renames --diff-filter=ACM |
+  grep -iE '(\.(jks|keystore|p12|pfx|pem)|(^|/)\.env[^/]*|(^|/)keystore\.properties|service[-_]?account[^/]*\.json)"?$' |
+  sed 's/$/: a file that usually holds secrets/')
+
+lines=$(git diff --cached --no-color --no-ext-diff --no-renames --src-prefix=a/ --dst-prefix=b/ -U0 | awk '
+  function found(kind) { print file ": " kind }
+  /^diff --git / { header = 1; next }
+  /^@@ / { header = 0; next }
+  header && /^\+\+\+ / { file = $0; sub(/^\+\+\+ "?b\//, "", file); next }
+  header || !/^\+/ { next }
+  /BEGIN [A-Z ]*PRIVATE KEY/ { found("private key") }
+  /sb_secret_[A-Za-z0-9_-]{10}/ { found("Supabase secret key") }
+  /sbp_[a-f0-9]{40}/ { found("Supabase access token") }
+  /eyJ[A-Za-z0-9_-]{15,}\.eyJ[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{15}/ { found("login token or Supabase service key") }
+  /GOCSPX-[A-Za-z0-9_-]{20}/ { found("Google client secret") }
+  /ya29\.[A-Za-z0-9_-]{20}/ { found("Google access token") }
+  /(gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{50})/ { found("GitHub token") }
+  /postgres(ql)?:\/\/[^:@\/ ]+:[^@\[$<{ ]+@/ { found("database password") }
+  {
+    rest = $0
+    gsub(/AIzaSyA8Hiz2PfeSLDrhwypCIDyOayNWZMZfTBs/, "", rest) # the app'"'"'s public Firebase key
+    if (rest ~ /AIza[A-Za-z0-9_-]{35}/) found("Google API key")
+  }
+') || { echo "The secrets check could not run, so nothing was committed." >&2; exit 1; }
+
+problems=$(printf '%s\n%s\n' "$files" "$lines" | sed '/^$/d' | sort -u)
+[ -z "$problems" ] && exit 0
+
+{
+  echo "Not committed: this looks like a secret."
+  echo "$problems" | sed 's/^/  /'
+  echo "Remove it and try again. If it was ever shared, replace it with a new one."
+  echo "If you are certain it is harmless: git commit --no-verify"
+} >&2
+exit 1

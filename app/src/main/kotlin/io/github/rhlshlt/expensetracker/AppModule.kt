@@ -1,0 +1,57 @@
+package io.github.rhlshlt.expensetracker
+
+import android.content.Context
+import androidx.glance.appwidget.updateAll
+import io.github.rhlshlt.expensetracker.data.NewsListener
+import io.github.rhlshlt.expensetracker.settings.AccountViewModel
+import io.github.rhlshlt.expensetracker.settings.AppLock
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.module.dsl.viewModel
+import org.koin.dsl.module
+
+/** The test version has another ID and is not on the website. */
+private const val FINAL_APP = "io.github.rhlshlt.expensetracker"
+
+val appModule = module {
+    single { AppLock(androidContext().getSharedPreferences("lock", Context.MODE_PRIVATE)) }
+    viewModel { AccountViewModel(get(), get()) }
+    single<NewsListener> { GroupNotifications(androidContext(), get()) }
+    single {
+        BudgetAlerts(
+            androidContext(),
+            get(),
+            get(),
+            get(),
+            androidContext().getSharedPreferences("budget-alerts", Context.MODE_PRIVATE),
+        )
+    }
+    single {
+        MessageDetector(
+            androidContext(),
+            get(),
+            get(),
+            androidContext().getSharedPreferences("bank-messages", Context.MODE_PRIVATE),
+        )
+    }
+    single {
+        val context = androidContext()
+        val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName
+        AppUpdates(
+            context.getSharedPreferences("updates", Context.MODE_PRIVATE),
+            installed = version.takeIf { context.packageName == FINAL_APP },
+        )
+    }
+    viewModel {
+        AppViewModel(
+            get(),
+            get(),
+            get(),
+            get(),
+            get(),
+            onEntriesChanged = {
+                SpendingWidget().updateAll(androidContext())
+                get<BudgetAlerts>().check()
+            },
+        )
+    }
+}

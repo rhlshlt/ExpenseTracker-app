@@ -1,0 +1,200 @@
+# 11. Progress: what is done and what is left
+
+**As of 21 December 2026, EvenUp 0.9.2; Version 2 started.** Update this page whenever a step is finished. The plan behind it is in the [roadmap](06-roadmap.md) and the [groups plan](10-groups-plan.md).
+
+## 11.1 At a glance
+
+| Phase | Status |
+|---|---|
+| 0. Foundation | Done |
+| 1. Personal money | Done |
+| 2. Dashboard and analytics | Done |
+| 3. Sign-in and app lock | Done |
+| 4. Encrypted sync and backup | Built. Sync is in use; Drive backup and export are being tried out |
+| 5. Groups | Steps 1 to 6 of 7 built and tried with two accounts. Next: friends |
+| 6. Receipts and OCR | Postponed; to be decided at the end. There is a [plan](12-receipts-plan.md) |
+| 7. Bank messages | In progress: sharing works on the phone; noticing messages by itself is built, to be tried on the phone |
+| 8. Release to your group | Started: EvenUp 0.9.2 is public on the install page; friends not yet invited |
+| 9. Barcode scanning | Not started, after version 1 |
+| 10. Play Store | Not started, optional |
+
+## 11.2 Done
+
+**Foundation**
+- GitHub builds and tests every push; the latest test app is on the `dev-build` release page
+- Encrypted database on the phone, light and dark theme, English and Hindi
+- A check for passwords and keys before each commit, and another on GitHub after each push
+
+**Personal money**
+- Accounts, expenses, income, refunds and transfers
+- Categories (built-in and your own), tags, search and filters
+- Recurring entries with reminders, delete with undo
+- Budgets with a warning in the app and a notification at 80% and when exceeded (both tried on the phone on 19 December 2026)
+
+**Dashboard and analytics**
+- Spending by period, charts by category, income against expense
+- Home screen widget
+
+**Sign-in and app lock**
+- PIN and fingerprint lock
+- Google sign-in, recovery code, account deletion
+
+**Sync and backup**
+- Entries sync between phones, encrypted before they leave
+- Weekly Google Drive backup, password-protected backup files, CSV and PDF export
+
+**Groups**
+
+| Step | Built | Status |
+|---|---|---|
+| 1. Groups on one phone | Guests, several payers, split equally, by amount, percentage or shares, settle up | In use |
+| 2. Split by item | Bill items, with tax, tip and discount shared fairly | In use |
+| 3. Group sync | Server rules, activity list, history, both versions kept when two people edit at once | In use |
+| 4. Invites | Link and QR code, public join page, linking a guest to their account | In use |
+| 5. Leaving and removing | A new group key for those who remain | In use |
+| 6. Comments and notifications | Comments, push messages, the server's sending function | In use; notifications work between two accounts on one phone |
+
+**Release (EvenUp)**
+
+| Version | Date | What changed | Status |
+|---|---|---|---|
+| 0.9.0 | 19 December 2026 | First signed EvenUp build, final app ID, Firebase and Google sign-in | Installed on the phone; sign-in, recovery code and sync work |
+| 0.9.1 | 19 December 2026 | Recovery code can be typed with or without spaces and dashes, shown in groups of 4 with a character counter | Installed over 0.9.0, all data kept; also installed from the install page |
+| 0.9.2 | 20 December 2026 | Notice in the app when a newer version is on the website (checked at most once a day) | Installed over Wi-Fi; opens and works |
+
+- Each release is built and signed on GitHub, then attached as `EvenUp.apk` to the public website repository. The steps are in the [release plan](13-release-plan.md)
+- Install page in English and Hindi: https://rhlshlt.github.io/install/ (tried on the phone, the download matched the published file)
+- `version.txt` on the website says 0.9.2; it is changed only after the new file is public
+- Invitation links are verified for EvenUp and the test app
+
+**Server and security**
+- Supabase has migrations 0001 to 0007. 0007 makes the storage limit count each record's row as well
+- The read-only live check passes all 8 checks
+- Without signing in, the server refuses all 7 tables and 6 functions; only Google sign-in is turned on
+- No known vulnerabilities in the 298 libraries (OSV), and the app writes no logs
+- The [security checklist](08-security.md) is done except for the offline copy of the signing key
+
+**Also done:** the public website with the privacy policy (in force from 20 December 2026), and the Google project is published.
+
+## 11.3 Left
+
+### Step 6: tested with two accounts on one phone, EvenUp and the test app (20 December 2026)
+- [x] Sending key, setup file and sending function set up on the server
+- [x] App installed on the test phone, which has registered with the server for push messages
+- [ ] A second person with their own account in a shared group
+- [x] Notifications allowed on the test phone
+- [x] A change by the second person shows a notification in the other app, in both directions, and the balances match
+- [ ] The same on two different phones, with the app closed
+- [ ] The lock screen shows only "group changed", without names or amounts
+- [ ] With the app lock on, the notification never shows details
+
+### Phase 7: bank messages
+- [x] Written: reading three banks' messages: credit card, card by UPI, and account payments
+- [x] Written: share menu, selected-text menu and paste, the last digits of an account, a warning for a message added before, one-time passwords ignored
+- [x] Tests pass on GitHub (build 53)
+- [x] Sharing tried on the phone with real messages
+- [ ] More samples (**you**): money received, refund, cash withdrawal, card bill payment, payment from a bank account by UPI
+- [x] Written: noticing new bank messages by themselves, through Android's notification access. Off by default, new messages only, only from the messages app, and always asking before anything is saved
+- [x] Noticing messages: tests pass on GitHub (build 54)
+- [ ] Noticing messages: tried on the phone with the app closed
+- [ ] Decide whether the version for friends gets it. In India, Play Protect [can refuse to install](https://developers.google.com/android/play-protect/warning-dev-guidance) an app that declares this access when it comes from a browser, chat or file manager. Until then only the test version declares it, in `app/src/debug/AndroidManifest.xml`. The privacy policy must describe it first
+
+### Next: step 7, trial with friends
+- [x] Name for now: EvenUp. It can change later. See the [release plan](13-release-plan.md)
+- [x] Final app ID and signing key
+- [ ] A copy of the key that is not on this PC (**you**)
+- [x] First signed build on GitHub
+- [x] Firebase set up for the final app ID
+- [x] Google sign-in set up for the final app ID, and tried on the phone
+- [x] An update over an older version keeps all data (0.9.0 to 0.9.1)
+- [x] Website with an install page in English and Hindi, tried on the phone
+- [x] Invitation links open the final app
+- [x] Security checklist, except for the copy of the key
+- [x] Notice about newer versions, released in 0.9.2. The first one will appear with 0.9.3
+- [ ] Two friends (**you**)
+- [ ] Two weeks of use, with the same balances on all three phones
+
+### Version 2 (0.10.0)
+Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 December 2026. Phases are in the [roadmap](v2/09-implementation-roadmap.md).
+
+**Phase 0 baseline** (branch `feat/v2-baseline`)
+- [x] Last code build of `main` passed (`b78ad64`; later commits only changed documents)
+- [x] Tests before V2: 300 unit and screen tests in 35 files, 20 device tests, 6 server test files
+- [x] A device test that opens a version 8 database as 0.9.2 makes it, with a group, a guest, an expense, a settlement, history and sync position. The upgrade to version 9 in phase 1 starts from it.
+- [x] Device tests pass on GitHub with the new test: 21 of 21 on the emulator (build passed too)
+- [ ] A Drive backup on your phone before phase 1 is installed (**you**)
+
+| Phase | Status |
+|---|---|
+| 0. Baseline | Done (merged 21 December 2026) |
+| 1. Data model and permissions | Done (21 December 2026) |
+| 2. Members and invitations | Done (21 December 2026) |
+| 3. Group modes | Done (21 December 2026); fixes from the phone test on `fix/v2-feedback` |
+| 4. New Entry selector | Not started |
+| 5. Recovery | Not started |
+| 6. Reports | Not started |
+| 7. Analytics | Not started |
+| 8. Quality | Not started |
+| 9. Release 0.10.0 | Not started |
+
+**Phase 1: data model and permissions** (branch `feat/v2-permissions`)
+- [x] Server `0008_owners.sql`: owners of each group record, refusals, admin-only group settings, `set_owners`, `records_without_owners`, `set_role`, role in `my_spaces`. Undo file in `backend/supabase/rollback/`, which the server tests run too
+- [x] Server tests: `owners_test.sql`
+- [x] App: group mode, who added each expense and settlement, the ownership rule, admin flag
+- [x] Phone database version 9, sync format 3
+- [x] Sync sends owners; a refused change goes back to the server's version and stays in the history; an admin's phone fills in owners of older records from the history
+- [x] Read-only view of expenses and payments the user doesn't own, "Added by", admin-only group settings (anyone can still add people)
+- [x] Tests: domain rule, three-phone owner tests, repository, upgrade from 0.9.2, two screen tests
+- [x] Build, device tests and server tests pass on GitHub (commit `4835ee4`; device tests 21 of 21, including the upgrade from 0.9.2)
+- [x] Database description `9.json` committed
+- [x] `0008` run on Supabase on 21 December 2026; live check: all 8 OK
+- [x] Tried on the phone on 21 December 2026: the test app (build 70) joined a group made in EvenUp 0.9.2 by link, and an expense EvenUp added opens read-only there
+
+**Phase 2: members and invitations** (branch `feat/v2-members`)
+- [x] Server `0009_invites.sql`: personal invitations (one use; a new one stops the older one), stop one link, list of open invitations for admins. Undo file in `backend/supabase/rollback/`
+- [x] Who a personal link is for travels in the locked part of the link; the server only keeps the member's random ID
+- [x] People screen: everyone with what they are (admin, uses the app, invited, added by name, left), invite a guest, make or remove admins, open invitations with Stop
+- [x] Joining with a personal link: "Join Goa trip as Priya?", no choosing a name
+- [x] Send an invitation by email through the user's own email app (no cost)
+- [x] History: joined, left, removed, made admin, removed as admin
+- [x] Names from the user's other groups offered when adding people
+- [x] "Suggest a change" on expenses the user doesn't own starts a comment
+- [x] When a guest who paid joins, the phone of whoever added the expense makes them an owner
+- [x] Tests: four three-phone tests, server tests, three screen tests
+- [x] Build, device tests and server tests pass on GitHub (build `25b8b1e`; server and device tests `382ca11`, unchanged since)
+- [x] `0009` run on Supabase on 21 December 2026; live check: all 8 OK
+- [x] Tried on the phone. First try (21 December 2026): the People screen said "The server refused". Cause: `open_invites` and `records_without_owners` were marked STABLE, and Supabase runs those read-only, but they count calls, which writes. Fixed in `0010_read_write.sql`, with a server test that catches it. `0010` run on Supabase on 21 December 2026; the People screen then opened fine. A personal invitation made in the test app (build 74) was opened in EvenUp 0.9.2, and the guest joined
+
+**Phase 3: group modes** (branch `feat/v2-group-modes`)
+- [x] A new group must say what it is for: "Track group spending" or "Split expenses and settle up". Existing groups split, as before
+- [x] Tracking groups: no split in the expense form (each payer's share is what they paid), "Spent together" and what each person paid instead of debts, no Settle up or Fewest payments, "Spent ₹…" in the list
+- [x] What you paid in a tracking group counts as your spending (D-6)
+- [x] Admins may switch: tracking to split at any time; split to tracking only when everyone is settled. Expenses already added stay as they are, and the history says who switched
+- [x] Tracking groups use sync format 3, so older apps can't save over them
+- [x] Tests: domain rules, repository, sync between two phones, three screen tests
+- [x] Build and device tests pass on GitHub (`c76180b`)
+- [x] Tried on the phone (build 78): a tracking group with an expense, in the test app
+- [x] Found on the phone: EvenUp 0.9.2 joined a tracking group it cannot read, showed blank screens, and stopped syncing personal entries. Worked around by switching the group to splitting. Fixed for the new version (branch `fix/v2-feedback`):
+  - "Who are you?" and the group screen say the group is not on this phone yet, and why, instead of staying empty
+  - a group that needs a newer app no longer holds up the user's own entries
+  - a name typed in, or already in the group, is not suggested again, so the same person is not added twice
+
+### Version 1, later phases
+- [ ] **Phase 6, receipts:** postponed. Decide at the end whether the app gets pictures of bills at all (**you**). See the [plan](12-receipts-plan.md)
+- [ ] **Phase 8, release:** accessibility pass, slow-phone test, free developer account (Google's limited distribution). Done already: [security checklist](08-security.md), install page
+
+### Kept for later
+- The unfinished bill-photo work is in a git stash on this PC only (`stash@{0}`). Keep it until phase 6 is decided
+
+### Smaller gaps against the requirements
+
+| Gap | Requirement |
+|---|---|
+| A receipt cannot be attached to a group expense; postponed with phase 6 | GR-8 (must have) |
+| No UPI payment link when settling up | GR-11 (should have) |
+
+### After version 1
+- Barcode scanning
+- Play Store, and automatic SMS detection if Google approves it
+- A different currency per group, with conversion
+- iPhone: to be decided later

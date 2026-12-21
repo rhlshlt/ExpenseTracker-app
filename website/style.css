@@ -1,0 +1,111 @@
+/* The app's own colours. Nothing is loaded from other sites: no fonts, no statistics, no cookies. */
+:root {
+  color-scheme: light dark;
+  --ground: #f4fbf8; --ink: #161d1b; --soft: #3f4947; --line: #bec9c5;
+  --teal: #006a60; --on-teal: #ffffff; --field: #00504a; --on-field: #eafffa; --field-soft: #a9ded4;
+  --card: #ffffff; --chip: #cce8e2;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #0e1513; --ink: #dde4e1; --soft: #bec9c5; --line: #3f4947;
+    --teal: #82d5c8; --on-teal: #003731; --field: #063b36; --on-field: #dcfff8; --field-soft: #93c9bf;
+    --card: #1a211f; --chip: #334b47;
+  }
+}
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--ground); color: var(--ink);
+  font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", sans-serif;
+  overflow-wrap: break-word;
+}
+a { color: var(--teal); text-underline-offset: 3px; }
+a:focus-visible, summary:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-radius: 4px; }
+h1, h2, h3 { line-height: 1.15; text-wrap: balance; }
+h1 { font-size: clamp(34px, 6vw, 54px); font-weight: 750; letter-spacing: -0.02em; margin: 0 0 18px; }
+h2 { font-size: clamp(24px, 3.4vw, 32px); font-weight: 700; letter-spacing: -0.01em; margin: 0 0 14px; }
+h3 { font-size: 19px; margin: 0 0 6px; }
+p { margin: 0 0 16px; max-width: 66ch; }
+
+.band { padding: clamp(32px, 6vw, 76px) max(6vw, 20px); }
+.inner { max-width: 1080px; margin: 0 auto; }
+.field { background: var(--field); color: var(--on-field); }
+.field a { color: inherit; }
+.soft { color: var(--soft); }
+.field .soft { color: var(--field-soft); }
+
+.top { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; justify-content: space-between; padding-block: 16px; }
+.top a { text-decoration: none; padding: 10px 0; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.brand svg { width: 34px; height: 34px; }
+
+.hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: clamp(28px, 6vw, 80px); align-items: center; }
+.hero p { font-size: 19px; }
+.note { font-size: 16px !important; }
+
+/* A bill as the app shows it. */
+.phone {
+  justify-self: center; width: min(100%, 340px); padding: 22px 20px 26px;
+  background: var(--ground); color: var(--ink);
+  border: 10px solid #0b1614; border-radius: 42px; box-shadow: 0 26px 50px rgb(0 0 0 / 0.35);
+}
+.phone h2 { font-size: 21px; margin-bottom: 16px; }
+.item { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
+.row { display: flex; justify-content: space-between; gap: 12px; font-variant-numeric: tabular-nums; }
+.item .row { font-weight: 600; margin-bottom: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips span { border: 1px solid var(--line); border-radius: 8px; padding: 2px 10px; font-size: 14px; }
+.chips .on { background: var(--chip); border-color: var(--chip); font-weight: 600; }
+.shares { padding: 8px 4px 0; }
+.shares .row:first-child { font-weight: 700; }
+
+.three { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 28px clamp(24px, 4vw, 52px); }
+.three p { margin: 0; color: var(--soft); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 32px clamp(28px, 6vw, 80px); }
+
+.page { max-width: 760px; margin: 0 auto; }
+.page h2 { margin-top: 44px; }
+.page > h2:first-child { margin-top: 0; }
+.page li { margin-bottom: 8px; }
+.page ul { padding-left: 22px; margin: 0 0 16px; }
+dl { margin: 0 0 16px; border-top: 1px solid var(--line); }
+dl div { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 4px 24px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+dt { font-weight: 650; }
+dd { margin: 0; color: var(--soft); }
+
+.button {
+  display: block; width: 100%; padding: 16px 24px; border-radius: 999px; text-align: center;
+  background: var(--teal); color: var(--on-teal); font-weight: 650; text-decoration: none;
+}
+.field .button { background: #82d5c8; color: #003731; }
+.join { max-width: 520px; margin: 0 auto; }
+.join h1 { font-size: clamp(30px, 7vw, 42px); }
+.join ol { padding-left: 24px; }
+.join li { margin-bottom: 10px; padding-left: 4px; }
+.hindi { border-top: 1px solid var(--line); margin-top: 36px; padding-top: 28px; }
+.install-top { padding-top: 12px; }
+.install-top p:last-child { margin: 0; }
+.join .steps { list-style: none; counter-reset: step; padding: 0; margin: 24px 0; }
+.join .steps > li { counter-increment: step; position: relative; padding: 0 0 12px 52px; margin: 0; }
+.steps > li::before {
+  content: counter(step); position: absolute; left: 0; top: -3px; width: 34px; height: 34px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--chip); font-weight: 700;
+}
+.join > h2:not(:first-child) { margin-top: 44px; }
+.box { background: var(--chip); border-radius: 14px; padding: 16px 18px; }
+/* The Android setting, so that people recognise it. */
+.switch {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px;
+  padding: 14px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+}
+.switch i { flex: none; width: 50px; height: 30px; border-radius: 15px; background: var(--teal); position: relative; }
+.switch i::after { content: ""; position: absolute; right: 4px; top: 4px; width: 22px; height: 22px; border-radius: 50%; background: var(--on-teal); }
+[hidden] { display: none !important; }
+
+footer { color: var(--soft); border-top: 1px solid var(--line); }
+footer .inner { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+footer .band, footer.band { padding-block: 24px; }
+footer a { padding: 8px 0; }
+
+@media (max-width: 820px) { .hero { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { dl div { grid-template-columns: minmax(0, 1fr); } }

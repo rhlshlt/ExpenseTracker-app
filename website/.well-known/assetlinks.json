@@ -1,0 +1,22 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.rhlshlt.expensetracker",
+      "sha256_cert_fingerprints": [
+        "28:FB:38:01:31:5D:78:1E:95:5A:57:38:00:32:BD:F5:1F:20:A6:68:9F:C8:8D:0F:DD:20:5A:F9:DD:A8:51:B9"
+      ]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.rhlshlt.expensetracker.dev",
+      "sha256_cert_fingerprints": [
+        "D8:5B:A7:3C:9B:65:A8:F8:D5:92:3D:23:D9:20:57:B3:09:34:A1:FA:2C:64:E6:4F:3C:CC:5D:E3:CF:36:73:AC"
+      ]
+    }
+  }
+]

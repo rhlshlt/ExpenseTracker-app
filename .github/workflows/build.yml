@@ -1,0 +1,77 @@
+name: Build
+
+on:
+  push:
+    paths-ignore: ["docs/**", "**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: write # to publish the test build
+
+# A newer push makes the older build pointless, and build minutes are limited.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: "9.6.1"
+          # The default cache is only a free preview for private repositories.
+          cache-provider: basic
+
+      # Kept as a secret, because a public repository would let anyone sign a test app as ours.
+      - name: Restore the test app's key
+        env:
+          DEBUG_KEYSTORE: ${{ secrets.DEBUG_KEYSTORE }}
+        run: |
+          if [ -n "$DEBUG_KEYSTORE" ]; then
+            echo "$DEBUG_KEYSTORE" | base64 -d > app/debug.keystore
+          else
+            echo "::warning::DEBUG_KEYSTORE is not set, so this test build cannot replace the installed test app."
+          fi
+
+      - name: Build, test and check
+        run: gradle --continue test recordRoborazziDebug :app:lintDebug :app:assembleDebug
+
+      # Published as a release, because this account's free artifact storage is already full.
+      # Each build replaces the one before it.
+      - name: Publish the test build
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mkdir dist
+          cp app/build/outputs/apk/debug/app-debug.apk dist/ExpenseTracker-dev.apk
+          (cd app/build/outputs/roborazzi && zip -q "$GITHUB_WORKSPACE/dist/screenshots.zip" *.png)
+          zip -qr dist/database-schemas.zip core/data/schemas
+          gh release view dev-build > /dev/null 2>&1 || gh release create dev-build --prerelease \
+            --title "Latest test build" --notes "Replaced by every passing build on main."
+          gh release edit dev-build --notes "Build $GITHUB_RUN_NUMBER, commit $GITHUB_SHA"
+          gh release upload dev-build dist/* --clobber
+
+      - name: Check that the database description is committed
+        # Also after failed tests, as long as the app compiled.
+        if: success() || failure()
+        run: |
+          if [ -n "$(git status --porcelain core/data/schemas)" ]; then
+            echo "::error::The database changed. Commit core/data/schemas, printed below between the ===== lines."
+            for file in $(git ls-files --others --modified core/data/schemas); do
+              echo "===== $file"
+              cat "$file"
+              echo "===== end"
+            done
+            exit 1
+          fi
