@@ -483,7 +483,7 @@ private fun AccountActions(keys: KeyStatus, isBusy: Boolean, viewModel: AccountV
                         isConfirmingRemove = false
                         viewModel.signOut(removeKeys = true)
                     },
-                ) { Text(stringResource(R.string.account_remove)) }
+                ) { Text(stringResource(R.string.key_remove)) }
             },
             dismissButton = { TextButton(onClick = { isConfirmingRemove = false }) { Text(stringResource(R.string.cancel)) } },
         )

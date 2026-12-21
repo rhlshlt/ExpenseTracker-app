@@ -89,7 +89,7 @@
     <string name="account_sign_out_remove">साइन आउट करें और इस फ़ोन से चाबी हटाएँ</string>
     <string name="account_sign_out_remove_title">इस फ़ोन से चाबी हटाएँ?</string>
     <string name="account_sign_out_remove_message">यहाँ दोबारा अपना डेटा खोलने के लिए रिकवरी कोड या दूसरा फ़ोन चाहिए होगा। फ़ोन बेचने या किसी को देने से पहले इसका इस्तेमाल करें।</string>
-    <string name="account_remove">हटाएँ</string>
+    <string name="key_remove">हटाएँ</string>
     <string name="transfer_use_other_phone">इसके बजाय अपने दूसरे फ़ोन का इस्तेमाल करें</string>
     <string name="transfer_title">इसे अपने दूसरे फ़ोन से स्कैन करें</string>
     <string name="transfer_steps">जिस फ़ोन पर इसी Google खाते से EvenUp खुला है, वहाँ सेटिंग, खाता, फ़ोन जोड़ें खोलें और यह कोड स्कैन करें। यह एक बार, 10 मिनट तक काम करता है।</string>

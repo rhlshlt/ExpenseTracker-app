@@ -89,7 +89,7 @@
     <string name="account_sign_out_remove">Sign out and remove the key from this phone</string>
     <string name="account_sign_out_remove_title">Remove the key from this phone?</string>
     <string name="account_sign_out_remove_message">To unlock your data here again, you will need your recovery code or another phone. Use this before you sell or lend the phone.</string>
-    <string name="account_remove">Remove</string>
+    <string name="key_remove">Remove</string>
     <string name="transfer_use_other_phone">Use your other phone instead</string>
     <string name="transfer_title">Scan this with your other phone</string>
     <string name="transfer_steps">On a phone where EvenUp is unlocked with this Google account, open Settings, Account, Add a phone, and scan this code. It works once, for 10 minutes.</string>
