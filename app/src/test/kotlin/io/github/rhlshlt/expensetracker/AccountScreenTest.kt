@@ -134,7 +134,7 @@ class AccountScreenTest {
         compose.waitForIdle()
         button("Sign out and remove the key from this phone").performScrollTo().performClick()
         compose.onNodeWithText("Remove the key from this phone?").assertExists()
-        button("Remove").performClick()
+        compose.onNodeWithText("Remove").performClick()
         compose.waitForIdle()
         assertEquals(true, accounts.removedKeys)
     }
