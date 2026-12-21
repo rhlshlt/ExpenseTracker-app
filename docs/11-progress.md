@@ -131,7 +131,7 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 | 2. Members and invitations | Done (21 December 2026) |
 | 3. Group modes | Done (21 December 2026); fixes from the phone test on `fix/v2-feedback` |
 | 4. New Entry selector | Done (21 December 2026) |
-| 5. Recovery | Written on `feat/v2-recovery`; not built on GitHub yet; server change not run |
+| 5. Recovery | Built and tested on `feat/v2-recovery`; server change not run |
 | 6. Reports | Not started |
 | 7. Analytics | Not started |
 | 8. Quality | Not started |
@@ -196,7 +196,7 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] "Save to Google Password Manager" next to a new recovery code
 - [x] The QR drawing moved to the shared UI module (also used for invitations)
 - [x] Tests: the code and the locked key, three screen tests, server tests
-- [ ] Build and server tests pass on GitHub
+- [x] Build, device and server tests pass on GitHub (`8158953`). The tests caught a clash: the new "Remove" button shared its text name with "Remove account" in another module, and would have said that on a phone
 - [ ] `0011` run on Supabase (**your OK first**)
 - [ ] Tried on the phone: sign out and in without a code; add a phone between EvenUp and the test app is not possible (different apps), so with a reinstall of the test app
 
