@@ -130,8 +130,8 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 | 1. Data model and permissions | Done (21 December 2026) |
 | 2. Members and invitations | Done (21 December 2026) |
 | 3. Group modes | Done (21 December 2026); fixes from the phone test on `fix/v2-feedback` |
-| 4. New Entry selector | Built and tested on `feat/v2-new-entry` |
-| 5. Recovery | Not started |
+| 4. New Entry selector | Done (21 December 2026) |
+| 5. Recovery | Built and tested on `feat/v2-recovery`; server change not run |
 | 6. Reports | Not started |
 | 7. Analytics | Not started |
 | 8. Quality | Not started |
@@ -187,7 +187,18 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] "Added by" on expenses (done in phase 1)
 - [x] Tests: two screen tests
 - [x] Build passes on GitHub (`c5cbb08`)
-- [ ] Tried on the phone
+- [x] Tried on the phone (build 1006): the selector, moving what was typed, "Save to …", and switching back to Personal
+
+**Phase 5: recovery** (branch `feat/v2-recovery`)
+- [x] Signing out keeps the key on the phone, so signing in again needs no recovery code. "Sign out and remove the key from this phone" removes it, after a warning
+- [x] Add a phone from a phone: the new phone shows a QR code with a one-time public key; the old phone (Settings, Account, Add a phone) scans it and, after asking, sends the account key locked to it. The server only passes it on: same Google account only, once, within 10 minutes
+- [x] Server `0011_key_transfers.sql` with tests and an undo file
+- [x] "Save to Google Password Manager" next to a new recovery code
+- [x] The QR drawing moved to the shared UI module (also used for invitations)
+- [x] Tests: the code and the locked key, three screen tests, server tests
+- [x] Build, device and server tests pass on GitHub (`8158953`). The tests caught a clash: the new "Remove" button shared its text name with "Remove account" in another module, and would have said that on a phone
+- [ ] `0011` run on Supabase (**your OK first**)
+- [ ] Tried on the phone: sign out and in without a code; add a phone between EvenUp and the test app is not possible (different apps), so with a reinstall of the test app
 
 ### Version 1, later phases
 - [ ] **Phase 6, receipts:** postponed. Decide at the end whether the app gets pictures of bills at all (**you**). See the [plan](12-receipts-plan.md)

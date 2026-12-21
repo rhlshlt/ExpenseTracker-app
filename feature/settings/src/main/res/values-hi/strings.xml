@@ -85,4 +85,24 @@
     <string name="detection_turn_off">बंद करने के लिए Android की सेटिंग्स खोलें</string>
     <string name="detection_needs_notifications">ऐप सूचनाएँ नहीं दिखा सकता, इसलिए आपसे पूछ नहीं सकता।</string>
     <string name="detection_allow_notifications">सूचनाओं की अनुमति दें</string>
+    <string name="account_sign_out_details">इस फ़ोन पर दोबारा साइन इन करने के लिए रिकवरी कोड नहीं चाहिए।</string>
+    <string name="account_sign_out_remove">साइन आउट करें और इस फ़ोन से चाबी हटाएँ</string>
+    <string name="account_sign_out_remove_title">इस फ़ोन से चाबी हटाएँ?</string>
+    <string name="account_sign_out_remove_message">यहाँ दोबारा अपना डेटा खोलने के लिए रिकवरी कोड या दूसरा फ़ोन चाहिए होगा। फ़ोन बेचने या किसी को देने से पहले इसका इस्तेमाल करें।</string>
+    <string name="key_remove">हटाएँ</string>
+    <string name="transfer_use_other_phone">इसके बजाय अपने दूसरे फ़ोन का इस्तेमाल करें</string>
+    <string name="transfer_title">इसे अपने दूसरे फ़ोन से स्कैन करें</string>
+    <string name="transfer_steps">जिस फ़ोन पर इसी Google खाते से EvenUp खुला है, वहाँ सेटिंग, खाता, फ़ोन जोड़ें खोलें और यह कोड स्कैन करें। यह एक बार, 10 मिनट तक काम करता है।</string>
+    <string name="transfer_qr">यह फ़ोन जोड़ने का कोड</string>
+    <string name="transfer_code_instead">इसके बजाय रिकवरी कोड इस्तेमाल करें</string>
+    <string name="transfer_expired">यह कोड पुराना हो गया या इस्तेमाल हो चुका है। नया कोड दिखाएँ।</string>
+    <string name="transfer_done">यह फ़ोन खुल गया है।</string>
+    <string name="transfer_add_phone">फ़ोन जोड़ें</string>
+    <string name="transfer_send_title">नए फ़ोन को अपनी चाबी भेजें?</string>
+    <string name="transfer_send_message">सिर्फ़ अपने फ़ोन के लिए, जिसमें यही Google खाता हो। वह फिर आपका सारा डेटा खोल सकेगा।</string>
+    <string name="transfer_send">भेजें</string>
+    <string name="transfer_sent">भेज दिया। नया फ़ोन थोड़ी देर में खुल जाएगा।</string>
+    <string name="transfer_not_a_code">यह EvenUp की "दूसरे फ़ोन का इस्तेमाल करें" स्क्रीन का कोड नहीं है।</string>
+    <string name="recovery_save_password">Google Password Manager में सहेजें</string>
+    <string name="recovery_saved_password">Google Password Manager में सहेजा गया। इसे लिख भी लें।</string>
 </resources>

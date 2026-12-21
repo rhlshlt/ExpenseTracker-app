@@ -28,6 +28,9 @@ dependencies {
     implementation(libs.core.ktx)
     implementation(libs.credentials)
     implementation(libs.credentials.play)
+    // Scans the code of a new phone without the camera permission: Google's scanner asks for nothing.
+    implementation(libs.code.scanner)
+    implementation(libs.coroutines.play)
     implementation(libs.googleid)
     implementation(libs.koin.compose.viewmodel)
     implementation(libs.lifecycle.runtime.compose)

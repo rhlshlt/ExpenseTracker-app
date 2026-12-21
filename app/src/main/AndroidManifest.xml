@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Used after signing in, and once a day to look for a newer version of the app. -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -7,9 +8,12 @@
     <!-- Asked for when the user wants a reminder for a recurring entry, or shares a group. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- Android's own backup is off: it would copy data outside our encrypted backup. -->
+    <!-- Android's own backup is off: it would copy data outside our encrypted backup.
+         The recovery code saved to Google Password Manager belongs to the app only, never to a
+         website, so there are no asset statements to share sign-ins with one. -->
     <application
         android:name=".ExpenseApplication"
+        tools:ignore="CredManMissingDal"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="false"

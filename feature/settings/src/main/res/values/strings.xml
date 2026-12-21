@@ -85,4 +85,24 @@
     <string name="detection_turn_off">Open Android\'s settings to turn off</string>
     <string name="detection_needs_notifications">The app may not show notifications, so it cannot ask you.</string>
     <string name="detection_allow_notifications">Allow notifications</string>
+    <string name="account_sign_out_details">Signing in again on this phone does not need the recovery code.</string>
+    <string name="account_sign_out_remove">Sign out and remove the key from this phone</string>
+    <string name="account_sign_out_remove_title">Remove the key from this phone?</string>
+    <string name="account_sign_out_remove_message">To unlock your data here again, you will need your recovery code or another phone. Use this before you sell or lend the phone.</string>
+    <string name="key_remove">Remove</string>
+    <string name="transfer_use_other_phone">Use your other phone instead</string>
+    <string name="transfer_title">Scan this with your other phone</string>
+    <string name="transfer_steps">On a phone where EvenUp is unlocked with this Google account, open Settings, Account, Add a phone, and scan this code. It works once, for 10 minutes.</string>
+    <string name="transfer_qr">Code for adding this phone</string>
+    <string name="transfer_code_instead">Use the recovery code instead</string>
+    <string name="transfer_expired">That code has expired or was used. Show a new one.</string>
+    <string name="transfer_done">This phone is unlocked.</string>
+    <string name="transfer_add_phone">Add a phone</string>
+    <string name="transfer_send_title">Send your key to the new phone?</string>
+    <string name="transfer_send_message">Only for your own phone, signed in with this Google account. It can then open all your data.</string>
+    <string name="transfer_send">Send</string>
+    <string name="transfer_sent">Sent. The new phone unlocks in a moment.</string>
+    <string name="transfer_not_a_code">This is not a code from EvenUp\'s "Use your other phone" screen.</string>
+    <string name="recovery_save_password">Save to Google Password Manager</string>
+    <string name="recovery_saved_password">Saved in Google Password Manager. Write it down as well.</string>
 </resources>

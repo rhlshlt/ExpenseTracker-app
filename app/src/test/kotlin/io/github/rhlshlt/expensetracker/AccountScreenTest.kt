@@ -122,6 +122,48 @@ class AccountScreenTest {
         assertEquals(AccountStatus.SignedOut, accounts.status.value)
     }
 
+    @Test
+    fun `signing out keeps the key, unless the user removes it after a warning`() {
+        accounts.status.value = AccountStatus.SignedIn("asha@example.com", KeyStatus.Ready)
+        show(GoogleResult.Cancelled)
+        button("Sign out").performScrollTo().performClick()
+        compose.waitForIdle()
+        assertEquals(false, accounts.removedKeys)
+
+        accounts.status.value = AccountStatus.SignedIn("asha@example.com", KeyStatus.Ready)
+        compose.waitForIdle()
+        button("Sign out and remove the key from this phone").performScrollTo().performClick()
+        compose.onNodeWithText("Remove the key from this phone?").assertExists()
+        compose.onNodeWithText("Remove").performClick()
+        compose.waitForIdle()
+        assertEquals(true, accounts.removedKeys)
+    }
+
+    @Test
+    fun `a new phone can be unlocked by scanning its code with the other phone`() {
+        accounts.code = RecoveryCode.create()
+        show(GoogleResult.Token("token", "nonce"))
+        button("Continue with Google").performClick()
+        button("Use your other phone instead").performScrollTo().performClick()
+        compose.onNodeWithText("Scan this with your other phone").assertExists()
+
+        accounts.isKeySent = true
+        compose.waitUntil(timeoutMillis = 10_000) { compose.onAllNodes(hasText("This phone is unlocked.")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Your account is ready.").assertExists()
+    }
+
+    @Test
+    fun `only a code from another phone is sent a key`() {
+        accounts.status.value = AccountStatus.SignedIn("asha@example.com", KeyStatus.Ready)
+        show(GoogleResult.Cancelled)
+        compose.runOnUiThread { viewModel.sendTransfer("https://example.com/not-ours") }
+        compose.onNodeWithText("This is not a code from EvenUp", substring = true).assertExists()
+        assertNull(accounts.sent)
+
+        compose.runOnUiThread { viewModel.sendTransfer("evenup-phone:00000000000040008000000000000001.AAAA") }
+        compose.onNodeWithText("Sent. The new phone unlocks in a moment.").assertExists()
+    }
+
     private fun show(result: GoogleResult) = compose.setContent {
         ExpenseTheme { AccountScreen(onClose = {}, askGoogle = { result }, viewModel = viewModel) }
     }
@@ -161,8 +203,26 @@ class FakeAccounts : AccountRepository {
         return true
     }
 
-    override suspend fun signOut() {
+    var removedKeys: Boolean? = null
+    var sent: String? = null
+    /** What the other phone does: set to true once it sent the key. */
+    var isKeySent = false
+
+    override suspend fun signOut(removeKeys: Boolean) {
+        removedKeys = removeKeys
         status.value = AccountStatus.SignedOut
+    }
+
+    override suspend fun startTransfer() = "evenup-phone:00000000000040008000000000000001.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+
+    override suspend fun takeTransfer(): Boolean {
+        if (isKeySent) set(KeyStatus.Ready)
+        return isKeySent
+    }
+
+    override suspend fun sendTransfer(code: String) {
+        if (!code.startsWith("evenup-phone:")) throw AccountException(AccountProblem.NotATransfer)
+        sent = code
     }
 
     override suspend fun deleteAccount() = signOut()

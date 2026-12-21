@@ -31,7 +31,6 @@ dependencies {
     // Scans an invitation without the camera permission: Google's scanner asks for nothing.
     implementation(libs.code.scanner)
     implementation(libs.coroutines.play)
-    implementation(libs.zxing)
     implementation(libs.koin.compose.viewmodel)
     implementation(libs.lifecycle.runtime.compose)
 }
