@@ -54,6 +54,9 @@ data class EntryEditorState(
     val unknownDigits: String? = null,
     val outcome: Outcome? = null,
 ) {
+    /** Something was typed that would be lost by starting over. */
+    val hasTyped: Boolean get() = amount.isNotBlank() || description.isNotBlank() || tags.isNotEmpty()
+
     sealed interface Outcome {
         data object Saved : Outcome
         data class Deleted(val id: String) : Outcome
@@ -86,6 +89,8 @@ class EntryEditorViewModel(
     private val repository: PersonalRepository,
     private val today: LocalDate = LocalDate.now(),
     message: BankMessage? = null,
+    /** What was typed in the group form before the user chose Personal. */
+    draft: EntryDraft? = null,
 ) : ViewModel() {
 
     private val mutableState = MutableStateFlow(EntryEditorState(isNew = entryId == null, date = today))
@@ -128,6 +133,7 @@ class EntryEditorViewModel(
                 fill(message)
                 mutableState.update { it.copy(isLoaded = true) }
             }
+            if (draft != null) mutableState.update { it.copy(amount = draft.amount, description = draft.title) }
             // Keeps up with accounts and categories added from within this screen.
             launch { repository.accounts.collect { latest -> mutableState.update { it.copy(allAccounts = latest) } } }
             launch { repository.categories.collect(::updateCategories) }

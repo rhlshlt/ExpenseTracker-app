@@ -44,11 +44,15 @@ fun EntryEditorScreen(
     onAddAccount: () -> Unit,
     onAddCategory: (CategoryKind) -> Unit,
     message: BankMessage? = null,
+    draft: EntryDraft? = null,
+    /** For a new entry: the user chose a group instead. What they typed goes along. */
+    onMoveTo: ((groupId: String, draft: EntryDraft) -> Unit)? = null,
 ) {
     val viewModel = koinViewModel<EntryEditorViewModel> {
         when {
             entryId != null -> parametersOf(entryId)
             message != null -> parametersOf(message)
+            draft != null -> parametersOf(draft)
             else -> parametersOf()
         }
     }
@@ -69,6 +73,9 @@ fun EntryEditorScreen(
         }
     }
 
+    val destinations by koinViewModel<DestinationsViewModel>().destinations.collectAsStateWithLifecycle()
+    var moving by rememberSaveable { mutableStateOf<String?>(null) }
+    fun move(groupId: String) = onMoveTo?.invoke(groupId, EntryDraft(state.amount, state.description))
     EditorScaffold(
         title = stringResource(if (state.isNew) R.string.entry_add else R.string.entry_edit),
         onClose = onClose,
@@ -76,7 +83,27 @@ fun EntryEditorScreen(
         deleteLabel = if (state.isNew) null else stringResource(R.string.entry_delete),
         onDelete = viewModel::delete,
     ) {
+        if (state.isLoaded && state.isNew && onMoveTo != null) {
+            DestinationChoices(destinations, selected = null) { groupId ->
+                when {
+                    groupId == null -> Unit
+                    state.hasTyped -> moving = groupId
+                    else -> move(groupId)
+                }
+            }
+        }
         if (state.isLoaded) EntryForm(state, viewModel, onAddAccount, onAddCategory)
+    }
+    moving?.let { groupId ->
+        MoveDialog(
+            to = destinations.find { it.id == groupId }?.name.orEmpty(),
+            kept = stringResource(R.string.destination_kept_personal),
+            onMove = {
+                moving = null
+                move(groupId)
+            },
+            onDismiss = { moving = null },
+        )
     }
 }
 

@@ -65,7 +65,7 @@ class GroupScreensTest {
 
         compose.onNodeWithContentDescription("Add expense").performClick()
         field("Total").performTextInput("840")
-        button("Save").performClick()
+        saveExpense().performClick()
         compose.waitForIdle()
         val expense = groups.expenses.value.single()
         assertEquals(listOf(280_00L, 280_00L, 280_00L), expense.shares.map { it.paise })
@@ -99,7 +99,7 @@ class GroupScreensTest {
         compose.onNodeWithContentDescription("Add expense").performClick()
         field("Total").performTextInput("750")
         compose.onNodeWithText("Equally").assertDoesNotExist()
-        button("Save").performClick()
+        saveExpense().performClick()
         compose.waitForIdle()
         val expense = groups.expenses.value.single()
         assertEquals(expense.paid.map { it.memberId to it.paise }, expense.shares.map { it.memberId to it.paise })
@@ -124,6 +124,43 @@ class GroupScreensTest {
     }
 
     @Test
+    fun `a new entry can go to a group, taking what was typed along`() {
+        runBlocking { groups.addExamples() }
+        start()
+        compose.onNodeWithContentDescription("Add expense").performClick()
+        button("Personal").assertIsSelected()
+        field("Amount").performTextInput("250")
+        field("Description (optional)").performTextInput("Snacks")
+        button("Goa trip").performClick()
+        compose.onNodeWithText("Move what you typed to Goa trip?").assertIsDisplayed()
+        button("Move").performClick()
+        compose.waitForIdle()
+
+        button("Goa trip").assertIsSelected()
+        field("Total").assertTextContains("250")
+        button("Save to Goa trip").performClick()
+        compose.waitForIdle()
+        val added = groups.expenses.value.single { it.title == "Snacks" }
+        assertEquals("goa", added.groupId)
+        assertEquals(250_00L, added.totalPaise)
+    }
+
+    @Test
+    fun `adding from a group starts there, and can go back to personal`() {
+        runBlocking { groups.addExamples() }
+        start()
+        button("Flat").performClick()
+        compose.onNodeWithContentDescription("Add expense").performClick()
+        button("Flat").assertIsSelected()
+        button("Save to Flat").assertExists()
+
+        button("Personal").performClick()
+        compose.waitForIdle()
+        button("Personal").assertIsSelected()
+        field("Description (optional)").assertExists()
+    }
+
+    @Test
     fun `amounts that do not add up are not saved`() {
         runBlocking { groups.addExamples() }
         start()
@@ -132,14 +169,14 @@ class GroupScreensTest {
         field("Total").performTextInput("100")
         button("By amount").performScrollTo().performClick()
         number("Share of Bilal").performScrollTo().performTextReplacement("50")
-        button("Save").performClick()
+        saveExpense().performClick()
         val before = groups.expenses.value.size
         compose.onNodeWithText("too much", substring = true).assertExists()
 
         number("Share of You").performScrollTo().performTextReplacement("10.50")
         number("Share of Chen").performScrollTo().performTextReplacement("39.50")
         compose.onNodeWithText("Adds up").assertExists()
-        button("Save").performClick()
+        saveExpense().performClick()
         compose.waitForIdle()
 
         assertEquals(before + 1, groups.expenses.value.size)
@@ -176,7 +213,7 @@ class GroupScreensTest {
         button("Edit items").performScrollTo().performClick()
         number("Tip").performScrollTo().performTextReplacement("")
         button("Done").performClick()
-        button("Save").performClick()
+        saveExpense().performClick()
         compose.waitForIdle()
 
         val saved = groups.expenses.value.last()
@@ -202,7 +239,7 @@ class GroupScreensTest {
 
         button("Make the total ₹90").performScrollTo().performClick()
         button("Done").performClick()
-        button("Save").performClick()
+        saveExpense().performClick()
         compose.waitForIdle()
 
         assertEquals(mapOf("me" to 22_50L, "b" to 22_50L, "c" to 45_00L), groups.expenses.value.last().shares.associate { it.memberId to it.paise })
@@ -219,7 +256,7 @@ class GroupScreensTest {
         number("Amount paid by You").performScrollTo().performTextReplacement("60")
         number("Amount paid by Bilal").performScrollTo().performTextReplacement("40")
         compose.onAllNodes(hasText("Chen") and hasClickAction())[1].performScrollTo().performClick()
-        button("Save").performClick()
+        saveExpense().performClick()
         compose.waitForIdle()
 
         val saved = groups.expenses.value.last()
@@ -518,6 +555,9 @@ class GroupScreensTest {
     }
 
     private fun button(text: String) = compose.onNode(hasText(text) and hasClickAction() and !hasSetTextAction())
+
+    /** A new group expense's button names the group: "Save to Goa trip". */
+    private fun saveExpense() = compose.onNode(hasText("Save to ", substring = true) and hasClickAction())
     private fun field(label: String) = compose.onNode(hasText(label) and hasSetTextAction())
     private fun number(label: String) = compose.onNode(hasContentDescription(label) and hasSetTextAction())
 }

@@ -24,6 +24,7 @@ import io.github.rhlshlt.expensetracker.domain.billTotal
 import io.github.rhlshlt.expensetracker.domain.parseRupees
 import io.github.rhlshlt.expensetracker.domain.splitBill
 import io.github.rhlshlt.expensetracker.domain.splitExpense
+import io.github.rhlshlt.expensetracker.personal.EntryDraft
 import java.time.LocalDate
 import java.util.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -46,6 +47,7 @@ data class SharedExpenseState(
     val isNew: Boolean = true,
     /** Set when the user may only look at it: only whoever added it, or paid, may change it. */
     val readOnly: SharedExpense? = null,
+    val groupName: String = "",
     /** In a group that only records spending there is no split: everyone's share is what they paid. */
     val mode: GroupMode = GroupMode.Split,
     /** Who added it, if known. */
@@ -156,6 +158,8 @@ class SharedExpenseViewModel(
     private val groups: GroupsRepository,
     private val personal: PersonalRepository,
     today: LocalDate = LocalDate.now(),
+    /** What was typed in the other form before the user chose this group. */
+    private val draft: EntryDraft? = null,
 ) : ViewModel() {
 
     private val mutableState = MutableStateFlow(
@@ -183,6 +187,7 @@ class SharedExpenseViewModel(
                 val loaded = state.copy(
                     isLoaded = true,
                     readOnly = expense?.takeIf { !it.mayBeChangedIn(ledger.group) },
+                    groupName = ledger.group.name,
                     mode = ledger.group.mode,
                     addedBy = ledger.group.members.find { it.id == expense?.createdBy },
                     members = members,
@@ -191,7 +196,11 @@ class SharedExpenseViewModel(
                     categories = categories,
                     habits = habits,
                 )
-                if (expense == null) loaded.withDefaults(ledger.group.me?.id) else loaded.with(expense)
+                if (expense == null) {
+                    loaded.withDefaults(ledger.group.me?.id).let { if (draft == null) it else it.copy(amount = draft.amount, title = draft.title) }
+                } else {
+                    loaded.with(expense)
+                }
             }
             launch { personal.accounts.collect { latest -> mutableState.update { it.copy(allAccounts = latest) } } }
         }
