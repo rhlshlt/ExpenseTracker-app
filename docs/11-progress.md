@@ -130,7 +130,7 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 | 1. Data model and permissions | Done (21 December 2026) |
 | 2. Members and invitations | Done (21 December 2026) |
 | 3. Group modes | Done (21 December 2026); fixes from the phone test on `fix/v2-feedback` |
-| 4. New Entry selector | Written on `feat/v2-new-entry`; not built on GitHub yet |
+| 4. New Entry selector | Built and tested on `feat/v2-new-entry` |
 | 5. Recovery | Not started |
 | 6. Reports | Not started |
 | 7. Analytics | Not started |
@@ -186,7 +186,7 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] The group form's button says where it saves: "Save to Goa trip"
 - [x] "Added by" on expenses (done in phase 1)
 - [x] Tests: two screen tests
-- [ ] Build passes on GitHub
+- [x] Build passes on GitHub (`c5cbb08`)
 - [ ] Tried on the phone
 
 ### Version 1, later phases
