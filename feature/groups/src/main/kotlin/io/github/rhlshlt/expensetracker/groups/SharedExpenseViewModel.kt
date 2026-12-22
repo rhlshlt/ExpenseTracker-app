@@ -206,8 +206,9 @@ class SharedExpenseViewModel(
         }
     }
 
+    /** Only the user takes part at first: they add whoever shares it, so nobody owes anything by accident. */
     private fun SharedExpenseState.withDefaults(me: String?) =
-        copy(included = members.map { it.id }.toSet(), payerId = me)
+        copy(included = setOfNotNull(me), payerId = me)
 
     private fun SharedExpenseState.with(expense: SharedExpense) = copy(
         amount = amountForEditing(expense.totalPaise),
