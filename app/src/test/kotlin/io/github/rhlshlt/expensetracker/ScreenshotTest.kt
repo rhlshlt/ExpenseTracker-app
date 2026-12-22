@@ -99,6 +99,10 @@ class ScreenshotTest {
     @Test
     fun addEntryFor() = capture("entry-add-for") { EntryEditorScreen(null, {}, {}, {}, {}, onMoveTo = { _, _ -> }) }
 
+    /** The same page after choosing a group. */
+    @Test
+    fun addGroupExpense() = capture("entry-add-group") { SharedExpenseScreen("goa", null, {}, {}, {}, onMoveTo = { _, _ -> }) }
+
     @Test
     fun addEntryHindi() = capture("entry-add-hindi", qualifiers = "+hi") { EntryEditorScreen(null, {}, {}, {}, {}) }
 

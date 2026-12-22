@@ -296,6 +296,14 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] Adding from inside a group still starts there; bank messages still start as personal
 - [x] Tests: two changed, one new. No server or database change, no cost
 - [x] Build and secrets check pass on GitHub (`f2d00bc`, first try)
+- [x] Tried on the phone (test app build 1042, 22 December 2026). Feedback: it looks fine, but at the very top it is hard to reach
+
+**The order of the entry page** (branch `feat/entry-order`)
+- [x] New order: type, date, amount, category, For, paid from, description, tags
+- [x] The group page follows it: date, total, category, For, title, paid by, split. The title stays above the split, which can be long
+- [x] The button says "Save to Personal" or "Save to Goa trip". Without groups, and when editing, it stays "Save"
+- [x] Tests adjusted; a picture of the group page added
+- [ ] Build and checks on GitHub
 - [ ] Tried on the phone
 
 ### Version 1, later phases

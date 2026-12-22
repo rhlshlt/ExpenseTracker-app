@@ -244,7 +244,6 @@
     <string name="history_to_split">%s ने ग्रुप को खर्च बाँटने वाला बनाया</string>
     <string name="group_missing_title">यह ग्रुप अभी इस फ़ोन पर नहीं है</string>
     <string name="group_missing_message">सिंक होते ही यह दिख जाएगा। अगर न दिखे, तो इस ग्रुप को EvenUp के नए वर्शन की ज़रूरत हो सकती है: इसे इंस्टॉल पेज से अपडेट करें।</string>
-    <string name="save_to">%s में सहेजें</string>
     <string name="destination_kept_group">रकम और शीर्षक साथ जाएँगे। किसने दिए और बँटवारा यहीं रहेंगे।</string>
     <string name="group_report">सारांश और रिपोर्ट</string>
     <string name="report_title">रिपोर्ट: %s</string>

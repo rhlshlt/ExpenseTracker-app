@@ -143,9 +143,10 @@ class GroupScreensTest {
         start()
         compose.onNodeWithContentDescription("Add expense").performClick()
         button("For").assertTextContains("Personal")
+        button("Save to Personal").assertExists()
         field("Amount").performTextInput("250")
-        field("Description (optional)").performTextInput("Snacks")
-        button("For").performClick()
+        field("Description (optional)").performScrollTo().performTextInput("Snacks")
+        button("For").performScrollTo().performClick()
         button("Personal", inSheet = true).assertIsSelected()
         button("Goa trip", inSheet = true).performClick()
         compose.onNodeWithText("Move what you typed to Goa trip?").assertIsDisplayed()
@@ -175,7 +176,7 @@ class GroupScreensTest {
 
         compose.onNodeWithContentDescription("Add expense").performClick()
         button("Save to Goa trip").assertExists()
-        button("For").performClick()
+        button("For").performScrollTo().performClick()
         compose.onNodeWithText("New entries start here").assertExists()
         button("Flat", inSheet = true).performClick() // without the box: this time only
         button("Save to Flat").assertExists()
@@ -200,7 +201,7 @@ class GroupScreensTest {
 
     private fun chooseStart(name: String) {
         compose.onNodeWithContentDescription("Add expense").performClick()
-        button("For").performClick()
+        button("For").performScrollTo().performClick()
         button("Start with my choice next time").performClick()
         button(name, inSheet = true).performClick()
         compose.waitForIdle()
@@ -215,7 +216,7 @@ class GroupScreensTest {
         button("For").assertTextContains("Flat")
         button("Save to Flat").assertExists()
 
-        button("For").performClick()
+        button("For").performScrollTo().performClick()
         button("Personal", inSheet = true).performClick()
         compose.waitForIdle()
         button("For").assertTextContains("Personal")
