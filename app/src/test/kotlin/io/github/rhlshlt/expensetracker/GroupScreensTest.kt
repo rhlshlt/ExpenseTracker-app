@@ -287,6 +287,34 @@ class GroupScreensTest {
     }
 
     @Test
+    fun `analytics can count one chosen group, and its entries keep that choice`() {
+        fun share(id: String, group: String, name: String, paise: Long) = Entry(
+            id, EntryType.Expense, "", amountPaise = paise, categoryId = "system:food", description = "$name dinner",
+            date = java.time.LocalDate.now(),
+            group = GroupPart(group, name, GroupPartKind.Expense, sharePaise = paise),
+        )
+        runBlocking {
+            storage.repository.saveEntry(share("a", "goa", "Goa trip", 300_00))
+            storage.repository.saveEntry(share("b", "flat", "Flat", 70_00))
+        }
+        compose.setContent { ExpenseTheme { ExpenseApp(openLock(), null) } }
+        button("Analytics").performClick()
+        compose.onNode(chip("Groups")).performClick()
+        button("All groups").performClick()
+        compose.onAllNodes(hasText("₹370")).onFirst().assertExists()
+
+        compose.onNode(chip("Groups")).performClick()
+        button("Flat").performClick()
+        compose.onNode(chip("Flat")).assertExists()
+        compose.onAllNodes(hasText("₹70")).onFirst().assertExists()
+        compose.onAllNodes(hasText("₹370")).assertCountEquals(0)
+
+        button("Food").performScrollTo().performClick()
+        compose.onNodeWithText("Flat dinner").assertExists()
+        compose.onNodeWithText("Goa trip dinner").assertDoesNotExist()
+    }
+
+    @Test
     fun `amounts that do not add up are not saved`() {
         runBlocking { groups.addExamples() }
         start()

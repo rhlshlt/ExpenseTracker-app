@@ -1,5 +1,6 @@
 package io.github.rhlshlt.expensetracker.domain
 
+import java.time.LocalDate
 import java.time.YearMonth
 
 /** The most the user wants to spend in a month. [categoryId] is null for the whole month. */
@@ -26,6 +27,18 @@ data class BudgetProgress(val budget: Budget, val spentPaise: Long) {
             spentPaise >= budget.amountPaise * 0.8 -> BudgetLevel.Close
             else -> BudgetLevel.Fine
         }
+
+    /**
+     * About how much can still be spent each day, counting [today], until its month ends. Rounded
+     * down. Null when nothing is left, or on the last day, when it is simply what is left.
+     */
+    fun perDayPaise(today: LocalDate): Long? {
+        val days = today.lengthOfMonth() - today.dayOfMonth + 1
+        if (days == 1) return null
+        val perDay = leftPaise / days
+        val step = if (perDay >= 100_00) 10_00 else 1_00
+        return (perDay / step * step).takeIf { it > 0 }
+    }
 }
 
 /** Compares each budget with what was spent in [month]. */

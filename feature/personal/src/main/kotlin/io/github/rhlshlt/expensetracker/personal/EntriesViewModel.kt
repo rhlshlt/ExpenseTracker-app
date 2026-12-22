@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.rhlshlt.expensetracker.data.PersonalRepository
 import io.github.rhlshlt.expensetracker.domain.Account
 import io.github.rhlshlt.expensetracker.domain.Category
+import io.github.rhlshlt.expensetracker.domain.Entry
 import io.github.rhlshlt.expensetracker.domain.EntryFilter
 import io.github.rhlshlt.expensetracker.domain.EntryType
 import io.github.rhlshlt.expensetracker.domain.parseRupees
@@ -40,11 +41,7 @@ private fun EntriesTarget.toChoices() = FilterChoices(
     text = text,
     categoryId = categoryId,
     dates = DateChoice.Between(LocalDate.parse(from), LocalDate.parse(to)),
-    scope = when (scope) {
-        "personal" -> EntryScope.Personal
-        "groups" -> EntryScope.Groups
-        else -> EntryScope.All
-    },
+    scope = entryScope(scope),
 )
 
 sealed interface DateChoice {
@@ -85,6 +82,28 @@ sealed interface EntryScope {
     data object Groups : EntryScope
     data class Group(val id: String) : EntryScope
 }
+
+private const val GROUP_KEY = "group:"
+
+/** The scope as text, to pass it from one screen to another. */
+internal val EntryScope.key: String
+    get() = when (this) {
+        EntryScope.All -> ""
+        EntryScope.Personal -> "personal"
+        EntryScope.Groups -> "groups"
+        is EntryScope.Group -> GROUP_KEY + id
+    }
+
+internal fun entryScope(key: String): EntryScope = when {
+    key == EntryScope.Personal.key -> EntryScope.Personal
+    key == EntryScope.Groups.key -> EntryScope.Groups
+    key.startsWith(GROUP_KEY) -> EntryScope.Group(key.removePrefix(GROUP_KEY))
+    else -> EntryScope.All
+}
+
+/** The groups these entries are part of, each with its newest name. */
+internal fun List<Entry>.groupsInUse(): List<Destination> =
+    mapNotNull { it.group }.distinctBy { it.groupId }.map { Destination(it.groupId, it.groupName) }
 
 /** The search text and filters exactly as the user left them. */
 data class FilterChoices(
@@ -179,7 +198,7 @@ class EntriesViewModel(
             accounts = loaded.accounts,
             categories = loaded.categories,
             tags = loaded.tags,
-            groups = loaded.items.mapNotNull { it.entry.group }.distinctBy { it.groupId }.map { Destination(it.groupId, it.groupName) },
+            groups = loaded.items.map { it.entry }.groupsInUse(),
         )
     }.stateIn(viewModelScope, whileVisible, null)
 

@@ -1,7 +1,11 @@
 package io.github.rhlshlt.expensetracker
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -9,6 +13,8 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -164,6 +170,54 @@ class PlanningScreensTest {
         compose.onNodeWithContentDescription("Next month").performClick()
         compose.onNodeWithText("Where it went").assertExists()
     }
+
+    @Test
+    fun `another month can be chosen from a list`() {
+        saveEntry("1", "system:food", "Lunch")
+        start()
+        button("Analytics").performClick()
+        compose.onNode(clickLabel("Choose a month")).performClick()
+        compose.onNodeWithContentDescription("Next year").assertIsNotEnabled()
+        compose.onNodeWithContentDescription("Previous year").performClick()
+        button("Jan").performClick()
+
+        button("January ${today.year - 1}").assertExists()
+        compose.onNodeWithText("No spending this month.").assertExists()
+        compose.onNodeWithContentDescription("Next month").assertIsEnabled()
+    }
+
+    @Test
+    fun `the budget is shown with the total, and a refund is not a minus amount`() {
+        runBlocking {
+            storage.planning.saveBudget(YearMonth.from(today), Budget(null, 5_000_00))
+            storage.repository.saveEntry(
+                Entry("back", EntryType.Refund, "cash", null, 250_00, "system:food", "", today),
+            )
+        }
+        saveEntry("1", "system:shopping", "Shoes", paise = 100_00)
+        start()
+        button("Analytics").performClick()
+
+        compose.onNodeWithText("Budget: ₹5,000").assertExists()
+        // Today and this week.
+        compose.onAllNodesWithText("₹150 came back").onFirst().assertExists()
+        compose.onNodeWithText("Refunds of ₹250 are not taken off here", substring = true).assertExists()
+    }
+
+    @Test
+    fun `the pace can be shown for each day`() {
+        saveEntry("1", "system:food", "Lunch", paise = 200_00)
+        start()
+        button("Analytics").performClick()
+        compose.onNodeWithText("Show entries").assertDoesNotExist()
+        button("Each day").performScrollTo().performClick()
+        button("Show entries").performScrollTo().performClick()
+
+        compose.onNodeWithText("Lunch").assertIsDisplayed()
+    }
+
+    private fun clickLabel(label: String) =
+        SemanticsMatcher("click label is $label") { it.config.getOrNull(SemanticsActions.OnClick)?.label == label }
 
     private fun start() = compose.setContent { ExpenseTheme { ExpenseApp(openLock(), null) } }
 
