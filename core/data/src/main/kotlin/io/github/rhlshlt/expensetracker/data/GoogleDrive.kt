@@ -10,6 +10,7 @@ import com.google.android.gms.common.api.Scope
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import java.net.URLEncoder
 import java.time.Instant
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
@@ -54,11 +55,33 @@ internal class GoogleDrive(context: Context) : Drive {
     }
 
     override suspend fun list(token: String): List<DriveBackup> {
-        val query = "spaces=appDataFolder&orderBy=createdTime%20desc&pageSize=100&fields=files(id,createdTime)"
+        val query = "spaces=appDataFolder&orderBy=createdTime%20desc&pageSize=100&fields=files(id,name,createdTime)"
         val text = request(token, "GET", "$FILES?$query").decodeToString()
-        return json.decodeFromString(FileList.serializer(), text).files.map {
+        return json.decodeFromString(FileList.serializer(), text).files.filter { it.name != KEY_FILE }.map {
             DriveBackup(it.id, Instant.parse(it.createdTime))
         }
+    }
+
+    override suspend fun readKeyFile(token: String): ByteArray? =
+        keyFileIds(token).firstOrNull()?.let { download(token, it) }
+
+    override suspend fun writeKeyFile(token: String, contents: ByteArray) {
+        val old = keyFileIds(token)
+        upload(token, KEY_FILE, contents)
+        // Only once the new one is there, so there is never a moment without one.
+        for (id in old) delete(token, id)
+    }
+
+    override suspend fun deleteKeyFile(token: String) {
+        for (id in keyFileIds(token)) delete(token, id)
+    }
+
+    /** Newest first. */
+    private suspend fun keyFileIds(token: String): List<String> {
+        val query = "spaces=appDataFolder&orderBy=createdTime%20desc&fields=files(id,name,createdTime)" +
+            "&q=" + URLEncoder.encode("name = '$KEY_FILE'", "UTF-8")
+        val text = request(token, "GET", "$FILES?$query").decodeToString()
+        return json.decodeFromString(FileList.serializer(), text).files.filter { it.name == KEY_FILE }.map { it.id }
     }
 
     override suspend fun upload(token: String, name: String, contents: ByteArray) {
@@ -120,10 +143,11 @@ internal class GoogleDrive(context: Context) : Drive {
     private data class FileList(val files: List<DriveFile>)
 
     @Serializable
-    private data class DriveFile(val id: String, val createdTime: String)
+    private data class DriveFile(val id: String, val createdTime: String, val name: String = "")
 
     private companion object {
         const val SCOPE = "https://www.googleapis.com/auth/drive.appdata"
+        const val KEY_FILE = "evenup-account-unlock"
         const val FILES = "https://www.googleapis.com/drive/v3/files"
         const val UPLOAD = "https://www.googleapis.com/upload/drive/v3/files"
         const val TIMEOUT = 30_000

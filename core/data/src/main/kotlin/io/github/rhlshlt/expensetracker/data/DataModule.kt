@@ -22,7 +22,14 @@ val dataModule = module {
     single<GroupsRepository> { RoomGroupsRepository(get(), now = get<CorrectedClock>()::now) }
     single<PlanningRepository> { RoomPlanningRepository(get(), now = get<CorrectedClock>()::now) }
     single { SupabaseConnection(androidContext()) }
-    single<AccountRepository> { SupabaseAccountRepository(get(), forgetSync = { get<DatabaseProvider>().get().sync().clear() }) }
+    single<AccountRepository> {
+        SupabaseAccountRepository(
+            connection = get(),
+            drive = GoogleDrive(androidContext()),
+            preferences = androidContext().getSharedPreferences("account", Context.MODE_PRIVATE),
+            forgetSync = { get<DatabaseProvider>().get().sync().clear() },
+        )
+    }
     single<SyncRepository> {
         val connection = get<SupabaseConnection>()
         val clock = get<CorrectedClock>()

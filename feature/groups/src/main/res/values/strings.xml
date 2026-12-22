@@ -154,7 +154,7 @@
     <string name="invite_rejected">The server refused. Try again later.</string>
     <string name="join_title">Join a group</string>
     <string name="join_scan">Join with a QR code</string>
-    <string name="join_sign_in">To join a group, sign in with Google and save your recovery code first.</string>
+    <string name="join_sign_in">To join a group, first sign in with Google in Settings, Account, and keep your key in Google Drive.</string>
     <string name="join_sign_in_button">Sign in</string>
     <string name="join_from">Invited by %s</string>
     <string name="join_explain">You will see all of the group\'s expenses, and the others will see what you add to it. Your own entries stay private.</string>

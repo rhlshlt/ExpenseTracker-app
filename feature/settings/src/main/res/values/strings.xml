@@ -45,9 +45,6 @@
     <string name="account_delete">Delete account</string>
     <string name="account_delete_title">Delete your account?</string>
     <string name="account_delete_message">Your account and everything it has on the server are deleted for good. Entries on this phone stay, and so do backups in your Google Drive.</string>
-    <string name="recovery_title">Save your recovery code</string>
-    <string name="recovery_intro">Your online data is locked so that nobody else can read it, including us. The recovery code is the only way to open it on a new phone.</string>
-    <string name="recovery_show">Show my recovery code</string>
     <string name="recovery_write_down">Write this down</string>
     <string name="recovery_warning">Keep it on paper or in a password manager, not only on this phone. If you lose both the phone and the code, your online data cannot be opened by anyone.</string>
     <string name="recovery_confirm">To check that you have it, type these two parts.</string>
@@ -105,4 +102,18 @@
     <string name="transfer_not_a_code">This is not a code from EvenUp\'s "Use your other phone" screen.</string>
     <string name="recovery_save_password">Save to Google Password Manager</string>
     <string name="recovery_saved_password">Saved in Google Password Manager. Write it down as well.</string>
+    <string name="drive_key_title">Keep your data safe</string>
+    <string name="drive_key_intro">Your online data is locked so that nobody else can read it, including us. Keep its key in your own Google Drive, and this Google account is all you need on a new phone. Nothing to write down.</string>
+    <string name="drive_key_keep">Keep my key in Google Drive</string>
+    <string name="drive_key_use_code">Use a recovery code instead</string>
+    <string name="drive_key_code_details">A recovery code is stricter: even someone who gets into your Google account cannot open your data. But if you lose the code, nobody can help.</string>
+    <string name="drive_key_saved">Your key is in your Google Drive. You don\'t need a recovery code.</string>
+    <string name="drive_key_missing">Google Drive has no key for this account. Use your other phone, or your recovery code.</string>
+    <string name="drive_key_needs_permission">Allow Google Drive to continue.</string>
+    <string name="drive_key_unlock_title">Open your data on this phone</string>
+    <string name="drive_key_unlock_intro">This account was set up before. Its key is in your Google Drive, on your other phone, or opened by your recovery code.</string>
+    <string name="drive_key_unlock">Unlock with Google Drive</string>
+    <string name="drive_key_on">Your key is kept in your Google Drive, so a new phone needs only this Google account.</string>
+    <string name="drive_key_offer_title">Stop needing your recovery code</string>
+    <string name="drive_key_offer">Keep your key in your Google Drive instead, and a new phone needs only this Google account. Your current recovery code will stop working.</string>
 </resources>

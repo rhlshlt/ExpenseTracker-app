@@ -248,6 +248,23 @@ class DriveBackupTest {
             return files.getValue(id).second
         }
 
+        var keyFile: ByteArray? = null
+
+        override suspend fun readKeyFile(token: String): ByteArray? {
+            check(token)
+            return keyFile
+        }
+
+        override suspend fun writeKeyFile(token: String, contents: ByteArray) {
+            check(token)
+            keyFile = contents
+        }
+
+        override suspend fun deleteKeyFile(token: String) {
+            check(token)
+            keyFile = null
+        }
+
         override suspend fun delete(token: String, id: String) {
             check(token)
             files.remove(id)
