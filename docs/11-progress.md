@@ -1,6 +1,6 @@
 # 11. Progress: what is done and what is left
 
-**As of 21 December 2026, EvenUp 0.9.2; Version 2 started.** Update this page whenever a step is finished. The plan behind it is in the [roadmap](06-roadmap.md) and the [groups plan](10-groups-plan.md).
+**As of 22 December 2026, EvenUp 0.10.0 (Version 2) is released.** Update this page whenever a step is finished. The plan behind it is in the [roadmap](06-roadmap.md) and the [groups plan](10-groups-plan.md).
 
 ## 11.1 At a glance
 
@@ -61,10 +61,11 @@
 | 0.9.0 | 19 December 2026 | First signed EvenUp build, final app ID, Firebase and Google sign-in | Installed on the phone; sign-in, recovery code and sync work |
 | 0.9.1 | 19 December 2026 | Recovery code can be typed with or without spaces and dashes, shown in groups of 4 with a character counter | Installed over 0.9.0, all data kept; also installed from the install page |
 | 0.9.2 | 20 December 2026 | Notice in the app when a newer version is on the website (checked at most once a day) | Installed over Wi-Fi; opens and works |
+| 0.10.0 | 22 December 2026 | Version 2: who may change what, personal invitations, tracking groups, choosing where an expense goes, adding a phone from a phone, group reports and summary, analytics by personal and groups | Installed over 0.9.2 by USB; all data kept |
 
 - Each release is built and signed on GitHub, then attached as `EvenUp.apk` to the public website repository. The steps are in the [release plan](13-release-plan.md)
 - Install page in English and Hindi: https://rhlshlt.github.io/install/ (tried on the phone, the download matched the published file)
-- `version.txt` on the website says 0.9.2; it is changed only after the new file is public
+- `version.txt` on the website says 0.10.0; it is changed only after the new file is public
 - Invitation links are verified for EvenUp and the test app
 
 **Server and security**
@@ -135,7 +136,7 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 | 6. Reports | Done (22 December 2026); sorting by amount left out (P2) |
 | 7. Analytics | Done (22 December 2026) |
 | 8. Quality | Done (22 December 2026) |
-| 9. Release 0.10.0 | Prepared on `release/0.10.0`; not released |
+| 9. Release 0.10.0 | Done (22 December 2026) |
 
 **Phase 1: data model and permissions** (branch `feat/v2-permissions`)
 - [x] Server `0008_owners.sql`: owners of each group record, refusals, admin-only group settings, `set_owners`, `records_without_owners`, `set_role`, role in `my_spaces`. Undo file in `backend/supabase/rollback/`, which the server tests run too
@@ -241,10 +242,10 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] Release notes in English and Hindi: [v2/12-release-notes-0.10.0](v2/12-release-notes-0.10.0.md)
 - [x] Install pages: back up first, and everyone in a group updates
 - [x] Privacy policy: the server also sees admins and who may change each record; adding a phone passes the key through the server, locked, for at most 10 minutes
-- [ ] Tag `v0.10.0` and build the signed app (**your OK**)
-- [ ] `EvenUp.apk` on the website repository, download checked (**your OK**)
-- [ ] Installed over 0.9.2 on the phone: entries, groups and balances unchanged
-- [ ] Website published with `version.txt` = 0.10.0 (**your OK**); 0.9.2 shows the update notice
+- [x] Tag `v0.10.0` on `56902d9`; the Release workflow built and checked the signed app (release key, package name, not a test build): `EvenUp-0.10.0.apk`, 27.3 MB, versionCode 1001
+- [x] `EvenUp.apk` attached to release `v0.10.0` of the website repository with the notes; the public "latest" download is the same file (SHA-256 checked)
+- [x] Installed over 0.9.2 on the phone by USB (22 December 2026): installs as an update, opens without a crash, and entries, groups and balances are unchanged
+- [x] Website published (commit `7697d2f`): install pages, privacy policy, `version.txt` = 0.10.0, all checked live. 0.9.x apps show the update notice within a day (the notice itself was tried with 0.9.2 earlier)
 
 ### Version 1, later phases
 - [ ] **Phase 6, receipts:** postponed. Decide at the end whether the app gets pictures of bills at all (**you**). See the [plan](12-receipts-plan.md)
