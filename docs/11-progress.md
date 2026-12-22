@@ -306,6 +306,12 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [ ] Build and checks on GitHub
 - [ ] Tried on the phone
 
+**A new split starts with only the user** (branch `feat/split-starts-with-me`)
+- [x] "Equally" ticks only You; the user ticks whoever shares it. Before, everyone was ticked. Saved expenses are not changed
+- [x] Tests adjusted
+- [ ] Build and checks on GitHub
+- [ ] Tried on the phone
+
 ### Version 1, later phases
 - [ ] **Phase 6, receipts:** postponed. Decide at the end whether the app gets pictures of bills at all (**you**). See the [plan](12-receipts-plan.md)
 - [ ] **Phase 8, release:** accessibility pass, slow-phone test, free developer account (Google's limited distribution). Done already: [security checklist](08-security.md), install page

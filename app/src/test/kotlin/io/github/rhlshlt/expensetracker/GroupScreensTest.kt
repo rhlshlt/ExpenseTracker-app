@@ -12,12 +12,15 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
@@ -79,6 +82,10 @@ class GroupScreensTest {
         // Ready for the amount straight away.
         field("Total").assertIsFocused()
         field("Total").performTextInput("840")
+        // Only the user takes part until others are ticked.
+        inSplit("You").performScrollTo().assertIsOn()
+        inSplit("Bilal").performScrollTo().assertIsOff().performClick().assertIsOn()
+        inSplit("Chen").performScrollTo().assertIsOff().performClick()
         saveExpense().performClick()
         compose.waitForIdle()
         val expense = groups.expenses.value.single()
@@ -374,7 +381,7 @@ class GroupScreensTest {
         button("Several people").performScrollTo().performClick()
         number("Amount paid by You").performScrollTo().performTextReplacement("60")
         number("Amount paid by Bilal").performScrollTo().performTextReplacement("40")
-        compose.onAllNodes(hasText("Chen") and hasClickAction())[1].performScrollTo().performClick()
+        inSplit("Bilal").performScrollTo().performClick()
         saveExpense().performClick()
         compose.waitForIdle()
 
@@ -701,6 +708,9 @@ class GroupScreensTest {
 
     /** A new group expense's button names the group: "Save to Goa trip". */
     private fun saveExpense() = compose.onNode(hasText("Save to ", substring = true) and hasClickAction())
+
+    /** Someone's row under "Split", not the choice of who paid. */
+    private fun inSplit(name: String) = compose.onNode(hasText(name) and isToggleable())
     private fun field(label: String) = compose.onNode(hasText(label) and hasSetTextAction())
     private fun number(label: String) = compose.onNode(hasContentDescription(label) and hasSetTextAction())
 }
