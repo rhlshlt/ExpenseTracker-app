@@ -17,10 +17,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
@@ -194,10 +197,18 @@ private fun DetailLine(text: String, paise: Long) {
 
 @Composable
 private fun ExpenseForm(groupId: String, state: SharedExpenseState, viewModel: SharedExpenseViewModel, onAddAccount: () -> Unit) {
+    val totalFocus = remember { FocusRequester() }
+    var hasFocusedTotal by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        // The number pad opens by itself for a new expense, but not again after rotating the phone.
+        if (state.isNew && state.amount.isEmpty() && !hasFocusedTotal) totalFocus.requestFocus()
+        hasFocusedTotal = true
+    }
     AmountField(
         value = state.amount,
         onChange = viewModel::setAmount,
         label = stringResource(R.string.expense_total),
+        modifier = Modifier.focusRequester(totalFocus),
         problem = stringResource(R.string.amount_missing).takeIf { state.showProblems && state.totalPaise == null },
     )
     OutlinedTextField(

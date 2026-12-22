@@ -11,6 +11,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasClickAction
@@ -75,6 +76,8 @@ class GroupScreensTest {
         assertEquals(listOf("", "Bilal", "Chen"), groups.groups.value.single().members.map { it.name })
 
         compose.onNodeWithContentDescription("Add expense").performClick()
+        // Ready for the amount straight away.
+        field("Total").assertIsFocused()
         field("Total").performTextInput("840")
         saveExpense().performClick()
         compose.waitForIdle()
