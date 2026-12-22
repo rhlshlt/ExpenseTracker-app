@@ -344,7 +344,7 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] Build and secrets check pass on GitHub (`091b5ce`, first try)
 - [x] Tried on the phone (test app build 1056, 22 December 2026): looks good
 - [x] More space around the charts, and a test and pictures with many categories (branch `feat/analytics-polish`)
-- [ ] Build and checks of the polish on GitHub
+- [x] Build and checks of the polish on GitHub (pull request 25)
 
 **A choice of theme** (branch `feat/themes`)
 - Asked for 22 December 2026
@@ -364,8 +364,8 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] Someone new sees how to start: a first expense, a budget, a group, signing in
 - [x] The first name comes from the Google account and is only shown on this phone
 - [x] Eight new tests and five pictures. No change to stored data or the server, no cost
-- [ ] Build and checks on GitHub
-- [ ] Tried on the phone
+- [x] Build, device tests and secrets check pass on GitHub (`ae8f4a2`, first try)
+- [x] Tried on the phone (test app build 1062, 22 December 2026): looks good
 
 ### Version 1, later phases
 - [ ] **Phase 6, receipts:** postponed. Decide at the end whether the app gets pictures of bills at all (**you**). See the [plan](12-receipts-plan.md)
