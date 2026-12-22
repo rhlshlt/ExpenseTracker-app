@@ -1,6 +1,6 @@
 # 11. Progress: what is done and what is left
 
-**As of 22 December 2026, EvenUp 0.10.3 is released.** Update this page whenever a step is finished. The plan behind it is in the [roadmap](06-roadmap.md) and the [groups plan](10-groups-plan.md).
+**As of 23 December 2026, EvenUp 0.10.4 is released.** Update this page whenever a step is finished. The plan behind it is in the [roadmap](06-roadmap.md) and the [groups plan](10-groups-plan.md).
 
 ## 11.1 At a glance
 
@@ -64,11 +64,12 @@
 | 0.10.0 | 22 December 2026 | Version 2: who may change what, personal invitations, tracking groups, choosing where an expense goes, adding a phone from a phone, group reports and summary, analytics by personal and groups | Installed over 0.9.2 by USB; all data kept |
 | 0.10.1 | 22 December 2026 | A ready-made UPI account next to Cash, and UPI as a kind of account | Installed over 0.10.0 by USB; data kept, UPI in "Paid from" |
 | 0.10.2 | 22 December 2026 | The key in Google Drive: the Google account is enough, the recovery code optional | Installed over 0.10.1 on the tablet; works |
-| 0.10.3 | 22 December 2026 | Choose who an expense is for, faster and reordered entry page, new split starts with only the user, comments arrive reliably | Installed over 0.10.1 on the phone; the user confirmed the data. The tablet still to update |
+| 0.10.3 | 22 December 2026 | Choose who an expense is for, faster and reordered entry page, new split starts with only the user, comments arrive reliably | Installed over 0.10.1 on the phone; the user confirmed the data |
+| 0.10.4 | 23 December 2026 | A new Home, a clearer Analytics page also for one group, a choice of theme, an easier start for new users | Installed over 0.10.3 on the phone; the user confirmed the data. The tablet still to update from 0.10.2 |
 
 - Each release is built and signed on GitHub, then attached as `EvenUp.apk` to the public website repository. The steps are in the [release plan](13-release-plan.md)
 - Install page in English and Hindi: https://rhlshlt.github.io/install/ (tried on the phone, the download matched the published file)
-- `version.txt` on the website says 0.10.3; it is changed only after the new file is public
+- `version.txt` on the website says 0.10.4; it is changed only after the new file is public
 - Invitation links are verified for EvenUp and the test app
 
 **Server and security**
@@ -366,6 +367,9 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] Eight new tests and five pictures. No change to stored data or the server, no cost
 - [x] Build, device tests and secrets check pass on GitHub (`ae8f4a2`, first try)
 - [x] Tried on the phone (test app build 1062, 22 December 2026): looks good
+
+**Released as 0.10.4** (Analytics, themes and Home together)
+- [x] Tag `v0.10.4` on `e5ee57a`, signed (versionCode 1005), `EvenUp.apk` on the website (download checked), installed over 0.10.3 on the phone, `version.txt` published
 
 ### Version 1, later phases
 - [ ] **Phase 6, receipts:** postponed. Decide at the end whether the app gets pictures of bills at all (**you**). See the [plan](12-receipts-plan.md)
