@@ -17,6 +17,8 @@ import io.github.rhlshlt.expensetracker.domain.CategoryKind
 import io.github.rhlshlt.expensetracker.domain.Entry
 import io.github.rhlshlt.expensetracker.domain.EntryType
 import io.github.rhlshlt.expensetracker.domain.ExportRow
+import io.github.rhlshlt.expensetracker.domain.GroupPart
+import io.github.rhlshlt.expensetracker.domain.GroupPartKind
 import io.github.rhlshlt.expensetracker.groups.GroupEditorScreen
 import io.github.rhlshlt.expensetracker.groups.GroupScreen
 import io.github.rhlshlt.expensetracker.groups.GroupsScreen
@@ -143,15 +145,47 @@ class ScreenshotTest {
     fun budgets() = capture("budgets") { BudgetsScreen({}) }
 
     @Test
-    fun analytics() = capture("analytics", qualifiers = "+w411dp-h1900dp") { AnalyticsScreen({}) }
-
-    @Test
-    fun analyticsHindiDark() = capture("analytics-hindi-dark", qualifiers = "+hi-w411dp-h1900dp-night") {
-        AnalyticsScreen({})
+    fun analytics() {
+        addAnalyticsExamples()
+        capture("analytics", qualifiers = "+w411dp-h2500dp") { AnalyticsScreen({}) }
     }
 
     @Test
-    fun analyticsLargeText() = capture("analytics-large-text", fontScale = 2f) { AnalyticsScreen({}) }
+    fun analyticsHindiDark() {
+        addAnalyticsExamples()
+        capture("analytics-hindi-dark", qualifiers = "+hi-w411dp-h2500dp-night") { AnalyticsScreen({}) }
+    }
+
+    @Test
+    fun analyticsLargeText() {
+        addAnalyticsExamples()
+        capture("analytics-large-text", qualifiers = "+w411dp-h3500dp", fontScale = 2f) { AnalyticsScreen({}) }
+    }
+
+    /** Two months with several categories and two groups, so that every card has something to show. */
+    private fun addAnalyticsExamples() = runBlocking {
+        val today = LocalDate.now()
+        val before = today.minusMonths(1)
+        suspend fun add(id: String, date: LocalDate, category: String, rupees: Long, group: String? = null) = storage.repository.saveEntry(
+            Entry(
+                id = id,
+                type = EntryType.Expense,
+                accountId = if (group == null) "bank" else "",
+                amountPaise = rupees * 100,
+                categoryId = "system:$category",
+                description = "",
+                date = date,
+                group = group?.let { GroupPart(it, it, GroupPartKind.Expense, sharePaise = rupees * 100) },
+            ),
+        )
+        for ((index, category) in listOf("food", "groceries", "transport", "bills", "health", "travel", "education").withIndex()) {
+            // Spread over the month so far, whatever day the pictures are taken on.
+            add("now-$category", today.withDayOfMonth(1 + (today.dayOfMonth - 1) * index / 7), category, 900L - index * 110)
+            add("before-$category", before.withDayOfMonth(1 + (before.dayOfMonth - 1) * index / 7), category, 500L + index * 60)
+        }
+        add("goa", today, "food", 450, group = "Goa trip")
+        add("flat", today, "groceries", 210, group = "Flat")
+    }
 
     @Test
     fun backup() = capture("backup", qualifiers = "+w411dp-h1500dp") { BackupScreen({}, {}) }

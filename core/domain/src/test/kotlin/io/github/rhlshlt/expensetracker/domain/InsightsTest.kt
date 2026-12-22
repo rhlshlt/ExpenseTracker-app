@@ -3,6 +3,7 @@ package io.github.rhlshlt.expensetracker.domain
 import java.time.LocalDate
 import java.time.YearMonth
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class InsightsTest {
@@ -50,6 +51,68 @@ class InsightsTest {
 
         assertEquals(listOf(SpendingOn("food", 300), SpendingOn("shopping", 200)), insights.categories)
         assertEquals("categories add up to the total", insights.spent.currentPaise, insights.categories.sumOf { it.paise })
+    }
+
+    @Test
+    fun `categories know what they had in the same days of the month before`() {
+        val insights = listOf(
+            entry("2026-12-01", 1_500_00, "food"),
+            entry("2026-12-02", 1_000_00, "bills"),
+            entry("2026-12-03", 5_000_00, "travel"),
+            entry("2026-11-13", 1_000_00, "food"),
+            entry("2026-11-14", 9_000_00, "food"),
+            entry("2026-11-02", 1_050_00, "bills"),
+        ).monthInsights(december, today)
+
+        assertEquals(mapOf("travel" to 0L, "food" to 1_000_00L, "bills" to 1_050_00L), insights.categories.associate { it.key to it.previousPaise })
+        assertEquals("travel is new, bills hardly changed", "food", insights.highlight?.key)
+        assertEquals(500_00L, insights.highlight?.change?.differencePaise)
+    }
+
+    @Test
+    fun `small changes are not pointed at`() {
+        fun highlight(now: Long, before: Long) =
+            listOf(entry("2026-12-01", now), entry("2026-11-01", before)).monthInsights(december, today).highlight
+
+        assertNull("less than 100 rupees", highlight(150_00, 60_00))
+        assertNull("less than a fifth", highlight(1_100_00, 1_000_00))
+        assertEquals("less is news too", -400_00L, highlight(600_00, 1_000_00)?.change?.differencePaise)
+    }
+
+    @Test
+    fun `the pace adds up the days so far`() {
+        val entries = listOf(entry("2026-12-01", 100), entry("2026-12-03", 50), entry("2026-12-04", 30, type = EntryType.Refund), entry("2026-11-30", 7))
+        val insights = entries.monthInsights(december, today)
+
+        assertEquals(listOf(100L, 100L, 150L, 120L), insights.daily.runningTotals().take(4))
+        assertEquals(30, insights.previousDaily.size)
+        assertEquals(7L, insights.previousDaily.runningTotals().last())
+        assertEquals(13, insights.daysSoFar(today))
+        assertEquals("an entry for a later day", 20, (entries + entry("2026-12-20", 5)).monthInsights(december, today).daysSoFar(today))
+        assertEquals(30, entries.monthInsights(december.minusMonths(1), today).daysSoFar(today))
+    }
+
+    @Test
+    fun `refunds without a matching description are reported`() {
+        val insights = listOf(
+            entry("2026-12-01", 900, text = "Shoes"),
+            entry("2026-12-02", 100, type = EntryType.Refund, text = "shoes"),
+            entry("2026-12-03", 300, type = EntryType.Refund),
+        ).monthInsights(december, today)
+
+        assertEquals(listOf(SpendingOn("shoes", 800)).map { it.paise }, insights.places.map { it.paise })
+        assertEquals(300L, insights.refundsElsewherePaise)
+    }
+
+    @Test
+    fun `what is left of a budget is spread over the remaining days`() {
+        fun perDay(left: Long, day: String) = BudgetProgress(Budget(null, left), 0).perDayPaise(LocalDate.parse(day))
+
+        assertEquals("ten days, rounded down to ten rupees", 650_00L, perDay(6_580_00, "2026-12-22"))
+        assertEquals(12_00L, perDay(129_00, "2026-12-22"))
+        assertNull("the last day", perDay(500_00, "2026-12-31"))
+        assertNull("less than a rupee a day", perDay(5_00, "2026-12-22"))
+        assertNull("over budget", BudgetProgress(Budget(null, 100_00), 900_00).perDayPaise(today))
     }
 
     @Test

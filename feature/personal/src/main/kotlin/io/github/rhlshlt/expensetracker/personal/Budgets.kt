@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -26,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
@@ -164,7 +166,7 @@ private fun BudgetRow(name: String, progress: BudgetProgress?, onClick: () -> Un
 
 /** The state is always written out as well, so it never depends on colour alone. */
 @Composable
-internal fun BudgetBar(progress: BudgetProgress) {
+internal fun BudgetBar(progress: BudgetProgress, trackColor: Color = ProgressIndicatorDefaults.linearTrackColor) {
     val colors = MaterialTheme.colorScheme
     val amount = formatRupees(progress.leftPaise.absoluteValue)
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -174,6 +176,7 @@ internal fun BudgetBar(progress: BudgetProgress) {
                 .fillMaxWidth()
                 .clearAndSetSemantics {},
             color = if (progress.level == BudgetLevel.Over) colors.error else colors.primary,
+            trackColor = trackColor,
         )
         Text(
             text = when (progress.level) {

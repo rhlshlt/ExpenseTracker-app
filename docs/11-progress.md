@@ -330,6 +330,20 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 **Released as 0.10.3**
 - [x] Tag `v0.10.3` on `c2b93db`, signed (versionCode 1004), `EvenUp.apk` on the website (download checked), installed over 0.10.1 on the phone, `version.txt` published
 
+**A clearer Analytics page** (branch `feat/analytics-page`)
+- Asked for 22 December 2026: easier to use and more attractive; then also the choice of one particular group
+- [x] A summary card with the total, the comparison, the month's budget and about how much is left per day
+- [x] One highlight: the category that changed most (at least ₹100 and a fifth) since the same days of the month before
+- [x] Categories in their own colours, with share and change; more than six are folded
+- [x] "Your pace": a line for this month against the last one; the daily bars are one tap away
+- [x] Income and spending have their own scale, so a salary does not hide the spending
+- [x] "Came back" instead of a minus amount; a note about refunds that match no description
+- [x] Groups opens a list with all groups or one. Entries opened from there keep the choice
+- [x] Any month can be chosen from a list
+- [x] Nine new tests. No change to stored data, no cost
+- [ ] Build and checks on GitHub
+- [ ] Tried on the phone
+
 ### Version 1, later phases
 - [ ] **Phase 6, receipts:** postponed. Decide at the end whether the app gets pictures of bills at all (**you**). See the [plan](12-receipts-plan.md)
 - [ ] **Phase 8, release:** accessibility pass, slow-phone test, free developer account (Google's limited distribution). Done already: [security checklist](08-security.md), install page
