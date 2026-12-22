@@ -15,6 +15,7 @@ import io.github.jan.supabase.functions.functions
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Order
+import io.ktor.client.statement.bodyAsText
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
 import java.io.File
@@ -250,14 +251,13 @@ internal class SupabaseSyncServer(private val connection: SupabaseConnection) : 
         }
     }
 
-    override suspend fun announce(spaceId: String) {
-        connection.online {
-            client.functions.invoke(
-                function = "notify",
-                body = buildJsonObject { put("space", spaceId) },
-                headers = Headers.build { append(HttpHeaders.ContentType, "application/json") },
-            )
-        }
+    override suspend fun announce(spaceId: String): Boolean = connection.online {
+        val answer = client.functions.invoke(
+            function = "notify",
+            body = buildJsonObject { put("space", spaceId) },
+            headers = Headers.build { append(HttpHeaders.ContentType, "application/json") },
+        )
+        "nobody to tell" !in answer.bodyAsText() // the function's words, see backend/supabase/functions/notify
     }
 
     override suspend fun publicKeys(spaceId: String): Map<String, ByteArray> = connection.online {

@@ -34,9 +34,15 @@ val dataModule = module {
         val connection = get<SupabaseConnection>()
         val clock = get<CorrectedClock>()
         val scope = this
-        EncryptedSyncRepository(get(), SupabaseSyncServer(connection), connection::accountKey, clock::learn, clock::now) { news ->
-            scope.getOrNull<NewsListener>()?.show(news)
-        }
+        EncryptedSyncRepository(
+            provider = get(),
+            server = SupabaseSyncServer(connection),
+            accountKey = connection::accountKey,
+            learnTime = clock::learn,
+            now = clock::now,
+            later = getOrNull<SyncLater>(),
+            onNews = { news -> scope.getOrNull<NewsListener>()?.show(news) },
+        )
     }
     single {
         val keyStore = get<DatabaseKeyStore>()

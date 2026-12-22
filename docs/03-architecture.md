@@ -90,7 +90,7 @@ sequenceDiagram
 
 A phone with a badly wrong clock could win unfairly, so edit times are corrected using the server's time from the last sync.
 
-**When sync runs:** right after a change, when the app opens, when another phone's change is announced, after a push message, and once a day in the background. Failed uploads retry with growing delays.
+**When sync runs:** right after a change, when the app opens, when another phone's change is announced, after a push message, and once a day in the background. A change that could not be sent is tried again when there is a connection, up to five more times with growing delays. If the server held back an announcement (at most one per group every 30 seconds), the phone asks once more after 35 seconds.
 
 **Repeated uploads are harmless.** Every upload has a unique ID, so a retry after a lost connection does not create a duplicate.
 

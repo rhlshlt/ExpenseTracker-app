@@ -614,6 +614,9 @@ internal class FakeServer {
     /** Groups that phones asked to announce, in order. */
     val announced = mutableListOf<String>()
 
+    /** As if every group had been announced moments ago. */
+    var isPausing = false
+
     /** Of every account, by user. */
     val publicKeys = mutableMapOf<String, ByteArray>()
     private val spaces = linkedMapOf<String, Space>()
@@ -727,9 +730,10 @@ internal class FakeServer {
             }
         }
 
-        override suspend fun announce(spaceId: String) = call {
+        override suspend fun announce(spaceId: String): Boolean = call {
             if (user !in spaces[spaceId]?.members.orEmpty()) throw AccountException(AccountProblem.Rejected)
-            announced += spaceId
+            if (!isPausing) announced += spaceId
+            !isPausing
         }
 
         override suspend fun publicKeys(spaceId: String) = call {

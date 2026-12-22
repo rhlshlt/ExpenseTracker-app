@@ -9,6 +9,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
+import androidx.work.Data
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
@@ -23,10 +24,14 @@ import io.github.rhlshlt.expensetracker.data.DatabaseKeyLostException
 import io.github.rhlshlt.expensetracker.data.GroupNews
 import io.github.rhlshlt.expensetracker.data.NewsListener
 import io.github.rhlshlt.expensetracker.data.PushRepository
+import io.github.rhlshlt.expensetracker.data.SyncLater
 import io.github.rhlshlt.expensetracker.data.SyncRepository
+import io.github.rhlshlt.expensetracker.data.SyncState
 import io.github.rhlshlt.expensetracker.domain.formatRupees
 import io.github.rhlshlt.expensetracker.settings.AppLock
+import java.time.Duration
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import org.koin.core.component.KoinComponent
@@ -85,10 +90,16 @@ class SyncWorker(context: Context, parameters: WorkerParameters) : CoroutineWork
         } catch (_: DatabaseKeyLostException) {
             // The app explains this when it is opened.
         }
-        return Result.success()
+        // Only for changes that could not be sent. A push message must not hold up the next one.
+        val isUnsent = BackgroundSync.UNSENT in tags && runAttemptCount < MAX_RETRIES &&
+            sync.status.first().state == SyncState.Waiting
+        return if (isUnsent) Result.retry() else Result.success()
     }
 
     companion object {
+        /** After about half a minute, then twice as long each time. */
+        private const val MAX_RETRIES = 5
+
         fun runSoon(context: Context) {
             val request = OneTimeWorkRequestBuilder<SyncWorker>()
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
@@ -96,6 +107,45 @@ class SyncWorker(context: Context, parameters: WorkerParameters) : CoroutineWork
             // A message during a sync gets one more sync afterwards, not a lost one.
             WorkManager.getInstance(context).enqueueUniqueWork("push-sync", ExistingWorkPolicy.APPEND_OR_REPLACE, request)
         }
+    }
+}
+
+/** Tells the other members' phones about a change that the server did not announce at first. */
+class AnnounceWorker(context: Context, parameters: WorkerParameters) : CoroutineWorker(context, parameters), KoinComponent {
+    private val sync: SyncRepository by inject()
+
+    override suspend fun doWork(): Result {
+        inputData.getString(BackgroundSync.GROUP)?.let { sync.announce(it) }
+        return Result.success()
+    }
+}
+
+/** Leaves the work to Android, which also does it after the app was closed. */
+class BackgroundSync(private val context: Context) : SyncLater {
+    private val online = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+
+    override fun announce(groupId: String) {
+        val request = OneTimeWorkRequestBuilder<AnnounceWorker>()
+            .setInputData(Data.Builder().putString(GROUP, groupId).build())
+            .setInitialDelay(PAUSE)
+            .setConstraints(online)
+            .build()
+        // Counted from the newest change, so that several in a row are announced together.
+        WorkManager.getInstance(context).enqueueUniqueWork("announce-$groupId", ExistingWorkPolicy.REPLACE, request)
+    }
+
+    override fun sync() {
+        val request = OneTimeWorkRequestBuilder<SyncWorker>().addTag(UNSENT).setConstraints(online).build()
+        // One that is already waiting sends everything.
+        WorkManager.getInstance(context).enqueueUniqueWork(UNSENT, ExistingWorkPolicy.KEEP, request)
+    }
+
+    internal companion object {
+        const val GROUP = "group"
+        const val UNSENT = "unsent"
+
+        /** The server announces a group at most once in 30 seconds. */
+        val PAUSE: Duration = Duration.ofSeconds(35)
     }
 }
 

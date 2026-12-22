@@ -47,6 +47,18 @@ interface SyncRepository {
 
     /** Syncs shortly after every change. Runs until cancelled. */
     suspend fun keepSynced()
+
+    /** Asks once more to tell the other members' phones that a group changed. Best effort. */
+    suspend fun announce(groupId: String)
+}
+
+/** Work for later, which must also happen if the app is closed meanwhile. Provided by the app. */
+interface SyncLater {
+    /** Calls [SyncRepository.announce] once the server's pause between two announcements is over. */
+    fun announce(groupId: String)
+
+    /** Syncs when there is a connection again. */
+    fun sync()
 }
 
 /** The few things sync needs from the server, so it can be tested without one. */
@@ -73,8 +85,11 @@ internal interface SyncServer {
     /** @throws AccountException if another phone was first, or somebody joined or left meanwhile. */
     suspend fun replaceKey(spaceId: String, keyVersion: Int, lockedKeys: Map<String, ByteArray>)
 
-    /** Asks the server to tell the other members' phones that the group changed. Best effort. */
-    suspend fun announce(spaceId: String)
+    /**
+     * Asks the server to tell the other members' phones that the group changed. Best effort. False if
+     * nobody was told: the group was announced moments ago, or nobody else can be reached.
+     */
+    suspend fun announce(spaceId: String): Boolean
 
     /** The record as the server has it now, or null if it has none. */
     suspend fun record(spaceId: String, id: String): ServerRecord?
@@ -113,6 +128,7 @@ internal class EncryptedSyncRepository(
     private val accountKey: () -> AccountKey?,
     private val learnTime: (Long) -> Unit = {},
     private val now: () -> Long = System::currentTimeMillis,
+    private val later: SyncLater? = null,
     /** What other members did, found while syncing. Not called for the history of a group just joined. */
     private val onNews: suspend (List<GroupNews>) -> Unit = {},
 ) : SyncRepository {
@@ -146,7 +162,18 @@ internal class EncryptedSyncRepository(
                 "shared_groups", "group_members", "expenses", "settlements", "activities",
             )
             .debounce(2.seconds) // several quick changes become one upload
-            .collect { syncNow() }
+            .collect {
+                syncNow()
+                if (state.value == SyncState.Waiting) later?.sync()
+            }
+    }
+
+    override suspend fun announce(groupId: String) {
+        try {
+            if (server.userId() != null) server.announce(groupId)
+        } catch (_: AccountException) {
+            // Their phones will see it when they sync next.
+        }
     }
 
     override suspend fun syncNow() = mutex.withLock {
@@ -178,11 +205,13 @@ internal class EncryptedSyncRepository(
     /** Lets the others know, and the user. Neither may stop syncing. */
     private suspend fun tellAbout(database: ExpenseDatabase) {
         for (groupId in changedGroups) {
-            try {
+            val isTold = try {
                 server.announce(groupId)
             } catch (_: Exception) {
-                // Their phones will see it when they sync next.
+                false
             }
+            // Without this, a comment written moments after an expense would wait for their next sync.
+            if (!isTold) later?.announce(groupId)
         }
         try {
             val found = news.mapNotNull { database.newsOf(it) }

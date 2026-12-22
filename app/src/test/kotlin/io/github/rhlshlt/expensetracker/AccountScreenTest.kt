@@ -230,6 +230,7 @@ class FakeSync : SyncRepository {
     override val status = MutableStateFlow(SyncStatus(SyncState.Synced, lastSyncedAt = 0))
     override suspend fun syncNow() = Unit
     override suspend fun keepSynced() = Unit
+    override suspend fun announce(groupId: String) = Unit
 }
 
 class FakeAccounts : AccountRepository {
