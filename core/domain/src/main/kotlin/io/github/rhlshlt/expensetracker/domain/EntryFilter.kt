@@ -13,6 +13,10 @@ data class EntryFilter(
     val to: LocalDate? = null,
     val minPaise: Long? = null,
     val maxPaise: Long? = null,
+    /** Only entries that are not part of a group. */
+    val onlyPersonal: Boolean = false,
+    /** Only the user's part of this group's expenses and payments. */
+    val groupId: String? = null,
 ) {
     // "1,249" and "₹1249" should both find 1249, so separators are ignored.
     private val words = text.searchable().split(' ').filter { it.isNotEmpty() }
@@ -22,6 +26,8 @@ data class EntryFilter(
      * [names], which are the account and category names as the user sees them.
      */
     fun matches(entry: Entry, names: List<String>): Boolean {
+        if (onlyPersonal && entry.group != null) return false
+        if (groupId != null && entry.group?.groupId != groupId) return false
         if (type != null && entry.shownType != type) return false
         if (accountId != null && entry.accountId != accountId && entry.toAccountId != accountId) return false
         if (categoryId != null && entry.categoryId != categoryId) return false

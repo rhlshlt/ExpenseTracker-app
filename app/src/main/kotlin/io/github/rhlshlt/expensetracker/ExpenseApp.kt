@@ -55,6 +55,7 @@ import io.github.rhlshlt.expensetracker.domain.Payment
 import io.github.rhlshlt.expensetracker.groups.GroupEditorScreen
 import io.github.rhlshlt.expensetracker.groups.GroupScreen
 import io.github.rhlshlt.expensetracker.groups.GroupsScreen
+import io.github.rhlshlt.expensetracker.groups.GroupReportScreen
 import io.github.rhlshlt.expensetracker.groups.HistoryScreen
 import io.github.rhlshlt.expensetracker.groups.InviteScreen
 import io.github.rhlshlt.expensetracker.groups.JoinScreen
@@ -142,6 +143,9 @@ internal data class WhoKey(val groupId: String) : NavKey
 
 @Serializable
 internal data class HistoryKey(val groupId: String) : NavKey
+
+@Serializable
+internal data class GroupReportKey(val groupId: String) : NavKey
 
 @Serializable
 internal data class SettleKey(val groupId: String) : NavKey
@@ -336,7 +340,7 @@ private fun MainScreens(
                     },
                 )
             }
-            entry<EntriesKey> { EntriesScreen(onOpenEntry = ::openEntry) }
+            entry<EntriesKey> { EntriesScreen(onOpenEntry = ::openEntry, onOpenGroupReport = { backStack.open(GroupReportKey(it)) }) }
             entry<GroupsKey> {
                 GroupsScreen(
                     onOpen = { backStack.open(GroupKey(it)) },
@@ -355,6 +359,7 @@ private fun MainScreens(
                     onAddExpense = { backStack.open(SharedExpenseKey(key.id)) },
                     onOpenExpense = { backStack.open(SharedExpenseKey(key.id, it)) },
                     onOpenSettlement = { backStack.open(SettlementKey(key.id, it)) },
+                    onOpenReport = { backStack.open(GroupReportKey(key.id)) },
                     onSettle = { backStack.open(SettleKey(key.id)) },
                 )
             }
@@ -380,6 +385,7 @@ private fun MainScreens(
                     onMoveTo = { groupId, draft -> backStack.switchEntry(groupId, draft) },
                 )
             }
+            entry<GroupReportKey> { key -> GroupReportScreen(key.groupId, onClose = backStack::close) }
             entry<InviteKey> { key -> InviteScreen(key.groupId, key.groupName, backStack::close, key.memberId, key.memberName) }
             entry<PeopleKey> { key ->
                 PeopleScreen(

@@ -246,4 +246,22 @@
     <string name="group_missing_message">It appears as soon as it has synced. If it does not, the group may need a newer version of EvenUp: update it from the install page.</string>
     <string name="save_to">Save to %s</string>
     <string name="destination_kept_group">The amount and the title go along. Who paid and the split stay here.</string>
+    <string name="group_report">Report and export</string>
+    <string name="report_title">Report: %s</string>
+    <string name="report_expenses">Expenses</string>
+    <string name="report_added_by">Added by</string>
+    <string name="report_paid_by">Paid by</string>
+    <string name="report_part_of">Part of it</string>
+    <string name="report_category">Category</string>
+    <string name="report_total">Total: %s</string>
+    <string name="report_count">Expenses: %d</string>
+    <string name="report_paid_share">Paid %1$s · share %2$s</string>
+    <string name="report_csv">Save as CSV</string>
+    <string name="report_pdf">Save as PDF</string>
+    <string name="report_saved">Saved.</string>
+    <string name="report_not_saved">The file could not be saved.</string>
+    <string name="report_csv_date">Date</string>
+    <string name="report_csv_title">Title</string>
+    <string name="report_csv_total">Amount</string>
+    <string name="report_csv_shares">Shares</string>
 </resources>

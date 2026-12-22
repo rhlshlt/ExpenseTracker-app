@@ -54,9 +54,9 @@ fun exportCsv(rows: List<ExportRow>, headers: List<String>): String {
 }
 
 /** Without ₹ or commas, so that a spreadsheet can add it up. */
-private fun plainAmount(paise: Long) = "${paise / 100}.${(paise % 100).toString().padStart(2, '0')}"
+internal fun plainAmount(paise: Long) = "${paise / 100}.${(paise % 100).toString().padStart(2, '0')}"
 
-private fun String.csvText(): String {
+internal fun String.csvText(): String {
     // A spreadsheet would run text that starts like this as a formula.
     val safe = if (firstOrNull() in listOf('=', '+', '-', '@', '\t', '\r')) "'$this" else this
     return if (safe.any { it == ',' || it == '"' || it == '\n' || it == '\r' }) "\"${safe.replace("\"", "\"\"")}\"" else safe

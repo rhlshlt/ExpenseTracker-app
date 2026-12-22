@@ -110,6 +110,7 @@ fun GroupScreen(
     onOpenExpense: (String) -> Unit,
     onOpenSettlement: (String) -> Unit,
     onSettle: () -> Unit,
+    onOpenReport: () -> Unit = {},
 ) {
     val viewModel = koinViewModel<GroupViewModel> { parametersOf(groupId) }
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -183,6 +184,11 @@ fun GroupScreen(
             }
             item(key = "summary") {
                 if (loaded.ledger.group.mode == GroupMode.Tracking) Spending(loaded.ledger) else Summary(loaded.ledger, onSettle.takeIf { !isLeft })
+            }
+            if (loaded.ledger.expenses.isNotEmpty()) {
+                item(key = "report") {
+                    OutlinedButton(onClick = onOpenReport, Modifier.fillMaxWidth().padding(top = 12.dp)) { Text(stringResource(R.string.group_report)) }
+                }
             }
             if (loaded.records.isEmpty()) {
                 item(key = "empty") {

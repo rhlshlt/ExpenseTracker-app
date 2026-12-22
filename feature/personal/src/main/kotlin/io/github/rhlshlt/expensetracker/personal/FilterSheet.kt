@@ -11,7 +11,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -43,6 +45,7 @@ internal fun FilterSheet(
     choices: FilterChoices,
     onChange: ChangeChoices,
     onDismiss: () -> Unit,
+    onOpenGroupReport: ((String) -> Unit)? = null,
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -55,6 +58,7 @@ internal fun FilterSheet(
                 .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            if (state.groups.isNotEmpty()) ScopeFilter(state.groups, choices.scope, onChange, onOpenGroupReport)
             ChipGroup(stringResource(R.string.filter_kind)) {
                 for (type in EntryType.entries) {
                     val chosen = choices.type == type
@@ -65,7 +69,7 @@ internal fun FilterSheet(
                     )
                 }
             }
-            DateFilter(choices.dates, onChange)
+            DateFilter(choices.dates) { dates -> onChange { it.copy(dates = dates) } }
             ChipGroup(stringResource(R.string.category)) {
                 for (category in state.categories) {
                     val chosen = choices.categoryId == category.id
@@ -131,11 +135,36 @@ private fun SmallAmountField(label: String, value: String, onChange: (String) ->
     )
 }
 
+/** All entries, only personal ones, or the user's part of one group, with a way to the group's own report. */
+@Composable
+private fun ScopeFilter(groups: List<Destination>, scope: EntryScope, onChange: ChangeChoices, onOpenGroupReport: ((String) -> Unit)?) {
+    ChipGroup(stringResource(R.string.filter_show)) {
+        ChoiceChip(stringResource(R.string.filter_all), scope == EntryScope.All, { onChange { it.copy(scope = EntryScope.All) } })
+        ChoiceChip(stringResource(R.string.destination_personal), scope == EntryScope.Personal, { onChange { it.copy(scope = EntryScope.Personal) } })
+        for (group in groups) {
+            val chosen = scope == EntryScope.Group(group.id)
+            ChoiceChip(group.name, chosen, { onChange { it.copy(scope = if (chosen) EntryScope.All else EntryScope.Group(group.id)) } })
+        }
+    }
+    val chosen = (scope as? EntryScope.Group)?.id
+    if (chosen != null && onOpenGroupReport != null) {
+        Text(stringResource(R.string.filter_group_share), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        OutlinedButton(onClick = { onOpenGroupReport(chosen) }, Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.filter_group_report))
+        }
+    }
+}
+
+/** Ready-made periods and a range of the user's choice. Also used by a group's report. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DateFilter(choice: DateChoice, onChange: ChangeChoices) {
+fun DateFilter(choice: DateChoice, onChoose: (DateChoice) -> Unit) {
     var isPicking by rememberSaveable { mutableStateOf(false) }
     val presets = listOf(
+        DateChoice.Today to R.string.filter_today,
+        DateChoice.Yesterday to R.string.filter_yesterday,
+        DateChoice.ThisWeek to R.string.filter_this_week,
+        DateChoice.LastWeek to R.string.filter_last_week,
         DateChoice.ThisMonth to R.string.filter_this_month,
         DateChoice.LastMonth to R.string.filter_last_month,
         DateChoice.ThisYear to R.string.filter_this_year,
@@ -147,14 +176,14 @@ private fun DateFilter(choice: DateChoice, onChange: ChangeChoices) {
             ChoiceChip(
                 text = stringResource(label),
                 selected = chosen,
-                onClick = { onChange { it.copy(dates = preset.unless(chosen) ?: DateChoice.Any) } },
+                onClick = { onChoose(preset.unless(chosen) ?: DateChoice.Any) },
             )
         }
         val range = choice as? DateChoice.Between
         ChoiceChip(
             text = range?.let { "${dayLabel(it.from)} – ${dayLabel(it.to)}" } ?: stringResource(R.string.filter_dates),
             selected = range != null,
-            onClick = { if (range == null) isPicking = true else onChange { it.copy(dates = DateChoice.Any) } },
+            onClick = { if (range == null) isPicking = true else onChoose(DateChoice.Any) },
             icon = UiR.drawable.ic_calendar,
         )
     }
@@ -175,7 +204,7 @@ private fun DateFilter(choice: DateChoice, onChange: ChangeChoices) {
                             // Choosing one day means just that day.
                             val end = picker.selectedEndDateMillis ?: start
                             val between = DateChoice.Between(utcMillisToDate(start), utcMillisToDate(end))
-                            onChange { it.copy(dates = between) }
+                            onChoose(between)
                         }
                         isPicking = false
                     },

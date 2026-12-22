@@ -19,6 +19,7 @@ val groupsModule = module {
         InviteViewModel(ids.first(), ids.getOrNull(1), get())
     }
     viewModel { parameters -> PeopleViewModel(parameters.get(), get(), get(), get()) }
+    viewModel { parameters -> GroupReportViewModel(parameters.get(), get(), get()) }
     viewModel { parameters -> JoinViewModel(parameters.get(), get(), get()) }
     viewModel { parameters -> WhoViewModel(parameters.get(), get(), get()) }
     viewModel { parameters -> SettlementViewModel(parameters.get(), get(), get()) }
