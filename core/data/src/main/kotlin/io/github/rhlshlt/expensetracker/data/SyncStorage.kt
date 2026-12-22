@@ -134,7 +134,7 @@ internal data class SyncDocument(
 
     companion object {
         /** The newest format this app understands. */
-        const val FORMAT = 3
+        const val FORMAT = 4
         const val ACCOUNT = "account"
         const val CATEGORY = "category"
         const val TRANSACTION = "transaction"
@@ -149,6 +149,8 @@ internal data class SyncDocument(
         // Apps from before groups would misunderstand these, so they have to be updated first.
         // Older apps would turn a group that only records spending back into one that splits.
         fun of(group: GroupEntity) = SyncDocument(v = if (group.mode == GroupEntity.SPLIT) 2 else 3, group = group)
+        // Apps before 0.10.1 do not know UPI accounts.
+        fun of(account: AccountEntity) = SyncDocument(v = if (account.type == "upi") 4 else 1, account = account)
         fun of(member: MemberEntity) = SyncDocument(v = 2, member = member)
         fun of(expense: ExpenseEntity) = SyncDocument(v = 2, expense = expense)
         fun of(settlement: SettlementEntity) = SyncDocument(v = 2, settlement = settlement)

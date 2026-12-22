@@ -2,7 +2,8 @@ package io.github.rhlshlt.expensetracker.domain
 
 import java.time.LocalDate
 
-enum class AccountType { Cash, Bank, Wallet, Credit }
+/** In the order they are offered. UPI arrived in 0.10.1. */
+enum class AccountType { Cash, Bank, Upi, Wallet, Credit }
 
 /**
  * Somewhere the user keeps money. A credit card normally has a negative balance, because the

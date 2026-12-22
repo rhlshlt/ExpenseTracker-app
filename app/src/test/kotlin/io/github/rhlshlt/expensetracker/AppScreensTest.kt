@@ -179,6 +179,25 @@ class AppScreensTest {
     }
 
     @Test
+    fun `a UPI account can be chosen to pay from`() {
+        start()
+        button("Add account").performClick()
+        button("UPI").performClick()
+        field("Name").performTextInput("PhonePe")
+        button("Save").performClick()
+
+        compose.onNodeWithContentDescription("Add expense").performClick()
+        field("Amount").performTextInput("120")
+        button("PhonePe").performScrollTo().performClick()
+        button("Save").performClick()
+
+        val accounts = runBlocking { storage.repository.accounts.first() }
+        val upi = accounts.single { it.name == "PhonePe" }
+        assertEquals(AccountType.Upi, upi.type)
+        assertEquals(upi.id, entries().single().accountId)
+    }
+
+    @Test
     fun `tags are saved, even one that was typed but not added`() {
         start()
         compose.onNodeWithContentDescription("Add expense").performClick()

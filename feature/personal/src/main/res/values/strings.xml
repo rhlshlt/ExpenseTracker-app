@@ -44,6 +44,7 @@
     <string name="account_type">Type</string>
     <string name="account_type_cash">Cash</string>
     <string name="account_type_bank">Bank</string>
+    <string name="account_type_upi">UPI</string>
     <string name="account_type_wallet">Wallet</string>
     <string name="account_type_credit">Credit card</string>
     <string name="account_name_hint">For example, the name of your bank</string>
