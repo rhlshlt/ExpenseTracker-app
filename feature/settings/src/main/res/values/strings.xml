@@ -107,7 +107,7 @@
     <string name="drive_key_keep">Keep my key in Google Drive</string>
     <string name="drive_key_use_code">Use a recovery code instead</string>
     <string name="drive_key_code_details">A recovery code is stricter: even someone who gets into your Google account cannot open your data. But if you lose the code, nobody can help.</string>
-    <string name="drive_key_saved">Your key is in your Google Drive. You don't need a recovery code.</string>
+    <string name="drive_key_saved">Your key is in your Google Drive. You don\'t need a recovery code.</string>
     <string name="drive_key_missing">Google Drive has no key for this account. Use your other phone, or your recovery code.</string>
     <string name="drive_key_needs_permission">Allow Google Drive to continue.</string>
     <string name="drive_key_unlock_title">Open your data on this phone</string>
