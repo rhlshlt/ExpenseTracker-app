@@ -279,7 +279,7 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 **After 0.10.2: small changes** (branch `feat/focus-total`)
 - [x] Adding a group expense: the Total field has focus and the number pad opens, as when adding a personal entry
 - [x] Build and secrets check pass on GitHub (`1960549`, first try)
-- [ ] Tried on the phone
+- [x] Tried on the phone (test app build 1040, 22 December 2026)
 
 **Comments that arrived late** (branch `fix/comment-delay`)
 - Reported 22 December 2026: a comment on another person's expense did not show for them until a sync. Two gaps found by reading the code; which one it was on the devices is not known
@@ -287,7 +287,16 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] A change that could not be sent waited for the next change or for the app to be opened. It is now sent when there is a connection, with up to five retries
 - [x] Tests for both. No server change, no cost
 - [x] Build, device tests and secrets check pass on GitHub (`1219917`, first try)
-- [ ] Tried on two devices
+- [x] Confirmed by the user with test app build 1040 on the phone, 22 December 2026
+
+**A clear "For" selector** (branch `feat/for-selector`)
+- Asked for 22 December 2026: the row of chips on New Entry was easy to miss, and an expense for a group should not need a visit to the group first
+- [x] One button at the top, "For: Personal" or "For: Goa trip", opens a list from the bottom with Personal and all groups. It replaces the chips and "More"
+- [x] "Start with my choice next time": only when ticked, kept on this phone, also used by the widget's add button. Never automatic, so a private expense does not land in a group by habit. Leaving the group goes back to Personal
+- [x] Adding from inside a group still starts there; bank messages still start as personal
+- [x] Tests: two changed, one new. No server or database change, no cost
+- [x] Build and secrets check pass on GitHub (`f2d00bc`, first try)
+- [ ] Tried on the phone
 
 ### Version 1, later phases
 - [ ] **Phase 6, receipts:** postponed. Decide at the end whether the app gets pictures of bills at all (**you**). See the [plan](12-receipts-plan.md)

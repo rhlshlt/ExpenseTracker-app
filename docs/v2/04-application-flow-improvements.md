@@ -132,6 +132,7 @@ Today it's a single screen. Proposed: still one screen, with the order and clari
 | B. One merged form | Rewrite both forms into one | Too much rework and regression risk |
 
 - **Component:** filter chips in a scrolling row for up to 5 groups; a drop-down menu for more. Archived and left groups aren't listed.
+- **Changed 22 December 2026:** the chips became one "For" button that opens a list, with an optional "Start with my choice next time".
 - **Default:** Personal; opening New Entry from inside a group preselects that group (**D-5**: or remember the last choice).
 - **Safety:** the Save button names the destination: "Save to Goa Trip". Switching from Personal to a group with text typed asks first. Personal fields (account, tags) never go to the group; your account is only used for your own part.
 - Mode rules: in a tracking group no split is shown, only "Paid by".

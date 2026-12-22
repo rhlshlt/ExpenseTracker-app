@@ -52,6 +52,7 @@ import io.github.rhlshlt.expensetracker.domain.Share
 import io.github.rhlshlt.expensetracker.domain.SharedExpense
 import io.github.rhlshlt.expensetracker.domain.SplitType
 import io.github.rhlshlt.expensetracker.groups.groupsModule
+import io.github.rhlshlt.expensetracker.personal.EntryStart
 import io.github.rhlshlt.expensetracker.personal.personalModule
 import io.github.rhlshlt.expensetracker.settings.AppLock
 import java.io.InputStream
@@ -452,6 +453,10 @@ class FakeRepositoryRule(val repository: FakeRepository = FakeRepository()) : Ex
             single<BackupRepository> { FakeBackups() }
             single<SyncRepository> { FakeSync() }
             single<DriveBackupRepository> { FakeDriveBackups() }
+            single {
+                val context = ApplicationProvider.getApplicationContext<Context>()
+                EntryStart(context.getSharedPreferences("entry-start", Context.MODE_PRIVATE))
+            }
             single {
                 val context = ApplicationProvider.getApplicationContext<Context>()
                 AppUpdates(context.getSharedPreferences("updates", Context.MODE_PRIVATE), "0.9.1", fetch = { latestVersion })

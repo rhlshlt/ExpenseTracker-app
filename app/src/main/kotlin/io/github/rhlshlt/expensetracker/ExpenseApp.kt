@@ -71,6 +71,7 @@ import io.github.rhlshlt.expensetracker.personal.BackupScreen
 import io.github.rhlshlt.expensetracker.personal.BudgetsScreen
 import io.github.rhlshlt.expensetracker.personal.CategoriesScreen
 import io.github.rhlshlt.expensetracker.personal.CategoryEditorScreen
+import io.github.rhlshlt.expensetracker.personal.DestinationsViewModel
 import io.github.rhlshlt.expensetracker.personal.EntriesScreen
 import io.github.rhlshlt.expensetracker.personal.EntriesTarget
 import io.github.rhlshlt.expensetracker.personal.EntryDraft
@@ -278,10 +279,18 @@ private fun MainScreens(
     askFingerprint: AskFingerprint?,
 ) {
     val backStack = rememberNavBackStack(HomeKey)
+    val destinations = koinViewModel<DestinationsViewModel>()
+
+    /** Starts where the user asked for: Personal, or one of their groups. */
+    suspend fun openNewEntry() {
+        val groupId = destinations.startGroup()
+        backStack.open(if (groupId == null) EntryEditorKey() else SharedExpenseKey(groupId))
+    }
+
     val shouldAddEntry by viewModel.shouldAddEntry.collectAsStateWithLifecycle()
     LaunchedEffect(shouldAddEntry) {
         if (shouldAddEntry) {
-            backStack.open(EntryEditorKey())
+            openNewEntry()
             viewModel.onAddEntryOpened()
         }
     }
@@ -542,7 +551,7 @@ private fun MainScreens(
         bottomBar = {
             val current = backStack.last()
             if (Tab.entries.any { it.key == current }) {
-                BottomBar(current, onSelect = backStack::showTab, onAdd = { backStack.open(EntryEditorKey()) })
+                BottomBar(current, onSelect = backStack::showTab, onAdd = { scope.launch { openNewEntry() } })
             }
         },
         snackbarHost = { SnackbarHost(snackbar) },

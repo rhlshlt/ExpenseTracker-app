@@ -297,7 +297,9 @@
     <string name="detection_details">भुगतान का संदेश आने पर उसे जोड़ने के लिए पूछता है</string>
     <string name="destination_label">किसके लिए</string>
     <string name="destination_personal">निजी</string>
-    <string name="destination_more">और</string>
+    <string name="destination_title">किसमें जोड़ें</string>
+    <string name="destination_start_next">अगली बार मेरी चुनी जगह से शुरू करें</string>
+    <string name="destination_is_start">नई एंट्री यहीं से शुरू होती हैं</string>
     <string name="destination_move_title">जो लिखा है उसे %s में ले जाएँ?</string>
     <string name="destination_move">ले जाएँ</string>
     <string name="destination_kept_personal">रकम और नोट साथ जाएँगे। टैग और खाता निजी रहेंगे।</string>

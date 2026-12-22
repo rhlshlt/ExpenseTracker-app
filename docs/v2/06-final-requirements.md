@@ -85,8 +85,8 @@ EvenUp V2 keeps everything that works in 0.9.2 and adds:
 
 | ID | Requirement | Acceptance criteria | P |
 |---|---|---|---|
-| FR-ENT-001 | New Entry has a context selector: Personal, then active groups | Chips for up to 5 groups, a drop-down menu for more; screen-reader labels | P1 |
-| FR-ENT-002 | Default is Personal; opened from a group, that group is preselected (D-5) | Test both | P1 |
+| FR-ENT-001 | New Entry has a context selector: Personal, then active groups | One "For" button that opens a list of Personal and all groups; screen-reader labels | P1 |
+| FR-ENT-002 | Default is Personal, or the place the user ticked as the start; opened from a group, that group is preselected (D-5) | Test all three | P1 |
 | FR-ENT-003 | Choosing a group shows that group's form and rules (mode, members) | Tracking group: payers only; split group: the existing form | P1 |
 | FR-ENT-004 | The Save button names the destination | "Save to Goa Trip" | P1 |
 | FR-ENT-005 | Switching context with typed data asks first; personal-only fields never reach a group | Tags, notes and account aren't in the group record; test | P1 |

@@ -95,6 +95,10 @@ class ScreenshotTest {
     @Test
     fun addEntry() = capture("entry-add") { EntryEditorScreen(null, {}, {}, {}, {}) }
 
+    /** With the button that says where the entry goes. */
+    @Test
+    fun addEntryFor() = capture("entry-add-for") { EntryEditorScreen(null, {}, {}, {}, {}, onMoveTo = { _, _ -> }) }
+
     @Test
     fun addEntryHindi() = capture("entry-add-hindi", qualifiers = "+hi") { EntryEditorScreen(null, {}, {}, {}, {}) }
 
