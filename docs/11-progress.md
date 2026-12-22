@@ -252,7 +252,7 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] Older apps: a UPI account travels as sync format 4, so 0.10.0 pauses personal sync and asks for the update instead of misreading it. An unknown kind from a newer app shows as a bank account
 - [x] No database change (the kind is already stored as a word)
 - [x] Tests: saving a UPI account, its sync format, an unknown kind, paying from it on the screen
-- [ ] Build passes on GitHub
+- [x] Build, device tests and secrets check pass on GitHub (`aef2dec`, first try)
 - [ ] Tried on the phone
 - Known: a backup containing a UPI account cannot be opened by 0.10.0; update first
 
