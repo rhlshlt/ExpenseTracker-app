@@ -133,7 +133,7 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 | 4. New Entry selector | Done (21 December 2026) |
 | 5. Recovery | Done (21 December 2026); adding a phone end to end waits for a second phone |
 | 6. Reports | Done (22 December 2026); sorting by amount left out (P2) |
-| 7. Analytics | Written on `feat/v2-analytics`; not built on GitHub yet |
+| 7. Analytics | Built and tested on `feat/v2-analytics` |
 | 8. Quality | Not started |
 | 9. Release 0.10.0 | Not started |
 
@@ -216,7 +216,7 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] Tapping a person shows only what they paid; tapping a category shows only it (tap again for everything)
 - [x] Personal analytics: All, Personal or Groups, carried on to the list when a figure is tapped
 - [x] Tests: monthly totals, largest and most active; two screen tests
-- [ ] Build passes on GitHub
+- [x] Build passes on GitHub (`102eb55`, first try)
 - [ ] Tried on the phone
 
 ### Version 1, later phases
