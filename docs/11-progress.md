@@ -286,7 +286,7 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] The server announces a group at most once in 30 seconds and dropped the rest. The phone now asks once more after 35 seconds, also if the app was closed
 - [x] A change that could not be sent waited for the next change or for the app to be opened. It is now sent when there is a connection, with up to five retries
 - [x] Tests for both. No server change, no cost
-- [ ] Build and checks on GitHub
+- [x] Build, device tests and secrets check pass on GitHub (`1219917`, first try)
 - [ ] Tried on two devices
 
 ### Version 1, later phases
