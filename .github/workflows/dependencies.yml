@@ -1,0 +1,63 @@
+name: Library check
+
+# Compares every library the released app contains with osv.dev, the public list of known
+# vulnerabilities. Runs when the libraries change, and by hand.
+on:
+  push:
+    paths: [".github/workflows/dependencies.yml", "gradle/libs.versions.toml", "**/build.gradle.kts"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  libraries:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: "9.6.1"
+          cache-provider: basic
+
+      - name: List the libraries of the released app
+        run: gradle -q :app:dependencies --configuration releaseRuntimeClasspath > tree.txt
+
+      - name: Ask osv.dev about each of them
+        run: |
+          python3 - <<'PY'
+          import json, re, urllib.request
+          # Lines such as "+--- group:name:1.0 -> 1.1 (*)" or "+--- group:name -> 1.1": the version after the arrow is used.
+          line = re.compile(r"---\s+([\w.\-]+):([\w.\-]+)(?::([^\s]+))?(?:\s+->\s+([^\s]+))?")
+          libs = set()
+          for text in open("tree.txt"):
+              match = line.search(text)
+              if match and not text.strip().endswith("(n)"):
+                  group, name, version, chosen = match.groups()
+                  if chosen or version:
+                      libs.add((f"{group}:{name}", chosen or version))
+          libs = sorted(libs)
+          found = []
+          for start in range(0, len(libs), 500):
+              part = libs[start:start + 500]
+              body = {"queries": [{"package": {"ecosystem": "Maven", "name": n}, "version": v} for n, v in part]}
+              request = urllib.request.Request("https://api.osv.dev/v1/querybatch", json.dumps(body).encode(),
+                                               {"Content-Type": "application/json"})
+              results = json.load(urllib.request.urlopen(request, timeout=60))["results"]
+              for (name, version), result in zip(part, results):
+                  for vuln in result.get("vulns", []):
+                      found.append(f"{name} {version}: {vuln['id']}")
+          print(f"{len(libs)} libraries checked")
+          for text in found:
+              print("::error::" + text)
+          if found:
+              raise SystemExit(f"{len(found)} known vulnerabilities")
+          print("No known vulnerabilities")
+          PY

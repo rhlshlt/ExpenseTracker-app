@@ -129,3 +129,19 @@ Gone through on 19 December 2026 for version 0.9.1.
 | No secrets in the repository | Passed | Gitleaks checks every push |
 | The signing key has an offline copy | **To do** | Only the owner can say |
 | Deleting the account removes the data, keys and devices | Passed | Automatic server tests. Push addresses go through a database rule (`on delete cascade`), which was read but has no test of its own. |
+
+## 8.6 Version 2 review
+
+Gone through on 22 December 2026 for 0.10.0: server steps 0008 to 0011 and the app changes around them.
+
+| Area | Finding |
+|---|---|
+| Owners (0008) | Only an active owner changes an owned record; admins only when no owner is left; the group's record only by admins. Refusals change nothing on the server. Tested in `owners_test.sql`. |
+| Filling in owners | An admin may give owners to records that have none. That trusts admins with older records, as decided (D-3). Records saved by 0.9.x apps after that stay open to all members. |
+| Read-only functions | Two functions that count calls were marked read-only and failed on Supabase (fixed in 0010). `read_write_test.sql` now fails for any such function. |
+| Personal invitations (0009) | The guest's name travels only in the link's locked part; the server keeps a random member ID. One use; a new one stops the old. |
+| Adding a phone (0011) | The QR code carries a one-time public key, so the server cannot swap in its own. Same account, once, 10 minutes. The new phone checks the key it receives against the account's public key. The old phone asks before sending. |
+| Member records | **Known gap**: any member may change any member record, as before Version 2. A member could rename others, or change the public key used when the group gets a new key, which would keep that person out until they join again. Low risk in a group of friends; a later step can limit member records to their own account and admins. |
+| Libraries | 341 libraries checked against osv.dev on 22 December 2026: none with known vulnerabilities. The "Library check" workflow repeats this on every library change. |
+| Secrets | Gitleaks on every push. The test app's key moved out of the public repository into a GitHub secret. |
+| Text names shared by modules | One clash made a button say "Remove account"; renamed, and the other shared names were checked to have the same text. |

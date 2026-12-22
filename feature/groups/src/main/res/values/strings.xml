@@ -271,4 +271,9 @@
     <string name="report_month_total">%1$s: %2$s</string>
     <string name="report_largest">Largest expenses</string>
     <string name="report_added_most">Added the most: %1$s (%2$d)</string>
+    <string name="people_invite_for_label">Invite %s</string>
+    <string name="people_invite_again_for">New link for %s</string>
+    <string name="people_make_admin_for">Make %s an admin</string>
+    <string name="people_not_admin_for">Remove %s as admin</string>
+    <string name="people_stop_for">Stop the invitation: %s</string>
 </resources>
