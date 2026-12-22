@@ -11,7 +11,7 @@ val groupsModule = module {
     viewModel { parameters ->
         val ids = parameters.values.filterIsInstance<String>()
         val draft = parameters.values.filterIsInstance<io.github.rhlshlt.expensetracker.personal.EntryDraft>().firstOrNull()
-        SharedExpenseViewModel(ids.first(), ids.getOrNull(1), get(), get(), draft = draft)
+        SharedExpenseViewModel(ids.first(), ids.getOrNull(1), get(), get(), get(), draft = draft)
     }
     viewModel { parameters -> CommentsViewModel(parameters.get(0), parameters.get(1), get()) }
     viewModel { parameters ->

@@ -52,6 +52,7 @@ import io.github.rhlshlt.expensetracker.domain.Share
 import io.github.rhlshlt.expensetracker.domain.SharedExpense
 import io.github.rhlshlt.expensetracker.domain.SplitType
 import io.github.rhlshlt.expensetracker.groups.groupsModule
+import io.github.rhlshlt.expensetracker.personal.EntryMemory
 import io.github.rhlshlt.expensetracker.personal.EntryStart
 import io.github.rhlshlt.expensetracker.personal.personalModule
 import io.github.rhlshlt.expensetracker.settings.AppLock
@@ -60,6 +61,7 @@ import java.io.OutputStream
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
@@ -457,6 +459,8 @@ class FakeRepositoryRule(val repository: FakeRepository = FakeRepository()) : Ex
                 val context = ApplicationProvider.getApplicationContext<Context>()
                 EntryStart(context.getSharedPreferences("entry-start", Context.MODE_PRIVATE))
             }
+            // On the test's own thread, so that waiting for the screen also waits for this.
+            single { EntryMemory(get(), get(), Dispatchers.Unconfined) }
             single {
                 val context = ApplicationProvider.getApplicationContext<Context>()
                 AppUpdates(context.getSharedPreferences("updates", Context.MODE_PRIVATE), "0.9.1", fetch = { latestVersion })

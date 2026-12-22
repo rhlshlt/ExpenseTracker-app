@@ -25,8 +25,10 @@ import io.github.rhlshlt.expensetracker.domain.parseRupees
 import io.github.rhlshlt.expensetracker.domain.splitBill
 import io.github.rhlshlt.expensetracker.domain.splitExpense
 import io.github.rhlshlt.expensetracker.personal.EntryDraft
+import io.github.rhlshlt.expensetracker.personal.EntryMemory
 import java.time.LocalDate
 import java.util.UUID
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -157,6 +159,7 @@ class SharedExpenseViewModel(
     private val expenseId: String?,
     private val groups: GroupsRepository,
     private val personal: PersonalRepository,
+    private val memory: EntryMemory,
     today: LocalDate = LocalDate.now(),
     /** What was typed in the other form before the user chose this group. */
     private val draft: EntryDraft? = null,
@@ -170,19 +173,23 @@ class SharedExpenseViewModel(
 
     init {
         viewModelScope.launch {
+            // All at once: the form is empty until they are here.
+            val loadingAccounts = async { personal.accounts.first() }
+            val loadingCategories = async { personal.categories.first() }
+            val loadingHabits = async { memory.habits() }
             val ledger = groups.ledgers().first().find { it.group.id == groupId } ?: return@launch
             val expense = ledger.expenses.find { it.id == expenseId }
-            val entries = personal.entries.first()
-            val accounts = personal.accounts.first()
+            val accounts = loadingAccounts.await()
+            val known = loadingHabits.await()
             val usable = accounts.filter { !it.isArchived }.map { it.id }
-            val usualAccount = entries.firstOrNull { it.accountId in usable }?.accountId ?: usable.firstOrNull()
+            val usualAccount = known.recentAccounts.firstOrNull { it in usable } ?: usable.firstOrNull()
             val usedAccount = expense?.let { groups.accountOf(it.id) }
             val members = ledger.group.members.filter { member ->
                 member.isActive || expense != null && (expense.paidBy(member.id) > 0 || expense.shareOf(member.id) > 0)
             }
-            val habits = CategoryHabits(entries)
+            val habits = known.categories
             // Other members do not have the user's own categories.
-            val categories = habits.sort(personal.categories.first().filter { it.isBuiltIn && it.kind == CategoryKind.Expense })
+            val categories = habits.sort(loadingCategories.await().filter { it.isBuiltIn && it.kind == CategoryKind.Expense })
             mutableState.update { state ->
                 val loaded = state.copy(
                     isLoaded = true,

@@ -80,10 +80,14 @@ class EntryStart(private val preferences: SharedPreferences) {
 }
 
 /** The groups the user can add to: shared or not, but not those they left. */
-class DestinationsViewModel(private val groups: GroupsRepository, private val start: EntryStart) : ViewModel() {
-    val destinations: StateFlow<List<Destination>> = groups.groups
-        .map { all -> all.filter { it.canAdd }.map { Destination(it.id, it.name) } }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+class DestinationsViewModel(
+    private val groups: GroupsRepository,
+    private val start: EntryStart,
+    memory: EntryMemory,
+) : ViewModel() {
+    // Starts with what is known, or the button would appear late and push the form down.
+    val destinations: StateFlow<List<Destination>> = groups.groups.map { toDestinations(it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), toDestinations(memory.knownGroups))
 
     val startId: StateFlow<String?> = start.groupId
 
@@ -94,6 +98,8 @@ class DestinationsViewModel(private val groups: GroupsRepository, private val st
         val id = start.groupId.value ?: return null
         return id.takeIf { groups.groups.first().any { it.id == id && it.canAdd } }
     }
+
+    private fun toDestinations(all: List<Group>) = all.filter { it.canAdd }.map { Destination(it.id, it.name) }
 
     private val Group.canAdd: Boolean get() = !isLeft && me != null
 }

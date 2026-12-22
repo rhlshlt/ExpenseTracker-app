@@ -26,6 +26,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -115,6 +121,22 @@ fun AmountField(
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
         singleLine = true,
     )
+}
+
+/**
+ * Lets a long form appear from the top down, one part in each frame, instead of freezing the screen
+ * until all of it is drawn. Counts from 0 to [last], and stays there when the user comes back.
+ */
+@Composable
+fun rememberFormPart(last: Int): Int {
+    var part by rememberSaveable { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) {
+        while (part < last) {
+            withFrameNanos {}
+            part++
+        }
+    }
+    return part
 }
 
 /** A labelled set of chips where one can be chosen. Wraps onto more lines when text is large. */

@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.glance.appwidget.updateAll
 import io.github.rhlshlt.expensetracker.data.NewsListener
 import io.github.rhlshlt.expensetracker.data.SyncLater
+import io.github.rhlshlt.expensetracker.personal.EntryMemory
 import io.github.rhlshlt.expensetracker.personal.EntryStart
 import io.github.rhlshlt.expensetracker.settings.AccountViewModel
 import io.github.rhlshlt.expensetracker.settings.AppLock
@@ -16,6 +17,7 @@ private const val FINAL_APP = "io.github.rhlshlt.expensetracker"
 
 val appModule = module {
     single { AppLock(androidContext().getSharedPreferences("lock", Context.MODE_PRIVATE)) }
+    single { EntryMemory(get(), get()) }
     single { EntryStart(androidContext().getSharedPreferences("entry-start", Context.MODE_PRIVATE)) }
     viewModel { AccountViewModel(get(), get()) }
     single<NewsListener> { GroupNotifications(androidContext(), get()) }
