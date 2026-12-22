@@ -12,7 +12,7 @@ enum class StorageStatus {
     KeyLost,
 }
 
-/** Opens the database once, on first use, and adds what every new user starts with. */
+/** Opens the database once, on first use, and adds what every user starts with: Cash and UPI. */
 internal class DatabaseProvider(
     private val starterAccountName: String,
     private val open: () -> ExpenseDatabase,
@@ -47,10 +47,26 @@ internal class DatabaseProvider(
                 ),
             )
         }
+        // Added once, to new and existing users alike (0.10.1). Removing it keeps the row, so it
+        // does not come back. Time 0, so a version from another phone always wins.
+        if (database.accounts().find(UPI_ACCOUNT_ID) == null) {
+            database.accounts().save(
+                AccountEntity(
+                    id = UPI_ACCOUNT_ID,
+                    name = "UPI",
+                    type = "upi",
+                    currency = "INR",
+                    openingBalanceMinor = 0,
+                    sortOrder = 1,
+                    updatedAt = 0,
+                ),
+            )
+        }
     }
 
     private companion object {
         /** The same on every phone, so a user's second phone does not end up with two Cash accounts. */
         const val STARTER_ACCOUNT_ID = "00000000-0000-4000-8000-000000000001"
+        const val UPI_ACCOUNT_ID = "00000000-0000-4000-8000-000000000002"
     }
 }

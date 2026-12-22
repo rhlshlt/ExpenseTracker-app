@@ -119,7 +119,7 @@ class SyncTest {
         assertEquals(SyncState.Synced, new.sync())
 
         assertEquals(old.contents(), new.contents())
-        assertEquals("Cash is not doubled", 2, new.personal.accounts.first().size)
+        assertEquals("Cash and UPI are not doubled", 3, new.personal.accounts.first().size)
     }
 
     @Test
@@ -310,7 +310,7 @@ class SyncTest {
 
         assertEquals(old.contents(), new.contents())
         assertEquals(ME, new.groups.groups.first().single().me?.id)
-        assertEquals("840 paid and 100 received", -740_00L, new.personal.accounts.first().single().balancePaise)
+        assertEquals("840 paid and 100 received", -740_00L, new.personal.accounts.first().cash().balancePaise)
         assertEquals(420_00L, new.personal.entries.first().sumOf { it.spendingPaise })
         val stored = server.stored.values.joinToString { it.data.toString(Charsets.ISO_8859_1) }
         for (word in listOf("Goa", "Dinner", "Bilal")) assertFalse(word, stored.contains(word))
@@ -347,7 +347,7 @@ class SyncTest {
         two.sync()
         one.sync()
         assertEquals("Earlier", one.groups.expenses.first().single().title)
-        assertEquals(-900_00L, one.personal.accounts.first().single().balancePaise)
+        assertEquals(-900_00L, one.personal.accounts.first().cash().balancePaise)
         assertTrue(one.groups.activity.first().any { it.expense?.title == "Later" })
     }
 
@@ -365,7 +365,7 @@ class SyncTest {
             one.sync()
             two.sync()
         }
-        assertEquals(0L, one.personal.accounts.first().single().balancePaise)
+        assertEquals(0L, one.personal.accounts.first().cash().balancePaise)
         assertEquals(one.contents(), two.contents())
 
         one.groups.saveExpense(dinner(total = 500_00), CASH)
@@ -373,7 +373,7 @@ class SyncTest {
             one.sync()
             two.sync()
         }
-        assertEquals(-500_00L, two.personal.accounts.first().single().balancePaise)
+        assertEquals(-500_00L, two.personal.accounts.first().cash().balancePaise)
         assertEquals(one.contents(), two.contents())
     }
 
@@ -499,7 +499,7 @@ class SyncTest {
         val ledger = GroupLedger(goa, three[0].groups.expenses.first(), three[0].groups.settlements.first())
         assertEquals(0L, ledger.balances.values.sum())
         // Whatever happened, the account reflects exactly what I paid.
-        assertEquals(-three[0].groups.expenses.first().sumOf { it.paidBy(ME) }, three[0].personal.accounts.first().single().balancePaise)
+        assertEquals(-three[0].groups.expenses.first().sumOf { it.paidBy(ME) }, three[0].personal.accounts.first().cash().balancePaise)
     }
 
     @Test
