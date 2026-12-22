@@ -303,13 +303,13 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] The group page follows it: date, total, category, For, title, paid by, split. The title stays above the split, which can be long
 - [x] The button says "Save to Personal" or "Save to Goa trip". Without groups, and when editing, it stays "Save"
 - [x] Tests adjusted; a picture of the group page added
-- [ ] Build and checks on GitHub
+- [x] Build and secrets check pass on GitHub (`c137b55`, first try)
 - [ ] Tried on the phone
 
 **A new split starts with only the user** (branch `feat/split-starts-with-me`)
 - [x] "Equally" ticks only You; the user ticks whoever shares it. Before, everyone was ticked. Saved expenses are not changed
 - [x] Tests adjusted
-- [ ] Build and checks on GitHub
+- [x] Build and secrets check pass on GitHub (`25ce1f2`, first try)
 - [ ] Tried on the phone
 
 ### Version 1, later phases
