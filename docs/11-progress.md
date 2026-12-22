@@ -271,7 +271,8 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] Privacy policy (not published yet), join and backup texts
 - [x] Tests: the hidden code for one account only, it opens the server's key and the old code doesn't, damaged or missing files; four screen tests
 - [x] Build, device tests and secrets check pass on GitHub (`2ce8d6c`; the first push had an unescaped apostrophe in one text, and Maven Central briefly refused the device tests)
-- [ ] Tried on the phone and the tablet
+- [x] Tried on the phone and the tablet (test app build 1034, 22 December 2026): the phone moved from its recovery code to Drive; the tablet, signed in with the same account, opened with Google Drive and no code
+- [x] Release notes: [v2/15-release-notes-0.10.2](v2/15-release-notes-0.10.2.md)
 
 ### Version 1, later phases
 - [ ] **Phase 6, receipts:** postponed. Decide at the end whether the app gets pictures of bills at all (**you**). See the [plan](12-receipts-plan.md)
