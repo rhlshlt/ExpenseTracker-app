@@ -1,6 +1,6 @@
 # 11. Progress: what is done and what is left
 
-**As of 22 December 2026, EvenUp 0.10.1 is released.** Update this page whenever a step is finished. The plan behind it is in the [roadmap](06-roadmap.md) and the [groups plan](10-groups-plan.md).
+**As of 22 December 2026, EvenUp 0.10.2 is released.** Update this page whenever a step is finished. The plan behind it is in the [roadmap](06-roadmap.md) and the [groups plan](10-groups-plan.md).
 
 ## 11.1 At a glance
 
@@ -63,10 +63,11 @@
 | 0.9.2 | 20 December 2026 | Notice in the app when a newer version is on the website (checked at most once a day) | Installed over Wi-Fi; opens and works |
 | 0.10.0 | 22 December 2026 | Version 2: who may change what, personal invitations, tracking groups, choosing where an expense goes, adding a phone from a phone, group reports and summary, analytics by personal and groups | Installed over 0.9.2 by USB; all data kept |
 | 0.10.1 | 22 December 2026 | A ready-made UPI account next to Cash, and UPI as a kind of account | Installed over 0.10.0 by USB; data kept, UPI in "Paid from" |
+| 0.10.2 | 22 December 2026 | The key in Google Drive: the Google account is enough, the recovery code optional | Installed over 0.10.1 on the tablet; works. The phone still to update |
 
 - Each release is built and signed on GitHub, then attached as `EvenUp.apk` to the public website repository. The steps are in the [release plan](13-release-plan.md)
 - Install page in English and Hindi: https://rhlshlt.github.io/install/ (tried on the phone, the download matched the published file)
-- `version.txt` on the website says 0.10.1; it is changed only after the new file is public
+- `version.txt` on the website says 0.10.2; it is changed only after the new file is public
 - Invitation links are verified for EvenUp and the test app
 
 **Server and security**
@@ -273,6 +274,12 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] Build, device tests and secrets check pass on GitHub (`2ce8d6c`; the first push had an unescaped apostrophe in one text, and Maven Central briefly refused the device tests)
 - [x] Tried on the phone and the tablet (test app build 1034, 22 December 2026): the phone moved from its recovery code to Drive; the tablet, signed in with the same account, opened with Google Drive and no code
 - [x] Release notes: [v2/15-release-notes-0.10.2](v2/15-release-notes-0.10.2.md)
+- [x] Released as 0.10.2: tag `v0.10.2` on `f58e4e6`, signed (versionCode 1003), `EvenUp.apk` on the website (download checked), installed over 0.10.1 on the tablet, privacy policy and `version.txt` = 0.10.2 published (website commit `8fea037`)
+
+**After 0.10.2: small changes** (branch `feat/focus-total`)
+- [x] Adding a group expense: the Total field has focus and the number pad opens, as when adding a personal entry
+- [ ] Build passes on GitHub
+- [ ] Tried on the phone
 
 ### Version 1, later phases
 - [ ] **Phase 6, receipts:** postponed. Decide at the end whether the app gets pictures of bills at all (**you**). See the [plan](12-receipts-plan.md)
