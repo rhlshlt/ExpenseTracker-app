@@ -134,8 +134,8 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 | 5. Recovery | Done (21 December 2026); adding a phone end to end waits for a second phone |
 | 6. Reports | Done (22 December 2026); sorting by amount left out (P2) |
 | 7. Analytics | Done (22 December 2026) |
-| 8. Quality | Done on `feat/v2-quality`, not merged |
-| 9. Release 0.10.0 | Not started |
+| 8. Quality | Done (22 December 2026) |
+| 9. Release 0.10.0 | Prepared on `release/0.10.0`; not released |
 
 **Phase 1: data model and permissions** (branch `feat/v2-permissions`)
 - [x] Server `0008_owners.sql`: owners of each group record, refusals, admin-only group settings, `set_owners`, `records_without_owners`, `set_role`, role in `my_spaces`. Undo file in `backend/supabase/rollback/`, which the server tests run too
@@ -236,6 +236,15 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - Sorting reports by amount is not done
 - Backup through Android's device backup (Block Store) is not done (planned for later)
 - The signing key's offline copy (**you**)
+
+**Phase 9: release 0.10.0** (branch `release/0.10.0`)
+- [x] Release notes in English and Hindi: [v2/12-release-notes-0.10.0](v2/12-release-notes-0.10.0.md)
+- [x] Install pages: back up first, and everyone in a group updates
+- [x] Privacy policy: the server also sees admins and who may change each record; adding a phone passes the key through the server, locked, for at most 10 minutes
+- [ ] Tag `v0.10.0` and build the signed app (**your OK**)
+- [ ] `EvenUp.apk` on the website repository, download checked (**your OK**)
+- [ ] Installed over 0.9.2 on the phone: entries, groups and balances unchanged
+- [ ] Website published with `version.txt` = 0.10.0 (**your OK**); 0.9.2 shows the update notice
 
 ### Version 1, later phases
 - [ ] **Phase 6, receipts:** postponed. Decide at the end whether the app gets pictures of bills at all (**you**). See the [plan](12-receipts-plan.md)
