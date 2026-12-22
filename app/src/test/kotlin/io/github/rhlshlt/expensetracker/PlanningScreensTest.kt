@@ -159,6 +159,22 @@ class PlanningScreensTest {
     }
 
     @Test
+    fun `only the largest categories are listed until the user asks for all`() {
+        val names = listOf("food", "groceries", "transport", "shopping", "rent", "bills", "health")
+        names.forEachIndexed { index, name -> saveEntry(name, "system:$name", "", paise = (900L - index * 100) * 100) }
+        start()
+        button("Analytics").performClick()
+        button("Rent").assertExists()
+        button("Bills").assertDoesNotExist()
+
+        button("Show all categories").performScrollTo().performClick()
+        button("Bills").assertExists()
+        button("Health").assertExists()
+        button("Show fewer").performScrollTo().performClick()
+        button("Health").assertDoesNotExist()
+    }
+
+    @Test
     fun `months can be browsed but not past the current one`() {
         saveEntry("1", "system:food", "Lunch")
         start()
