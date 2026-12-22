@@ -306,16 +306,19 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] Build and secrets check pass on GitHub (`c137b55`, first try)
 - [x] Tried on the phone (test app build 1046, 22 December 2026). Feedback: For belongs above the category
 - [x] For moved between the amount and the category, on both pages (branch `feat/for-above-category`)
-- [ ] Build and checks on GitHub
-- [ ] Tried on the phone
+- [x] Build and secrets check pass on GitHub (`28d2832`, first try)
+- [x] Installed on the phone (test app builds 1048 and 1050), starts without a crash
+- [ ] Confirmed by the user
 
 **The entry page opens faster** (branch `perf/open-entry-faster`)
 - Reported 22 December 2026. Measured on the phone (test build 1046, six openings): empty for 0.1-0.2 s while everything was read, then one frame of 0.16-0.2 s that drew the whole form
 - [x] What earlier entries suggest (category order, last account, tags) and the groups are kept ready while the app is open; the rest is read at the same time
 - [x] The form appears from the top down, one part in each frame, on both pages
 - [x] One new test. No change to stored data, no cost
-- [ ] Build and checks on GitHub
-- [ ] Measured again on the phone
+- [x] Build and secrets check pass on GitHub (`0215486`, first try)
+- [x] Measured again (test build 1050, six openings after warming up): the top of the page after about 0.18 s instead of 0.35 s, the longest freeze about a third shorter, the whole page about 0.45 s instead of 0.35-0.4 s
+- [x] For comparison, the released EvenUp 0.10.1: about 0.2 s once warm, 0.4 s at first. Much of the lag comes from the test build
+- [ ] Measured in the released 0.10.3
 
 **A new split starts with only the user** (branch `feat/split-starts-with-me`)
 - [x] "Equally" ticks only You; the user ticks whoever shares it. Before, everyone was ticked. Saved expenses are not changed
