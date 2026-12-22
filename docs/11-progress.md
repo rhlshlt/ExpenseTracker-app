@@ -247,6 +247,15 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] Installed over 0.9.2 on the phone by USB (22 December 2026): installs as an update, opens without a crash, and entries, groups and balances are unchanged
 - [x] Website published (commit `7697d2f`): install pages, privacy policy, `version.txt` = 0.10.0, all checked live. 0.9.x apps show the update notice within a day (the notice itself was tried with 0.9.2 earlier)
 
+**After 0.10.0: UPI accounts** (branch `feat/upi-account`, for 0.10.1)
+- [x] UPI is a kind of account next to Cash, Bank, Wallet and Credit card, with its own icon, so "Paid from" can show UPI, Cash and Bank
+- [x] Older apps: a UPI account travels as sync format 4, so 0.10.0 pauses personal sync and asks for the update instead of misreading it. An unknown kind from a newer app shows as a bank account
+- [x] No database change (the kind is already stored as a word)
+- [x] Tests: saving a UPI account, its sync format, an unknown kind, paying from it on the screen
+- [x] Build, device tests and secrets check pass on GitHub (`aef2dec`, first try)
+- [ ] Tried on the phone
+- Known: a backup containing a UPI account cannot be opened by 0.10.0; update first
+
 ### Version 1, later phases
 - [ ] **Phase 6, receipts:** postponed. Decide at the end whether the app gets pictures of bills at all (**you**). See the [plan](12-receipts-plan.md)
 - [ ] **Phase 8, release:** accessibility pass, slow-phone test, free developer account (Google's limited distribution). Done already: [security checklist](08-security.md), install page

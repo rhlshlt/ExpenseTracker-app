@@ -87,6 +87,26 @@ class PersonalRepositoryTest {
     }
 
     @Test
+    fun `a UPI account is kept, and older apps are told it is newer`() = runBlocking {
+        repository.saveAccount(Account("upi", "UPI", AccountType.Upi, openingBalancePaise = 0))
+        assertEquals(AccountType.Upi, repository.accounts.first().first { it.id == "upi" }.type)
+
+        val saved = checkNotNull(database.accounts().find("upi"))
+        assertEquals("upi", saved.type)
+        assertEquals(4, SyncDocument.of(saved).v)
+        assertEquals(1, SyncDocument.of(saved.copy(type = "bank")).v)
+    }
+
+    @Test
+    fun `a kind of account from a newer app shows as a bank account`() = runBlocking {
+        repository.accounts.first()
+        database.accounts().save(
+            AccountEntity("future", "Future", "something-new", "INR", openingBalanceMinor = 0, sortOrder = 9, updatedAt = 1),
+        )
+        assertEquals(AccountType.Bank, repository.accounts.first().first { it.id == "future" }.type)
+    }
+
+    @Test
     fun `deleting an entry undoes its effect and restoring brings it back`() = runBlocking {
         addBank(opening = 1_000_00)
         save("dinner", EntryType.Expense, "bank", 400_00)

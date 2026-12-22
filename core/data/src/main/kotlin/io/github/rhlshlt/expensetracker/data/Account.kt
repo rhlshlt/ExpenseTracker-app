@@ -15,7 +15,7 @@ import kotlinx.serialization.Serializable
 internal data class AccountEntity(
     @PrimaryKey val id: String,
     val name: String,
-    /** "cash", "bank", "wallet" or "credit". */
+    /** "cash", "bank", "upi" (from 0.10.1), "wallet" or "credit". */
     val type: String,
     val currency: String,
     @ColumnInfo(name = "opening_balance_minor") val openingBalanceMinor: Long,

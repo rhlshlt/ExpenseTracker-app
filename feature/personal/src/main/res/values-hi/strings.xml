@@ -44,6 +44,7 @@
     <string name="account_type">प्रकार</string>
     <string name="account_type_cash">नकद</string>
     <string name="account_type_bank">बैंक</string>
+    <string name="account_type_upi">UPI</string>
     <string name="account_type_wallet">वॉलेट</string>
     <string name="account_type_credit">क्रेडिट कार्ड</string>
     <string name="account_name_hint">जैसे, आपके बैंक का नाम</string>

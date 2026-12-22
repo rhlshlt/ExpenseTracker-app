@@ -589,7 +589,7 @@ internal class EncryptedSyncRepository(
     }
 
     private suspend fun personalChanges(sync: SyncDao): List<SyncDocument> =
-        sync.changedAccounts(BATCH).map { SyncDocument(account = it) } +
+        sync.changedAccounts(BATCH).map { SyncDocument.of(it) } +
             sync.changedCategories(BATCH).map { SyncDocument(category = it) } +
             sync.changedRules(BATCH).map { SyncDocument(rule = it) } +
             sync.changedBudgets(BATCH).map { SyncDocument(budget = it) } +

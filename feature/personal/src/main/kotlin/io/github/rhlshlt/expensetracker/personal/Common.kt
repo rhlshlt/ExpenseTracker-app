@@ -152,6 +152,7 @@ internal val AccountType.label: Int
     get() = when (this) {
         AccountType.Cash -> R.string.account_type_cash
         AccountType.Bank -> R.string.account_type_bank
+        AccountType.Upi -> R.string.account_type_upi
         AccountType.Wallet -> R.string.account_type_wallet
         AccountType.Credit -> R.string.account_type_credit
     }
@@ -160,6 +161,7 @@ internal val AccountType.icon: Int
     get() = when (this) {
         AccountType.Cash -> UiR.drawable.ic_account_cash
         AccountType.Bank -> UiR.drawable.ic_account_bank
+        AccountType.Upi -> UiR.drawable.ic_account_upi
         AccountType.Wallet -> UiR.drawable.ic_account_wallet
         AccountType.Credit -> UiR.drawable.ic_account_credit
     }

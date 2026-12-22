@@ -238,6 +238,7 @@ private val AccountType.key: String
     get() = when (this) {
         AccountType.Cash -> "cash"
         AccountType.Bank -> "bank"
+        AccountType.Upi -> "upi"
         AccountType.Wallet -> "wallet"
         AccountType.Credit -> "credit"
     }
@@ -253,7 +254,8 @@ internal val EntryType.key: String
 private fun AccountWithBalance.toAccount() = Account(
     id = account.id,
     name = account.name,
-    type = AccountType.entries.first { it.key == account.type },
+    // A kind added by a newer app shows as a bank account rather than stopping the app.
+    type = AccountType.entries.firstOrNull { it.key == account.type } ?: AccountType.Bank,
     openingBalancePaise = account.openingBalanceMinor,
     balancePaise = balanceMinor,
     lastDigits = account.lastDigits,
