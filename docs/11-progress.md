@@ -295,7 +295,7 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] "Start with my choice next time": only when ticked, kept on this phone, also used by the widget's add button. Never automatic, so a private expense does not land in a group by habit. Leaving the group goes back to Personal
 - [x] Adding from inside a group still starts there; bank messages still start as personal
 - [x] Tests: two changed, one new. No server or database change, no cost
-- [ ] Build and checks on GitHub
+- [x] Build and secrets check pass on GitHub (`f2d00bc`, first try)
 - [ ] Tried on the phone
 
 ### Version 1, later phases
