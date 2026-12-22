@@ -134,7 +134,7 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 | 5. Recovery | Done (21 December 2026); adding a phone end to end waits for a second phone |
 | 6. Reports | Done (22 December 2026); sorting by amount left out (P2) |
 | 7. Analytics | Done (22 December 2026) |
-| 8. Quality | Written on `feat/v2-quality`; not built on GitHub yet |
+| 8. Quality | Done on `feat/v2-quality`, not merged |
 | 9. Release 0.10.0 | Not started |
 
 **Phase 1: data model and permissions** (branch `feat/v2-permissions`)
@@ -226,7 +226,7 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] Accessibility: buttons on the People screen name the person for screen readers; summary rows are 48 dp high
 - [x] Speed: 5,000 expenses worked out in under a second (`SpeedTest`)
 - [x] Test map of every planned scenario: [v2/11-test-coverage](v2/11-test-coverage.md); declining a personal invitation now has a test
-- [ ] Build and library check pass on GitHub
+- [x] Build, library check (341 libraries, no known vulnerabilities) and secrets check pass on GitHub (`a568d74`, first try)
 
 **Known issues for 0.10.0**
 - Any member can change member records (names, and a key used for new group keys). See 08-security §8.6

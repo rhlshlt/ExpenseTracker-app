@@ -142,6 +142,6 @@ Gone through on 22 December 2026 for 0.10.0: server steps 0008 to 0011 and the a
 | Personal invitations (0009) | The guest's name travels only in the link's locked part; the server keeps a random member ID. One use; a new one stops the old. |
 | Adding a phone (0011) | The QR code carries a one-time public key, so the server cannot swap in its own. Same account, once, 10 minutes. The new phone checks the key it receives against the account's public key. The old phone asks before sending. |
 | Member records | **Known gap**: any member may change any member record, as before Version 2. A member could rename others, or change the public key used when the group gets a new key, which would keep that person out until they join again. Low risk in a group of friends; a later step can limit member records to their own account and admins. |
-| Libraries | Checked against osv.dev by the new "Library check" workflow on every library change. |
+| Libraries | 341 libraries checked against osv.dev on 22 December 2026: none with known vulnerabilities. The "Library check" workflow repeats this on every library change. |
 | Secrets | Gitleaks on every push. The test app's key moved out of the public repository into a GitHub secret. |
 | Text names shared by modules | One clash made a button say "Remove account"; renamed, and the other shared names were checked to have the same text. |
