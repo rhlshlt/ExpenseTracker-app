@@ -1,10 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="home_title">Home</string>
     <string name="home_spent_this_month">Spent this month</string>
-    <string name="home_recent">Recent</string>
-    <string name="home_see_all">See all</string>
-    <string name="home_no_entries">Tap + to add your first expense.</string>
+    <string name="home_morning">Good morning</string>
+    <string name="home_afternoon">Good afternoon</string>
+    <string name="home_evening">Good evening</string>
+    <string name="home_welcome">Welcome</string>
+    <string name="home_start_title">See where your money goes</string>
+    <string name="home_start_message">Add what you spend, alone or with friends.</string>
+    <string name="home_start_button">Add your first expense</string>
+    <string name="home_next">Good to do next</string>
+    <string name="home_budget">Set a monthly budget</string>
+    <string name="home_budget_details">See how much you can spend each day</string>
+    <string name="home_share">Share costs with friends</string>
+    <string name="home_share_details">Make a group and invite them</string>
+    <string name="home_safe">Keep your entries safe</string>
+    <string name="home_safe_details">Sign in to get them back on a new phone</string>
+    <string name="home_last_days">Last 7 days</string>
+    <string name="home_get_back">You get back</string>
+    <string name="home_owe">You owe</string>
 
     <string name="entries_title">Entries</string>
     <string name="entries_empty_title">No entries yet</string>

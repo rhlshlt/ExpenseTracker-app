@@ -353,6 +353,17 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] Spending, income, errors and categories keep their colours in every theme. The opening screen follows the phone
 - [x] Every fixed colour is tested for readable text in light and dark
 - [x] Three new tests and five pictures. No change to stored data, no cost
+- [x] Build and checks on GitHub (pull request 26)
+- [x] Tried on the phone (test app build 1060)
+
+**A new Home** (branch `feat/home-page`)
+- Asked for 22 December 2026, because Home looked like Entries. The design was agreed first
+- [x] A greeting, then one card in the colour of the theme: spent this month, the change, the budget as a ring and what is left for each day
+- [x] Last 7 days as a chart, what you get back and owe in groups, accounts to swipe through, the next recurring entry
+- [x] The list of recent entries is gone. Entries has it
+- [x] Someone new sees how to start: a first expense, a budget, a group, signing in
+- [x] The first name comes from the Google account and is only shown on this phone
+- [x] Eight new tests and five pictures. No change to stored data or the server, no cost
 - [ ] Build and checks on GitHub
 - [ ] Tried on the phone
 

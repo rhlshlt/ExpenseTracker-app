@@ -98,12 +98,12 @@ class AppLockTest {
         lockWithPin()
         show(newLock())
 
-        compose.onNodeWithText("Spent this month").assertDoesNotExist()
+        compose.onNodeWithText("See where your money goes").assertDoesNotExist()
         compose.onNodeWithText("PIN").performTextInput("999999")
         waitForText("Wrong PIN. 4 tries left.")
 
         compose.onNodeWithText("PIN").performTextInput(PIN)
-        waitForText("Spent this month")
+        waitForText("See where your money goes")
     }
 
     @Test
@@ -111,7 +111,7 @@ class AppLockTest {
         lockWithPin()
         show(newLock()) { onSuccess -> onSuccess() }
 
-        compose.onNodeWithText("Spent this month").assertIsDisplayed()
+        compose.onNodeWithText("See where your money goes").assertIsDisplayed()
     }
 
     @Test

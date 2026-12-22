@@ -108,6 +108,26 @@ fun List<Entry>.weekSpending(today: LocalDate): Comparison {
     )
 }
 
+/** This month so far against the same days of the month before. */
+fun List<Entry>.monthSpending(today: LocalDate): Comparison {
+    val month = YearMonth.from(today)
+    return Comparison(
+        currentPaise = filter { YearMonth.from(it.date) == month }.spent(),
+        previousPaise = filter { YearMonth.from(it.date) == month.minusMonths(1) && it.date.dayOfMonth <= today.dayOfMonth }.spent(),
+    )
+}
+
+data class DaySpending(val date: LocalDate, val paise: Long)
+
+/** The last [count] days, ending with [today]. */
+fun List<Entry>.lastDays(today: LocalDate, count: Int): List<DaySpending> {
+    val byDay = groupBy { it.date }
+    return (count - 1L downTo 0L).map { ago ->
+        val date = today.minusDays(ago)
+        DaySpending(date, byDay[date].orEmpty().spent())
+    }
+}
+
 private fun List<Entry>.daily(month: YearMonth): List<Long> {
     val byDay = groupBy { it.date.dayOfMonth }
     return (1..month.lengthOfMonth()).map { byDay[it].orEmpty().spent() }

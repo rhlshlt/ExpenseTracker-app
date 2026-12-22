@@ -21,14 +21,24 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.put
 
 sealed interface AccountStatus {
     data object Loading : AccountStatus
     data object SignedOut : AccountStatus
-    /** [keyInDrive]: a new phone needs only the Google account, no recovery code. */
-    data class SignedIn(val email: String, val keys: KeyStatus, val keyInDrive: Boolean = false) : AccountStatus
+    /**
+     * [keyInDrive]: a new phone needs only the Google account, no recovery code. [name] is the full
+     * name in the Google account, if it has one.
+     */
+    data class SignedIn(
+        val email: String,
+        val keys: KeyStatus,
+        val keyInDrive: Boolean = false,
+        val name: String? = null,
+    ) : AccountStatus
 }
 
 enum class KeyStatus {
@@ -127,8 +137,11 @@ internal class SupabaseAccountRepository(
                     SessionStatus.Initializing -> AccountStatus.Loading
                     is SessionStatus.NotAuthenticated -> AccountStatus.SignedOut
                     // Offline for a while: still signed in, the session is renewed later.
-                    is SessionStatus.Authenticated, is SessionStatus.RefreshFailure ->
-                        AccountStatus.SignedIn(client.auth.currentUserOrNull()?.email.orEmpty(), keys, inDrive)
+                    is SessionStatus.Authenticated, is SessionStatus.RefreshFailure -> {
+                        val user = client.auth.currentUserOrNull()
+                        val name = (user?.userMetadata?.get("full_name") as? JsonPrimitive)?.contentOrNull
+                        AccountStatus.SignedIn(user?.email.orEmpty(), keys, inDrive, name)
+                    }
                 }
             },
         )

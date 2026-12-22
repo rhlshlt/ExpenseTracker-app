@@ -6,6 +6,7 @@ import io.github.rhlshlt.expensetracker.domain.ActivityAction
 import io.github.rhlshlt.expensetracker.domain.BillItem
 import io.github.rhlshlt.expensetracker.domain.Comment
 import io.github.rhlshlt.expensetracker.domain.Group
+import io.github.rhlshlt.expensetracker.domain.GroupLedger
 import io.github.rhlshlt.expensetracker.domain.GroupMode
 import io.github.rhlshlt.expensetracker.domain.ItemKind
 import io.github.rhlshlt.expensetracker.domain.Member
@@ -473,3 +474,11 @@ private fun ExpenseEntity.toExpense(creator: String? = null): SharedExpense {
 
 private fun SettlementEntity.toSettlement(creator: String? = null) =
     Settlement(id, groupId, fromMemberId, toMemberId, amountMinor, LocalDate.parse(settledOn), createdBy ?: creator)
+
+/** Every group with its money worked out. */
+fun GroupsRepository.ledgers(): Flow<List<GroupLedger>> =
+    combine(groups, expenses, settlements) { groups, expenses, settlements ->
+        val expensesByGroup = expenses.groupBy { it.groupId }
+        val settlementsByGroup = settlements.groupBy { it.groupId }
+        groups.map { GroupLedger(it, expensesByGroup[it.id].orEmpty(), settlementsByGroup[it.id].orEmpty()) }
+    }

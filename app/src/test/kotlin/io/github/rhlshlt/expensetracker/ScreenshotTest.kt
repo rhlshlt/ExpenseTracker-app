@@ -11,6 +11,8 @@ import androidx.core.graphics.createBitmap
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
+import io.github.rhlshlt.expensetracker.data.AccountStatus
+import io.github.rhlshlt.expensetracker.data.KeyStatus
 import io.github.rhlshlt.expensetracker.data.PdfReport
 import io.github.rhlshlt.expensetracker.data.ReportLabels
 import io.github.rhlshlt.expensetracker.domain.CategoryKind
@@ -79,6 +81,28 @@ class ScreenshotTest {
         storage.repository.addExamples()
         storage.planning.addExamples()
         storage.groups.addExamples()
+        storage.accounts.status.value = AccountStatus.SignedIn("asha@example.com", KeyStatus.Ready, name = "Asha Rao")
+    }
+
+    /** All of Home, with something for every card. */
+    @Test
+    fun homeWhole() {
+        addAnalyticsExamples()
+        capture("home-whole", qualifiers = "+w411dp-h1500dp") { ExpenseApp(openLock(), null) }
+    }
+
+    @Test
+    fun homeWholeHindiDark() {
+        addAnalyticsExamples()
+        capture("home-whole-hindi-dark", qualifiers = "+hi-w411dp-h1500dp-night", theme = ThemeChoice(color = ThemeColor.Purple)) {
+            ExpenseApp(openLock(), null)
+        }
+    }
+
+    @Test
+    fun homeWholeLargeText() {
+        addAnalyticsExamples()
+        capture("home-whole-large-text", qualifiers = "+w411dp-h2500dp", fontScale = 2f) { ExpenseApp(openLock(), null) }
     }
 
     @Test
