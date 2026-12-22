@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.rhlshlt.expensetracker.domain.isAmountInProgress
 import io.github.rhlshlt.expensetracker.ui.R as UiR
@@ -78,7 +79,7 @@ fun EditorScaffold(
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp, vertical = 12.dp),
             ) {
-                Text(saveLabel ?: stringResource(R.string.save))
+                Text(saveLabel ?: stringResource(R.string.save), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         },
     ) { padding ->

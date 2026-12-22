@@ -244,7 +244,6 @@
     <string name="history_to_split">%s changed the group to split expenses</string>
     <string name="group_missing_title">This group is not on this phone yet</string>
     <string name="group_missing_message">It appears as soon as it has synced. If it does not, the group may need a newer version of EvenUp: update it from the install page.</string>
-    <string name="save_to">Save to %s</string>
     <string name="destination_kept_group">The amount and the title go along. Who paid and the split stay here.</string>
     <string name="group_report">Summary and report</string>
     <string name="report_title">Report: %s</string>

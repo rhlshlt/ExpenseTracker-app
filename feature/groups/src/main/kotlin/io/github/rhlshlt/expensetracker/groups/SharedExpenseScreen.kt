@@ -59,6 +59,7 @@ import io.github.rhlshlt.expensetracker.ui.AmountText
 import kotlin.math.abs
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import io.github.rhlshlt.expensetracker.personal.R as PersonalR
 
 @Composable
 fun SharedExpenseScreen(
@@ -109,23 +110,24 @@ fun SharedExpenseScreen(
         onDelete = viewModel::delete,
         canSave = readOnly == null,
         // Says where it goes, so nothing personal lands in a group by mistake.
-        saveLabel = if (state.isNew && state.groupName.isNotEmpty()) stringResource(R.string.save_to, state.groupName) else null,
+        saveLabel = if (state.isNew && state.groupName.isNotEmpty()) stringResource(PersonalR.string.save_to, state.groupName) else null,
     ) {
-        if (state.isLoaded && state.isNew && onMoveTo != null) {
-            val draftNow = EntryDraft(state.amount, state.title)
-            DestinationPicker(
-                selected = groupId,
-                hasTyped = !draftNow.isEmpty,
-                kept = stringResource(R.string.destination_kept_group),
-                onMove = { to -> onMoveTo(to, draftNow) },
-            )
-        }
         when {
             !state.isLoaded -> Unit
             readOnly != null -> ExpenseDetails(groupId, readOnly, state)
             else -> {
                 state.addedBy?.let { AddedBy(it) }
-                ExpenseForm(groupId, state, viewModel, onAddAccount)
+                ExpenseForm(groupId, state, viewModel, onAddAccount) {
+                    if (state.isNew && onMoveTo != null) {
+                        val draftNow = EntryDraft(state.amount, state.title)
+                        DestinationPicker(
+                            selected = groupId,
+                            hasTyped = !draftNow.isEmpty,
+                            kept = stringResource(R.string.destination_kept_group),
+                            onMove = { to -> onMoveTo(to, draftNow) },
+                        )
+                    }
+                }
             }
         }
     }
@@ -171,7 +173,13 @@ private fun DetailLine(text: String, paise: Long) {
 }
 
 @Composable
-private fun ExpenseForm(groupId: String, state: SharedExpenseState, viewModel: SharedExpenseViewModel, onAddAccount: () -> Unit) {
+private fun ExpenseForm(
+    groupId: String,
+    state: SharedExpenseState,
+    viewModel: SharedExpenseViewModel,
+    onAddAccount: () -> Unit,
+    destination: @Composable () -> Unit,
+) {
     val totalFocus = remember { FocusRequester() }
     var hasFocusedTotal by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) {
@@ -179,6 +187,8 @@ private fun ExpenseForm(groupId: String, state: SharedExpenseState, viewModel: S
         if (state.isNew && state.amount.isEmpty() && !hasFocusedTotal) totalFocus.requestFocus()
         hasFocusedTotal = true
     }
+    // The same order as a personal entry, so that switching between them moves nothing.
+    DateChoices(state.date, viewModel::setDate)
     AmountField(
         value = state.amount,
         onChange = viewModel::setAmount,
@@ -186,6 +196,8 @@ private fun ExpenseForm(groupId: String, state: SharedExpenseState, viewModel: S
         modifier = Modifier.focusRequester(totalFocus),
         problem = stringResource(R.string.amount_missing).takeIf { state.showProblems && state.totalPaise == null },
     )
+    CategoryChoices(state.categories, state.categoryId, viewModel::setCategory, onAdd = null)
+    destination()
     OutlinedTextField(
         value = state.title,
         onValueChange = viewModel::setTitle,
@@ -208,8 +220,6 @@ private fun ExpenseForm(groupId: String, state: SharedExpenseState, viewModel: S
         )
     }
     if (!state.isTracking) Split(state, viewModel)
-    CategoryChoices(state.categories, state.categoryId, viewModel::setCategory, onAdd = null)
-    DateChoices(state.date, viewModel::setDate)
     if (!state.isNew) Comments(groupId, state.id)
 }
 

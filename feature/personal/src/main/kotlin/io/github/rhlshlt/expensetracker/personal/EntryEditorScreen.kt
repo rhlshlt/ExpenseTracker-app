@@ -73,22 +73,28 @@ fun EntryEditorScreen(
         }
     }
 
+    val destinations by koinViewModel<DestinationsViewModel>().destinations.collectAsStateWithLifecycle()
+    val canMove = state.isNew && onMoveTo != null && destinations.isNotEmpty()
     EditorScaffold(
         title = stringResource(if (state.isNew) R.string.entry_add else R.string.entry_edit),
         onClose = onClose,
         onSave = viewModel::save,
         deleteLabel = if (state.isNew) null else stringResource(R.string.entry_delete),
         onDelete = viewModel::delete,
+        saveLabel = if (canMove) stringResource(R.string.save_to, stringResource(R.string.destination_personal)) else null,
     ) {
-        if (state.isLoaded && state.isNew && onMoveTo != null) {
-            DestinationPicker(
-                selected = null,
-                hasTyped = state.hasTyped,
-                kept = stringResource(R.string.destination_kept_personal),
-                onMove = { groupId -> if (groupId != null) onMoveTo(groupId, EntryDraft(state.amount, state.description)) },
-            )
+        if (state.isLoaded) {
+            EntryForm(state, viewModel, onAddAccount, onAddCategory) {
+                if (state.isNew && onMoveTo != null) {
+                    DestinationPicker(
+                        selected = null,
+                        hasTyped = state.hasTyped,
+                        kept = stringResource(R.string.destination_kept_personal),
+                        onMove = { groupId -> if (groupId != null) onMoveTo(groupId, EntryDraft(state.amount, state.description)) },
+                    )
+                }
+            }
         }
-        if (state.isLoaded) EntryForm(state, viewModel, onAddAccount, onAddCategory)
     }
 }
 
@@ -98,6 +104,7 @@ private fun EntryForm(
     viewModel: EntryEditorViewModel,
     onAddAccount: () -> Unit,
     onAddCategory: (CategoryKind) -> Unit,
+    destination: @Composable () -> Unit,
 ) {
     val amountFocus = remember { FocusRequester() }
     var hasFocusedAmount by rememberSaveable { mutableStateOf(false) }
@@ -114,6 +121,7 @@ private fun EntryForm(
             ChoiceChip(stringResource(type.label), state.type == type, { viewModel.setType(type) })
         }
     }
+    DateChoices(state.date, viewModel::setDate)
 
     AmountField(
         value = state.amount,
@@ -123,22 +131,13 @@ private fun EntryForm(
         problem = stringResource(R.string.amount_missing).takeIf { state.showProblems && state.isAmountMissing },
     )
 
-    // Straight after the amount, where it stays visible above the keyboard.
+    // Straight after the amount, as close to the keyboard as it can be.
     state.type.categoryKind?.let { kind ->
         CategoryChoices(state.categories, state.categoryId, viewModel::setCategory, onAdd = { onAddCategory(kind) })
     }
 
-    OutlinedTextField(
-        value = state.description,
-        onValueChange = viewModel::setDescription,
-        modifier = Modifier.fillMaxWidth(),
-        label = { Text(stringResource(R.string.entry_description)) },
-        keyboardOptions = KeyboardOptions(
-            capitalization = KeyboardCapitalization.Sentences,
-            imeAction = ImeAction.Done,
-        ),
-        singleLine = true,
-    )
+    // In the middle of the page, within reach of a thumb.
+    destination()
 
     AccountChoices(
         type = state.type,
@@ -150,7 +149,17 @@ private fun EntryForm(
         onSelectTo = viewModel::setToAccount,
         onAdd = onAddAccount,
     )
-    DateChoices(state.date, viewModel::setDate)
+    OutlinedTextField(
+        value = state.description,
+        onValueChange = viewModel::setDescription,
+        modifier = Modifier.fillMaxWidth(),
+        label = { Text(stringResource(R.string.entry_description)) },
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.Sentences,
+            imeAction = ImeAction.Done,
+        ),
+        singleLine = true,
+    )
     TagField(
         chosen = state.tags,
         known = state.knownTags,

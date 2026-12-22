@@ -230,6 +230,7 @@
     <string name="name_missing">Enter a name</string>
     <string name="remove_title">Remove %s?</string>
     <string name="save">Save</string>
+    <string name="save_to">Save to %s</string>
     <string name="cancel">Cancel</string>
     <string name="remove">Remove</string>
     <string name="ok">OK</string>

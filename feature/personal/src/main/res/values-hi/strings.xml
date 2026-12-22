@@ -230,6 +230,7 @@
     <string name="name_missing">नाम डालें</string>
     <string name="remove_title">%s को हटाएँ?</string>
     <string name="save">सेव करें</string>
+    <string name="save_to">%s में सहेजें</string>
     <string name="cancel">रद्द करें</string>
     <string name="remove">हटाएँ</string>
     <string name="ok">ठीक है</string>
