@@ -224,7 +224,7 @@ internal fun PaceCard(state: AnalyticsState, onShowEntries: (EntriesTarget) -> U
     var showsDays by rememberSaveable { mutableStateOf(false) }
 
     SectionCard(stringResource(R.string.pace_title)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ChoiceChip(stringResource(R.string.pace_total), !showsDays, { showsDays = false })
             ChoiceChip(stringResource(R.string.pace_daily), showsDays, { showsDays = true })
         }
@@ -266,7 +266,11 @@ private fun RunningTotals(state: AnalyticsState) {
             formatRupees(totals.last()),
         ),
     )
-    Text(dayLabel(insights.month.atDay(selected + 1)), style = MaterialTheme.typography.titleSmall)
+    Text(
+        text = dayLabel(insights.month.atDay(selected + 1)),
+        modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
+        style = MaterialTheme.typography.titleSmall,
+    )
     // A day still to come has no total yet, only the month before does.
     totals.getOrNull(selected)?.let { LegendRow(ChartColors.spending, insights.month.label("LLLL"), it) }
     if (hasPrevious) {
@@ -311,13 +315,19 @@ internal fun IncomeCard(months: List<MonthTotal>) {
 
     @Composable
     fun MonthsChart(label: String, color: Color, description: String, amount: (MonthTotal) -> Long) {
-        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleSmall)
+        Text(
+            text = label,
+            modifier = Modifier.padding(bottom = 8.dp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.titleSmall,
+        )
         ColumnChart(
             columns = months.map { ChartColumn(it.month.label("LLL"), listOf(amount(it))) },
             colors = listOf(color),
             selected = selected,
             onSelect = { selected = it },
             description = description,
+            modifier = Modifier.padding(bottom = 16.dp),
             height = 120.dp,
         )
     }

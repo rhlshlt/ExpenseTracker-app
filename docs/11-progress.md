@@ -341,8 +341,10 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] Groups opens a list with all groups or one. Entries opened from there keep the choice
 - [x] Any month can be chosen from a list
 - [x] Nine new tests. No change to stored data, no cost
-- [ ] Build and checks on GitHub
-- [ ] Tried on the phone
+- [x] Build and secrets check pass on GitHub (`091b5ce`, first try)
+- [x] Tried on the phone (test app build 1056, 22 December 2026): looks good
+- [x] More space around the charts, and a test and pictures with many categories (branch `feat/analytics-polish`)
+- [ ] Build and checks of the polish on GitHub
 
 ### Version 1, later phases
 - [ ] **Phase 6, receipts:** postponed. Decide at the end whether the app gets pictures of bills at all (**you**). See the [plan](12-receipts-plan.md)
