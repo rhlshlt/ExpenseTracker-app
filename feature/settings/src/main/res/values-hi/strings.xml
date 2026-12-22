@@ -116,4 +116,17 @@
     <string name="drive_key_on">आपकी चाबी आपकी Google Drive में है, इसलिए नए फ़ोन पर बस यही Google अकाउंट चाहिए।</string>
     <string name="drive_key_offer_title">रिकवरी कोड की ज़रूरत खत्म करें</string>
     <string name="drive_key_offer">इसके बजाय चाबी अपनी Google Drive में रखें, फिर नए फ़ोन पर बस यही Google अकाउंट चाहिए। आपका मौजूदा रिकवरी कोड काम करना बंद कर देगा।</string>
+
+    <string name="theme">थीम</string>
+    <string name="theme_mode">हल्का या गहरा</string>
+    <string name="theme_phone">फ़ोन जैसा</string>
+    <string name="theme_light">हमेशा हल्का</string>
+    <string name="theme_dark">हमेशा गहरा</string>
+    <string name="theme_color">रंग</string>
+    <string name="theme_teal">हरा-नीला</string>
+    <string name="theme_blue">नीला</string>
+    <string name="theme_purple">बैंगनी</string>
+    <string name="theme_rose">गुलाबी</string>
+    <string name="theme_wallpaper">मेरे वॉलपेपर जैसा</string>
+    <string name="theme_note">सिर्फ़ इस फ़ोन के लिए। चार्ट और श्रेणियों के रंग वही रहते हैं।</string>
 </resources>

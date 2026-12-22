@@ -19,11 +19,11 @@ import io.github.rhlshlt.expensetracker.data.DriveStatus
 import io.github.rhlshlt.expensetracker.data.GroupsRepository
 import io.github.rhlshlt.expensetracker.data.InviteException
 import io.github.rhlshlt.expensetracker.data.InvitePreview
-import io.github.rhlshlt.expensetracker.data.OpenInvite
 import io.github.rhlshlt.expensetracker.data.InviteProblem
 import io.github.rhlshlt.expensetracker.data.InviteRepository
-import io.github.rhlshlt.expensetracker.data.MembersRepository
 import io.github.rhlshlt.expensetracker.data.KeyStatus
+import io.github.rhlshlt.expensetracker.data.MembersRepository
+import io.github.rhlshlt.expensetracker.data.OpenInvite
 import io.github.rhlshlt.expensetracker.data.PersonalRepository
 import io.github.rhlshlt.expensetracker.data.PlanningRepository
 import io.github.rhlshlt.expensetracker.data.StorageStatus
@@ -35,8 +35,8 @@ import io.github.rhlshlt.expensetracker.domain.ActivityAction
 import io.github.rhlshlt.expensetracker.domain.BillItem
 import io.github.rhlshlt.expensetracker.domain.Budget
 import io.github.rhlshlt.expensetracker.domain.Category
-import io.github.rhlshlt.expensetracker.domain.Comment
 import io.github.rhlshlt.expensetracker.domain.CategoryKind
+import io.github.rhlshlt.expensetracker.domain.Comment
 import io.github.rhlshlt.expensetracker.domain.Entry
 import io.github.rhlshlt.expensetracker.domain.EntryType
 import io.github.rhlshlt.expensetracker.domain.Frequency
@@ -56,6 +56,7 @@ import io.github.rhlshlt.expensetracker.personal.EntryMemory
 import io.github.rhlshlt.expensetracker.personal.EntryStart
 import io.github.rhlshlt.expensetracker.personal.personalModule
 import io.github.rhlshlt.expensetracker.settings.AppLock
+import io.github.rhlshlt.expensetracker.settings.ThemeSettings
 import java.io.InputStream
 import java.io.OutputStream
 import java.time.Instant
@@ -461,6 +462,10 @@ class FakeRepositoryRule(val repository: FakeRepository = FakeRepository()) : Ex
             single {
                 val context = ApplicationProvider.getApplicationContext<Context>()
                 EntryStart(context.getSharedPreferences("entry-start", Context.MODE_PRIVATE))
+            }
+            single {
+                val context = ApplicationProvider.getApplicationContext<Context>()
+                ThemeSettings(context.getSharedPreferences("theme", Context.MODE_PRIVATE))
             }
             // On the test's own thread, so that waiting for the screen also waits for this.
             single { EntryMemory(get(), get(), Dispatchers.Unconfined) }

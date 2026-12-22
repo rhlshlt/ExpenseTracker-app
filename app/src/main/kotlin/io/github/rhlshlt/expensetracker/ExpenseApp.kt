@@ -53,9 +53,9 @@ import io.github.rhlshlt.expensetracker.domain.EntryType
 import io.github.rhlshlt.expensetracker.domain.GroupPartKind
 import io.github.rhlshlt.expensetracker.domain.Payment
 import io.github.rhlshlt.expensetracker.groups.GroupEditorScreen
+import io.github.rhlshlt.expensetracker.groups.GroupReportScreen
 import io.github.rhlshlt.expensetracker.groups.GroupScreen
 import io.github.rhlshlt.expensetracker.groups.GroupsScreen
-import io.github.rhlshlt.expensetracker.groups.GroupReportScreen
 import io.github.rhlshlt.expensetracker.groups.HistoryScreen
 import io.github.rhlshlt.expensetracker.groups.InviteScreen
 import io.github.rhlshlt.expensetracker.groups.JoinScreen
@@ -89,6 +89,7 @@ import io.github.rhlshlt.expensetracker.settings.AskFingerprint
 import io.github.rhlshlt.expensetracker.settings.LockScreen
 import io.github.rhlshlt.expensetracker.settings.LockSettingsScreen
 import io.github.rhlshlt.expensetracker.settings.MessageDetectionScreen
+import io.github.rhlshlt.expensetracker.settings.ThemeScreen
 import io.github.rhlshlt.expensetracker.ui.EmptyState
 import java.time.LocalDate
 import kotlinx.coroutines.launch
@@ -197,6 +198,9 @@ internal data class AccountEditorKey(val id: String? = null) : NavKey
 
 @Serializable
 internal data object SettingsKey : NavKey
+
+@Serializable
+internal data object ThemeKey : NavKey
 
 @Serializable
 internal data object CategoriesKey : NavKey
@@ -496,6 +500,7 @@ private fun MainScreens(
                     onOpenBackup = { backStack.open(BackupKey) },
                     onOpenExport = { backStack.open(ExportKey) },
                     onOpenLock = { backStack.open(LockKey) },
+                    onOpenTheme = { backStack.open(ThemeKey) },
                     onOpenAccount = { backStack.open(AccountKey) },
                     onOpenDetection = { backStack.open(DetectionKey) }.takeIf { MessageAccess.isOffered(context) },
                     version = appVersion(),
@@ -527,6 +532,7 @@ private fun MainScreens(
             }
             entry<AccountKey> { AccountScreen(onClose = backStack::close) }
             entry<LockKey> { LockSettingsScreen(lock, askFingerprint, onClose = backStack::close) }
+            entry<ThemeKey> { ThemeScreen(koinInject(), onClose = backStack::close) }
             entry<ExportKey> { ExportScreen(onClose = backStack::close) }
             entry<BackupKey> {
                 val context = LocalContext.current
