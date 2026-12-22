@@ -278,7 +278,7 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 
 **After 0.10.2: small changes** (branch `feat/focus-total`)
 - [x] Adding a group expense: the Total field has focus and the number pad opens, as when adding a personal entry
-- [ ] Build passes on GitHub
+- [x] Build and secrets check pass on GitHub (`1960549`, first try)
 - [ ] Tried on the phone
 
 ### Version 1, later phases
