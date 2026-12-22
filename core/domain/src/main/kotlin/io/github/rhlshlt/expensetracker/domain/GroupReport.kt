@@ -1,6 +1,7 @@
 package io.github.rhlshlt.expensetracker.domain
 
 import java.time.LocalDate
+import java.time.YearMonth
 
 /** What to look for in a group's expenses. Anything left empty matches everything. */
 data class GroupFilter(
@@ -47,6 +48,19 @@ class GroupReport(val expenses: List<SharedExpense>) {
     val byCategory: List<Pair<String, Long>> = expenses.groupBy { it.categoryId }
         .map { (id, all) -> id to all.sumOf { it.totalPaise } }
         .sortedByDescending { it.second }
+
+    /** How many each member added, most first. Records from before there were creators are left out. */
+    val added: List<Pair<String, Int>> = expenses.mapNotNull { it.createdBy }.groupingBy { it }.eachCount()
+        .toList().sortedByDescending { it.second }
+
+    /** The [count] largest expenses, largest first. */
+    fun largest(count: Int = 3): List<SharedExpense> = expenses.sortedByDescending { it.totalPaise }.take(count)
+
+    /** Spending in each of the [count] months up to [last], oldest first, including months without any. */
+    fun byMonth(last: YearMonth, count: Int = 6): List<Pair<YearMonth, Long>> {
+        val totals = expenses.groupBy { YearMonth.from(it.date) }.mapValues { (_, all) -> all.sumOf { it.totalPaise } }
+        return (count - 1 downTo 0).map { back -> last.minusMonths(back.toLong()).let { it to (totals[it] ?: 0) } }
+    }
 }
 
 /**

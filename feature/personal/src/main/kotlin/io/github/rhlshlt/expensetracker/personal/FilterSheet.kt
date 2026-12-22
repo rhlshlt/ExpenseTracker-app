@@ -141,6 +141,7 @@ private fun ScopeFilter(groups: List<Destination>, scope: EntryScope, onChange: 
     ChipGroup(stringResource(R.string.filter_show)) {
         ChoiceChip(stringResource(R.string.filter_all), scope == EntryScope.All, { onChange { it.copy(scope = EntryScope.All) } })
         ChoiceChip(stringResource(R.string.destination_personal), scope == EntryScope.Personal, { onChange { it.copy(scope = EntryScope.Personal) } })
+        ChoiceChip(stringResource(R.string.filter_groups), scope == EntryScope.Groups, { onChange { it.copy(scope = EntryScope.Groups) } })
         for (group in groups) {
             val chosen = scope == EntryScope.Group(group.id)
             ChoiceChip(group.name, chosen, { onChange { it.copy(scope = if (chosen) EntryScope.All else EntryScope.Group(group.id)) } })

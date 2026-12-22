@@ -232,7 +232,13 @@ internal data object DetectionKey : NavKey
 
 /** The entries behind something on the analytics screen. Dates are ISO text. */
 @Serializable
-internal data class MatchingEntriesKey(val from: String, val to: String, val categoryId: String?, val text: String) : NavKey
+internal data class MatchingEntriesKey(
+    val from: String,
+    val to: String,
+    val categoryId: String?,
+    val text: String,
+    val scope: String = "",
+) : NavKey
 
 private fun SettlementKey.payment(): Payment? =
     if (fromId != null && toId != null && paise > 0) Payment(fromId, toId, paise) else null
@@ -433,13 +439,13 @@ private fun MainScreens(
             }
             entry<AnalyticsKey> {
                 AnalyticsScreen(
-                    onShowEntries = { backStack.open(MatchingEntriesKey(it.from, it.to, it.categoryId, it.text)) },
+                    onShowEntries = { backStack.open(MatchingEntriesKey(it.from, it.to, it.categoryId, it.text, it.scope)) },
                 )
             }
             entry<MatchingEntriesKey> { key ->
                 EntriesScreen(
                     onOpenEntry = ::openEntry,
-                    target = EntriesTarget(key.from, key.to, key.categoryId, key.text),
+                    target = EntriesTarget(key.from, key.to, key.categoryId, key.text, key.scope),
                     onClose = backStack::close,
                 )
             }

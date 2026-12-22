@@ -68,8 +68,14 @@ import kotlinx.coroutines.flow.update
 import org.koin.compose.viewmodel.koinViewModel
 import io.github.rhlshlt.expensetracker.ui.R as UiR
 
+/** Which entries the analytics count: everything, only personal ones, or only the user's part of groups. */
+enum class AnalyticsScope { All, Personal, Groups }
+
 data class AnalyticsState(
     val insights: MonthInsights,
+    val scope: AnalyticsScope = AnalyticsScope.All,
+    /** Some entries are part of a group, so choosing makes a difference. */
+    val hasGroups: Boolean = false,
     val isCurrentMonth: Boolean,
     val today: LocalDate,
     val week: Comparison,
@@ -87,6 +93,7 @@ class AnalyticsViewModel(
 ) : ViewModel() {
 
     private val month = MutableStateFlow(YearMonth.from(today()))
+    private val scope = MutableStateFlow(AnalyticsScope.All)
 
     /** Null until the first data arrives. */
     val state: StateFlow<AnalyticsState?> = combine(
@@ -94,19 +101,32 @@ class AnalyticsViewModel(
         personal.categories,
         month.flatMapLatest { planning.budgets(it) },
         month,
-    ) { entries, categories, budgets, month ->
+        scope,
+    ) { all, categories, budgets, month, scope ->
         val date = today()
+        val entries = when (scope) {
+            AnalyticsScope.All -> all
+            AnalyticsScope.Personal -> all.filter { it.group == null }
+            AnalyticsScope.Groups -> all.filter { it.group != null }
+        }
         AnalyticsState(
+            scope = scope,
+            hasGroups = all.any { it.group != null },
             insights = entries.monthInsights(month, date),
             isCurrentMonth = month == YearMonth.from(date),
             today = date,
             week = entries.weekSpending(date),
             spentTodayPaise = entries.filter { it.date == date }.sumOf { it.spendingPaise },
-            budgets = budgets.progress(entries, month),
+            // A budget counts everything spent in its category, wherever it was.
+            budgets = budgets.progress(all, month),
             categories = categories.associateBy { it.id },
-            hasEntries = entries.isNotEmpty(),
+            hasEntries = all.isNotEmpty(),
         )
     }.stateIn(viewModelScope, whileVisible, null)
+
+    fun choose(scope: AnalyticsScope) {
+        this.scope.value = scope
+    }
 
     fun showPrevious() = month.update { it.minusMonths(1) }
 
@@ -114,7 +134,14 @@ class AnalyticsViewModel(
 }
 
 /** Which entries to list after tapping something on the analytics screen. Dates are ISO text. */
-data class EntriesTarget(val from: String, val to: String, val categoryId: String? = null, val text: String = "")
+data class EntriesTarget(
+    val from: String,
+    val to: String,
+    val categoryId: String? = null,
+    val text: String = "",
+    /** "personal" or "groups" to keep the choice made on the analytics screen. */
+    val scope: String = "",
+)
 
 @Composable
 fun AnalyticsScreen(onShowEntries: (EntriesTarget) -> Unit, viewModel: AnalyticsViewModel = koinViewModel()) {
@@ -131,8 +158,16 @@ fun AnalyticsScreen(onShowEntries: (EntriesTarget) -> Unit, viewModel: Analytics
             return@TitledScreen
         }
         val month = loaded.insights.month
-        val wholeMonth = EntriesTarget(month.atDay(1).toString(), month.atEndOfMonth().toString())
+        val scopeKey = scopeOf(loaded.scope)
+        val wholeMonth = EntriesTarget(month.atDay(1).toString(), month.atEndOfMonth().toString(), scope = scopeKey)
 
+        if (loaded.hasGroups) {
+            ChipGroup(stringResource(R.string.filter_show)) {
+                ChoiceChip(stringResource(R.string.filter_all), loaded.scope == AnalyticsScope.All, { viewModel.choose(AnalyticsScope.All) })
+                ChoiceChip(stringResource(R.string.destination_personal), loaded.scope == AnalyticsScope.Personal, { viewModel.choose(AnalyticsScope.Personal) })
+                ChoiceChip(stringResource(R.string.filter_groups), loaded.scope == AnalyticsScope.Groups, { viewModel.choose(AnalyticsScope.Groups) })
+            }
+        }
         MonthSwitcher(month, loaded.isCurrentMonth, viewModel::showPrevious, viewModel::showNext)
         SpendingSummary(loaded)
         if (loaded.insights.categories.isEmpty()) {
@@ -234,7 +269,7 @@ private fun DailySpending(state: AnalyticsState, onShowEntries: (EntriesTarget) 
         Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("${dayLabel(day)}: ${formatRupees(insights.daily[selected])}", Modifier.weight(1f))
             if (insights.daily[selected] != 0L) {
-                TextButton(onClick = { onShowEntries(EntriesTarget(day.toString(), day.toString())) }) {
+                TextButton(onClick = { onShowEntries(EntriesTarget(day.toString(), day.toString(), scope = scopeOf(state.scope))) }) {
                     Text(stringResource(R.string.show_entries))
                 }
             }
@@ -403,3 +438,9 @@ private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) 
 @Composable
 private fun YearMonth.label(pattern: String): String =
     format(DateTimeFormatter.ofPattern(pattern, LocalConfiguration.current.locales[0]))
+
+private fun scopeOf(scope: AnalyticsScope) = when (scope) {
+    AnalyticsScope.All -> ""
+    AnalyticsScope.Personal -> "personal"
+    AnalyticsScope.Groups -> "groups"
+}

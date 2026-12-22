@@ -2,10 +2,12 @@ package io.github.rhlshlt.expensetracker.groups
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
@@ -14,6 +16,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -46,9 +52,14 @@ import io.github.rhlshlt.expensetracker.personal.categoryIcon
 import io.github.rhlshlt.expensetracker.personal.categoryName
 import io.github.rhlshlt.expensetracker.personal.dayLabel
 import io.github.rhlshlt.expensetracker.ui.AmountText
+import io.github.rhlshlt.expensetracker.ui.ChartColors
+import io.github.rhlshlt.expensetracker.ui.ChartColumn
+import io.github.rhlshlt.expensetracker.ui.ColumnChart
 import io.github.rhlshlt.expensetracker.ui.ListScaffold
 import java.io.IOException
 import java.time.LocalDate
+import java.time.YearMonth
+import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -141,7 +152,9 @@ fun GroupReportScreen(groupId: String, onClose: () -> Unit) {
         if (loaded == null) return@ListScaffold
         Column(Modifier.padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Filters(loaded, choices, viewModel)
-            Totals(loaded)
+            Totals(loaded, choices, viewModel)
+            Trend(loaded)
+            Highlights(loaded)
             ExportButtons(loaded, viewModel)
             saved?.let {
                 Text(
@@ -189,7 +202,7 @@ private fun MemberFilter(label: String, members: List<io.github.rhlshlt.expenset
 }
 
 @Composable
-private fun Totals(state: GroupReportState) {
+private fun Totals(state: GroupReportState, choices: GroupReportChoices, viewModel: GroupReportViewModel) {
     val report = state.report
     val isSplit = state.group.mode == GroupMode.Split
     Card(Modifier.fillMaxWidth()) {
@@ -201,7 +214,17 @@ private fun Totals(state: GroupReportState) {
                 val paid = report.paid[member.id] ?: 0
                 val share = report.shares[member.id] ?: 0
                 if (paid == 0L && share == 0L) continue
-                Row {
+                // Tapping someone shows only what they paid; tapping again shows everything.
+                val isChosen = choices.paidBy == member.id
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable(onClickLabel = stringResource(R.string.report_show_paid, memberName(member))) {
+                            viewModel.change { it.copy(paidBy = if (isChosen) null else member.id) }
+                        }
+                        .heightIn(min = 40.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Text(memberName(member), Modifier.weight(1f))
                     Text(
                         if (isSplit) {
@@ -216,14 +239,61 @@ private fun Totals(state: GroupReportState) {
             if (report.byCategory.size > 1) {
                 HorizontalDivider()
                 for ((id, paise) in report.byCategory) {
-                    Row {
-                        Text(state.categories[id]?.let { categoryName(it) } ?: id, Modifier.weight(1f))
+                    val name = state.categories[id]?.let { categoryName(it) } ?: id
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable(onClickLabel = stringResource(R.string.report_show_category, name)) {
+                                viewModel.change { it.copy(categoryId = if (choices.categoryId == id) null else id) }
+                            }
+                            .heightIn(min = 40.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(name, Modifier.weight(1f))
                         AmountText(paise)
                     }
                 }
             }
         }
     }
+}
+
+/** The last six months of what is shown, as columns. */
+@Composable
+private fun Trend(state: GroupReportState) {
+    val report = state.report
+    if (report.expenses.isEmpty()) return
+    val months = report.byMonth(YearMonth.from(report.expenses.maxOf { it.date }))
+    if (months.count { it.second > 0 } < 2) return
+    var selected by remember(months) { mutableStateOf<Int?>(months.lastIndex) }
+    val format = remember { DateTimeFormatter.ofPattern("LLL") }
+    Heading(stringResource(R.string.report_by_month))
+    ColumnChart(
+        columns = months.map { (month, paise) -> ChartColumn(month.format(format), listOf(paise)) },
+        colors = listOf(ChartColors.spending),
+        selected = selected,
+        onSelect = { selected = it },
+        description = stringResource(R.string.report_by_month_description),
+    )
+    selected?.let { index ->
+        val (month, paise) = months[index]
+        Text(stringResource(R.string.report_month_total, month.format(DateTimeFormatter.ofPattern("LLLL yyyy")), formatRupees(paise)))
+    }
+}
+
+/** The largest expenses, and who added the most. */
+@Composable
+private fun Highlights(state: GroupReportState) {
+    val report = state.report
+    if (report.expenses.size < 2) return
+    Heading(stringResource(R.string.report_largest))
+    for (expense in report.largest()) ExpenseLine(expense, state)
+    val most = report.added.firstOrNull() ?: return
+    val member = state.group.members.find { it.id == most.first } ?: return
+    Text(
+        stringResource(R.string.report_added_most, memberName(member), most.second),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 @Composable

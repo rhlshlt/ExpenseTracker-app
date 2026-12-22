@@ -40,6 +40,11 @@ private fun EntriesTarget.toChoices() = FilterChoices(
     text = text,
     categoryId = categoryId,
     dates = DateChoice.Between(LocalDate.parse(from), LocalDate.parse(to)),
+    scope = when (scope) {
+        "personal" -> EntryScope.Personal
+        "groups" -> EntryScope.Groups
+        else -> EntryScope.All
+    },
 )
 
 sealed interface DateChoice {
@@ -75,6 +80,9 @@ sealed interface DateChoice {
 sealed interface EntryScope {
     data object All : EntryScope
     data object Personal : EntryScope
+
+    /** The user's part of every group. */
+    data object Groups : EntryScope
     data class Group(val id: String) : EntryScope
 }
 
@@ -118,6 +126,7 @@ data class FilterChoices(
             minPaise = parseRupees(minAmount),
             maxPaise = parseRupees(maxAmount),
             onlyPersonal = scope == EntryScope.Personal,
+            onlyGroups = scope == EntryScope.Groups,
             groupId = (scope as? EntryScope.Group)?.id,
         )
     }

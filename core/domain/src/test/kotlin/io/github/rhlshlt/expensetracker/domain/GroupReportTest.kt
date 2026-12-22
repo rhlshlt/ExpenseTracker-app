@@ -57,4 +57,16 @@ class GroupReportTest {
         assertEquals("2026-12-14,Dinner,Food,900.00,Asha 900.00,Asha 300.00; Bilal 300.00; Chen 300.00", lines[1])
         assertEquals("2026-12-16,'=SUM(A1),Transport,300.00,Bilal 300.00,Bilal 150.00; Chen 150.00", lines[2])
     }
+
+    @Test
+    fun `months without spending still show, and the largest and most active are found`() {
+        val older = dinner.copy(id = "older", date = date.minusMonths(2), totalPaise = 450_00, paid = listOf(Paid("a", 450_00)),
+            shares = listOf(Share("a", 150_00), Share("b", 150_00), Share("c", 150_00)))
+        val report = GroupReport(listOf(dinner, taxi, older))
+        val months = report.byMonth(java.time.YearMonth.from(date), count = 3)
+        assertEquals(listOf(java.time.YearMonth.of(2026, 10), java.time.YearMonth.of(2026, 11), java.time.YearMonth.of(2026, 12)), months.map { it.first })
+        assertEquals(listOf(450_00L, 0L, 1_200_00L), months.map { it.second })
+        assertEquals(listOf("dinner", "older"), report.largest(2).map { it.id })
+        assertEquals(listOf("a" to 2, "b" to 1), report.added)
+    }
 }

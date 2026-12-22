@@ -308,4 +308,5 @@
     <string name="filter_yesterday">Yesterday</string>
     <string name="filter_this_week">This week</string>
     <string name="filter_last_week">Last week</string>
+    <string name="filter_groups">Groups</string>
 </resources>

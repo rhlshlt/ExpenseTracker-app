@@ -132,8 +132,8 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 | 3. Group modes | Done (21 December 2026); fixes from the phone test on `fix/v2-feedback` |
 | 4. New Entry selector | Done (21 December 2026) |
 | 5. Recovery | Done (21 December 2026); adding a phone end to end waits for a second phone |
-| 6. Reports | Built and tested on `feat/v2-reports` |
-| 7. Analytics | Not started |
+| 6. Reports | Done (22 December 2026); sorting by amount left out (P2) |
+| 7. Analytics | Written on `feat/v2-analytics`; not built on GitHub yet |
 | 8. Quality | Not started |
 | 9. Release 0.10.0 | Not started |
 
@@ -209,6 +209,14 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [ ] Sorting by amount (P2): not done; the list stays newest first
 - [x] Tests: group filters, totals and table; the personal/group filter; a screen test of the report
 - [x] Build passes on GitHub (`2b8b76c`)
+- [x] Tried on the phone (build 1014): the Show filter, the new date presets, the group report with filters, and saving it
+
+**Phase 7: analytics** (branch `feat/v2-analytics`)
+- [x] The group report becomes "Summary and report": spending by month for the last six months, the largest expenses, who added the most
+- [x] Tapping a person shows only what they paid; tapping a category shows only it (tap again for everything)
+- [x] Personal analytics: All, Personal or Groups, carried on to the list when a figure is tapped
+- [x] Tests: monthly totals, largest and most active; two screen tests
+- [ ] Build passes on GitHub
 - [ ] Tried on the phone
 
 ### Version 1, later phases
