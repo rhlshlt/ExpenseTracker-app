@@ -1,6 +1,6 @@
 # 11. Progress: what is done and what is left
 
-**As of 22 December 2026, EvenUp 0.10.0 (Version 2) is released.** Update this page whenever a step is finished. The plan behind it is in the [roadmap](06-roadmap.md) and the [groups plan](10-groups-plan.md).
+**As of 22 December 2026, EvenUp 0.10.1 is released.** Update this page whenever a step is finished. The plan behind it is in the [roadmap](06-roadmap.md) and the [groups plan](10-groups-plan.md).
 
 ## 11.1 At a glance
 
@@ -62,10 +62,11 @@
 | 0.9.1 | 19 December 2026 | Recovery code can be typed with or without spaces and dashes, shown in groups of 4 with a character counter | Installed over 0.9.0, all data kept; also installed from the install page |
 | 0.9.2 | 20 December 2026 | Notice in the app when a newer version is on the website (checked at most once a day) | Installed over Wi-Fi; opens and works |
 | 0.10.0 | 22 December 2026 | Version 2: who may change what, personal invitations, tracking groups, choosing where an expense goes, adding a phone from a phone, group reports and summary, analytics by personal and groups | Installed over 0.9.2 by USB; all data kept |
+| 0.10.1 | 22 December 2026 | A ready-made UPI account next to Cash, and UPI as a kind of account | Installed over 0.10.0 by USB; data kept, UPI in "Paid from" |
 
 - Each release is built and signed on GitHub, then attached as `EvenUp.apk` to the public website repository. The steps are in the [release plan](13-release-plan.md)
 - Install page in English and Hindi: https://rhlshlt.github.io/install/ (tried on the phone, the download matched the published file)
-- `version.txt` on the website says 0.10.0; it is changed only after the new file is public
+- `version.txt` on the website says 0.10.1; it is changed only after the new file is public
 - Invitation links are verified for EvenUp and the test app
 
 **Server and security**
@@ -258,6 +259,7 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] Build, device tests and secrets check pass on GitHub (`00a7889`, first try)
 - [x] Tried on the phone (build 1027, 22 December 2026): "Paid from" shows Cash and UPI straight away
 - [x] Release notes: [v2/13-release-notes-0.10.1](v2/13-release-notes-0.10.1.md)
+- [x] Released as 0.10.1: tag `v0.10.1` on `5df1944`, signed (versionCode 1002), `EvenUp.apk` on the website (download checked), installed over 0.10.0 with data kept, `version.txt` = 0.10.1 (website commit `60dfdb4`)
 - Known: a backup containing a UPI account cannot be opened by 0.10.0; update first. Because every user now has a UPI account, a phone still on 0.10.0 that shares the account pauses personal sync until it is updated
 
 ### Version 1, later phases
