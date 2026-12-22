@@ -8,7 +8,11 @@ import io.github.rhlshlt.expensetracker.domain.Category
 import io.github.rhlshlt.expensetracker.domain.EntryFilter
 import io.github.rhlshlt.expensetracker.domain.EntryType
 import io.github.rhlshlt.expensetracker.domain.parseRupees
+import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.temporal.TemporalAdjusters
+import java.time.temporal.WeekFields
+import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,6 +32,8 @@ data class EntriesState(
     val accounts: List<Account>,
     val categories: List<Category>,
     val tags: List<String>,
+    /** Groups the user has entries from, to choose one. */
+    val groups: List<Destination> = emptyList(),
 )
 
 private fun EntriesTarget.toChoices() = FilterChoices(
@@ -38,10 +44,38 @@ private fun EntriesTarget.toChoices() = FilterChoices(
 
 sealed interface DateChoice {
     data object Any : DateChoice
+    data object Today : DateChoice
+    data object Yesterday : DateChoice
+    data object ThisWeek : DateChoice
+    data object LastWeek : DateChoice
     data object ThisMonth : DateChoice
     data object LastMonth : DateChoice
     data object ThisYear : DateChoice
     data class Between(val from: LocalDate, val to: LocalDate) : DateChoice
+
+    /** The first and last day, or nulls for any date. A week starts on the day the phone's language says. */
+    fun range(today: LocalDate, firstDay: DayOfWeek = WeekFields.of(Locale.getDefault()).firstDayOfWeek): Pair<LocalDate?, LocalDate?> {
+        val monthStart = today.withDayOfMonth(1)
+        val weekStart = today.with(TemporalAdjusters.previousOrSame(firstDay))
+        return when (this) {
+            Any -> null to null
+            Today -> today to today
+            Yesterday -> today.minusDays(1) to today.minusDays(1)
+            ThisWeek -> weekStart to weekStart.plusDays(6)
+            LastWeek -> weekStart.minusWeeks(1) to weekStart.minusDays(1)
+            ThisMonth -> monthStart to monthStart.plusMonths(1).minusDays(1)
+            LastMonth -> monthStart.minusMonths(1) to monthStart.minusDays(1)
+            ThisYear -> today.withDayOfYear(1) to today.withMonth(12).withDayOfMonth(31)
+            is Between -> from to to
+        }
+    }
+}
+
+/** Which entries to show: all, only personal ones, or the user's part of one group. */
+sealed interface EntryScope {
+    data object All : EntryScope
+    data object Personal : EntryScope
+    data class Group(val id: String) : EntryScope
 }
 
 /** The search text and filters exactly as the user left them. */
@@ -54,10 +88,12 @@ data class FilterChoices(
     val dates: DateChoice = DateChoice.Any,
     val minAmount: String = "",
     val maxAmount: String = "",
+    val scope: EntryScope = EntryScope.All,
 ) {
     /** How many filters are on, not counting the search text. */
     val count: Int
         get() = listOf(
+            scope != EntryScope.All,
             type != null,
             accountId != null,
             categoryId != null,
@@ -70,14 +106,7 @@ data class FilterChoices(
     val isActive: Boolean get() = count > 0 || text.isNotBlank()
 
     fun toFilter(today: LocalDate): EntryFilter {
-        val monthStart = today.withDayOfMonth(1)
-        val (from, to) = when (dates) {
-            DateChoice.Any -> null to null
-            DateChoice.ThisMonth -> monthStart to monthStart.plusMonths(1).minusDays(1)
-            DateChoice.LastMonth -> monthStart.minusMonths(1) to monthStart.minusDays(1)
-            DateChoice.ThisYear -> today.withDayOfYear(1) to today.withMonth(12).withDayOfMonth(31)
-            is DateChoice.Between -> dates.from to dates.to
-        }
+        val (from, to) = dates.range(today)
         return EntryFilter(
             text = text,
             type = type,
@@ -88,6 +117,8 @@ data class FilterChoices(
             to = to,
             minPaise = parseRupees(minAmount),
             maxPaise = parseRupees(maxAmount),
+            onlyPersonal = scope == EntryScope.Personal,
+            groupId = (scope as? EntryScope.Group)?.id,
         )
     }
 }
@@ -139,6 +170,7 @@ class EntriesViewModel(
             accounts = loaded.accounts,
             categories = loaded.categories,
             tags = loaded.tags,
+            groups = loaded.items.mapNotNull { it.entry.group }.distinctBy { it.groupId }.map { Destination(it.groupId, it.groupName) },
         )
     }.stateIn(viewModelScope, whileVisible, null)
 

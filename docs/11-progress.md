@@ -131,8 +131,8 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 | 2. Members and invitations | Done (21 December 2026) |
 | 3. Group modes | Done (21 December 2026); fixes from the phone test on `fix/v2-feedback` |
 | 4. New Entry selector | Done (21 December 2026) |
-| 5. Recovery | Built and tested on `feat/v2-recovery`; server change not run |
-| 6. Reports | Not started |
+| 5. Recovery | Done (21 December 2026); adding a phone end to end waits for a second phone |
+| 6. Reports | Built and tested on `feat/v2-reports` |
 | 7. Analytics | Not started |
 | 8. Quality | Not started |
 | 9. Release 0.10.0 | Not started |
@@ -197,8 +197,19 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] The QR drawing moved to the shared UI module (also used for invitations)
 - [x] Tests: the code and the locked key, three screen tests, server tests
 - [x] Build, device and server tests pass on GitHub (`8158953`). The tests caught a clash: the new "Remove" button shared its text name with "Remove account" in another module, and would have said that on a phone
-- [ ] `0011` run on Supabase (**your OK first**)
-- [ ] Tried on the phone: sign out and in without a code; add a phone between EvenUp and the test app is not possible (different apps), so with a reinstall of the test app
+- [x] `0011` run on Supabase on 21 December 2026; live check: all 8 OK
+- [x] Tried on the phone (build 1011): signing out and in again no longer asks for the recovery code; the new account screen shows Add a phone and the separate "remove the key" choice
+- [ ] Adding a phone from a phone, end to end: needs a second install of the same app, so later with a second phone
+
+**Phase 6: reports** (branch `feat/v2-reports`)
+- [x] Entries: "Show" all, only personal, or the user's part of one group, with a way to that group's report
+- [x] Date presets: today, yesterday, this week, last week (the week starts as the phone's language says), next to this month, last month, this year and a range
+- [x] Group report ("Report and export" on a group): full amounts, filters for dates, category, who added, who paid and who had a part; total, what each person paid and their share kept apart, totals by category
+- [x] Group report saved as CSV or PDF
+- [ ] Sorting by amount (P2): not done; the list stays newest first
+- [x] Tests: group filters, totals and table; the personal/group filter; a screen test of the report
+- [x] Build passes on GitHub (`2b8b76c`)
+- [ ] Tried on the phone
 
 ### Version 1, later phases
 - [ ] **Phase 6, receipts:** postponed. Decide at the end whether the app gets pictures of bills at all (**you**). See the [plan](12-receipts-plan.md)

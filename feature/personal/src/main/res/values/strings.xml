@@ -300,4 +300,12 @@
     <string name="destination_move_title">Move what you typed to %s?</string>
     <string name="destination_move">Move</string>
     <string name="destination_kept_personal">The amount and the note go along. Tags and the account stay personal.</string>
+    <string name="filter_show">Show</string>
+    <string name="filter_all">All</string>
+    <string name="filter_group_share">Your part of this group\'s expenses and payments. The group\'s report has its full amounts.</string>
+    <string name="filter_group_report">Open the group\'s report</string>
+    <string name="filter_today">Today</string>
+    <string name="filter_yesterday">Yesterday</string>
+    <string name="filter_this_week">This week</string>
+    <string name="filter_last_week">Last week</string>
 </resources>

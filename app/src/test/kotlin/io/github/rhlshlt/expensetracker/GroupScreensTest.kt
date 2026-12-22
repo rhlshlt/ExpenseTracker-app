@@ -161,6 +161,23 @@ class GroupScreensTest {
     }
 
     @Test
+    fun `a group's report shows full amounts, filtered by who paid, and can be saved`() {
+        runBlocking { groups.addExamples() }
+        start()
+        button("Goa trip").performClick()
+        button("Report and export").performScrollTo().performClick()
+
+        compose.onNodeWithText("Total: ₹2,280").assertExists()
+        compose.onNodeWithText("Expenses: 3").assertExists()
+        button("Save as CSV").assertExists()
+
+        // "Paid by" comes before "Part of it", which also lists Bilal.
+        compose.onAllNodes(hasText("Bilal") and hasClickAction())[0].performScrollTo().performClick()
+        compose.onNodeWithText("Total: ₹600").assertExists()
+        compose.onNodeWithText("Expenses: 1").assertExists()
+    }
+
+    @Test
     fun `amounts that do not add up are not saved`() {
         runBlocking { groups.addExamples() }
         start()

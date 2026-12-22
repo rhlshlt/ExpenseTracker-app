@@ -300,4 +300,12 @@
     <string name="destination_move_title">जो लिखा है उसे %s में ले जाएँ?</string>
     <string name="destination_move">ले जाएँ</string>
     <string name="destination_kept_personal">रकम और नोट साथ जाएँगे। टैग और खाता निजी रहेंगे।</string>
+    <string name="filter_show">दिखाएँ</string>
+    <string name="filter_all">सब</string>
+    <string name="filter_group_share">इस ग्रुप के खर्चों और भुगतानों में आपका हिस्सा। ग्रुप की रिपोर्ट में पूरी रकम है।</string>
+    <string name="filter_group_report">ग्रुप की रिपोर्ट खोलें</string>
+    <string name="filter_today">आज</string>
+    <string name="filter_yesterday">कल</string>
+    <string name="filter_this_week">इस हफ़्ते</string>
+    <string name="filter_last_week">पिछले हफ़्ते</string>
 </resources>

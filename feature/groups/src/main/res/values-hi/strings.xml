@@ -246,4 +246,22 @@
     <string name="group_missing_message">सिंक होते ही यह दिख जाएगा। अगर न दिखे, तो इस ग्रुप को EvenUp के नए वर्शन की ज़रूरत हो सकती है: इसे इंस्टॉल पेज से अपडेट करें।</string>
     <string name="save_to">%s में सहेजें</string>
     <string name="destination_kept_group">रकम और शीर्षक साथ जाएँगे। किसने दिए और बँटवारा यहीं रहेंगे।</string>
+    <string name="group_report">रिपोर्ट और एक्सपोर्ट</string>
+    <string name="report_title">रिपोर्ट: %s</string>
+    <string name="report_expenses">खर्च</string>
+    <string name="report_added_by">किसने जोड़ा</string>
+    <string name="report_paid_by">किसने दिए</string>
+    <string name="report_part_of">किसका हिस्सा</string>
+    <string name="report_category">श्रेणी</string>
+    <string name="report_total">कुल: %s</string>
+    <string name="report_count">खर्च: %d</string>
+    <string name="report_paid_share">दिए %1$s · हिस्सा %2$s</string>
+    <string name="report_csv">CSV में सहेजें</string>
+    <string name="report_pdf">PDF में सहेजें</string>
+    <string name="report_saved">सहेजा गया।</string>
+    <string name="report_not_saved">फ़ाइल सहेजी नहीं जा सकी।</string>
+    <string name="report_csv_date">तारीख</string>
+    <string name="report_csv_title">शीर्षक</string>
+    <string name="report_csv_total">रकम</string>
+    <string name="report_csv_shares">हिस्से</string>
 </resources>

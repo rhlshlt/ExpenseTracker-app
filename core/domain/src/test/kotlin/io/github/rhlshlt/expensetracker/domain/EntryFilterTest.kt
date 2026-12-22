@@ -94,4 +94,14 @@ class EntryFilterTest {
         assertEquals(listOf("Goa", "Work"), listOf("Goa").withTag("Work"))
         assertEquals(emptyList<String>(), listOf("Goa").withoutTag("GOA"))
     }
+
+    @Test
+    fun `entries can be limited to personal ones, or to the user's part of one group`() {
+        val share = dinner.copy(id = "share", group = GroupPart("goa", "Goa", GroupPartKind.Expense, sharePaise = 400_00))
+        assertTrue(EntryFilter(onlyPersonal = true).matches(dinner, names))
+        assertFalse(EntryFilter(onlyPersonal = true).matches(share, names))
+        assertTrue(EntryFilter(groupId = "goa").matches(share, names))
+        assertFalse(EntryFilter(groupId = "goa").matches(dinner, names))
+        assertFalse(EntryFilter(groupId = "flat").matches(share, names))
+    }
 }

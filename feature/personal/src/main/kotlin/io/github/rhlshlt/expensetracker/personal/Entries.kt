@@ -43,7 +43,12 @@ import org.koin.core.parameter.parametersOf
 import io.github.rhlshlt.expensetracker.ui.R as UiR
 
 @Composable
-fun EntriesScreen(onOpenEntry: (Entry) -> Unit, target: EntriesTarget? = null, onClose: (() -> Unit)? = null) {
+fun EntriesScreen(
+    onOpenEntry: (Entry) -> Unit,
+    target: EntriesTarget? = null,
+    onClose: (() -> Unit)? = null,
+    onOpenGroupReport: ((String) -> Unit)? = null,
+) {
     val viewModel = koinViewModel<EntriesViewModel> { if (target == null) parametersOf() else parametersOf(target) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val choices by viewModel.choices.collectAsStateWithLifecycle()
@@ -109,7 +114,18 @@ fun EntriesScreen(onOpenEntry: (Entry) -> Unit, target: EntriesTarget? = null, o
 
     val loaded = state
     if (isFiltering && loaded != null) {
-        FilterSheet(loaded, choices, viewModel::change, onDismiss = { isFiltering = false })
+        FilterSheet(
+            loaded,
+            choices,
+            viewModel::change,
+            onDismiss = { isFiltering = false },
+            onOpenGroupReport = onOpenGroupReport?.let { open ->
+                { groupId ->
+                    isFiltering = false
+                    open(groupId)
+                }
+            },
+        )
     }
 }
 
