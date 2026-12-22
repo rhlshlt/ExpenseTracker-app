@@ -309,6 +309,14 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [ ] Build and checks on GitHub
 - [ ] Tried on the phone
 
+**The entry page opens faster** (branch `perf/open-entry-faster`)
+- Reported 22 December 2026. Measured on the phone (test build 1046, six openings): empty for 0.1-0.2 s while everything was read, then one frame of 0.16-0.2 s that drew the whole form
+- [x] What earlier entries suggest (category order, last account, tags) and the groups are kept ready while the app is open; the rest is read at the same time
+- [x] The form appears from the top down, one part in each frame, on both pages
+- [x] One new test. No change to stored data, no cost
+- [ ] Build and checks on GitHub
+- [ ] Measured again on the phone
+
 **A new split starts with only the user** (branch `feat/split-starts-with-me`)
 - [x] "Equally" ticks only You; the user ticks whoever shares it. Before, everyone was ticked. Saved expenses are not changed
 - [x] Tests adjusted

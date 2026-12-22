@@ -55,6 +55,7 @@ import io.github.rhlshlt.expensetracker.personal.DestinationPicker
 import io.github.rhlshlt.expensetracker.personal.EditorScaffold
 import io.github.rhlshlt.expensetracker.personal.EntryDraft
 import io.github.rhlshlt.expensetracker.personal.dayLabel
+import io.github.rhlshlt.expensetracker.personal.rememberFormPart
 import io.github.rhlshlt.expensetracker.ui.AmountText
 import kotlin.math.abs
 import org.koin.compose.viewmodel.koinViewModel
@@ -187,6 +188,7 @@ private fun ExpenseForm(
         if (state.isNew && state.amount.isEmpty() && !hasFocusedTotal) totalFocus.requestFocus()
         hasFocusedTotal = true
     }
+    val part = rememberFormPart(last = 2)
     // The same order as a personal entry, so that switching between them moves nothing.
     DateChoices(state.date, viewModel::setDate)
     AmountField(
@@ -197,6 +199,7 @@ private fun ExpenseForm(
         problem = stringResource(R.string.amount_missing).takeIf { state.showProblems && state.totalPaise == null },
     )
     destination()
+    if (part < 1) return
     CategoryChoices(state.categories, state.categoryId, viewModel::setCategory, onAdd = null)
     OutlinedTextField(
         value = state.title,
@@ -206,6 +209,7 @@ private fun ExpenseForm(
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
         singleLine = true,
     )
+    if (part < 2) return
     PaidBy(state, viewModel)
     if (state.needsAccount) {
         AccountChoices(

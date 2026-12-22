@@ -20,6 +20,7 @@ import io.github.rhlshlt.expensetracker.domain.withTag
 import io.github.rhlshlt.expensetracker.domain.withoutTag
 import java.time.LocalDate
 import java.util.UUID
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -87,6 +88,7 @@ enum class MessageNotice { Check, NoAmount, OneTimePassword, AlreadyAdded }
 class EntryEditorViewModel(
     private val entryId: String?,
     private val repository: PersonalRepository,
+    private val memory: EntryMemory,
     private val today: LocalDate = LocalDate.now(),
     message: BankMessage? = null,
     /** What was typed in the group form before the user chose Personal. */
@@ -102,18 +104,25 @@ class EntryEditorViewModel(
 
     init {
         viewModelScope.launch {
-            val categories = repository.categories.first()
-            val accounts = repository.accounts.first()
-            val entries = repository.entries.first()
-            val tags = repository.tags.first()
-            val entry = entries.find { it.id == entryId }
+            // All at once: the form is empty until they are here.
+            val loadingCategories = async { repository.categories.first() }
+            val loadingAccounts = async { repository.accounts.first() }
+            val entry = entryId?.let { id -> repository.entries.first().find { it.id == id } }
+            val habits = memory.habits()
+            val categories = loadingCategories.await()
+            val accounts = loadingAccounts.await()
             val usable = accounts.filter { !it.isArchived }.map { it.id }
             mutableState.update { state ->
-                val loaded = state.copy(allCategories = categories, allAccounts = accounts, knownTags = tags, isLoaded = message == null)
-                    .copy(habits = CategoryHabits(entries))
+                val loaded = state.copy(
+                    allCategories = categories,
+                    allAccounts = accounts,
+                    knownTags = habits.tags,
+                    habits = habits.categories,
+                    isLoaded = message == null,
+                )
                 if (entry == null) {
                     // Most people pay from the same account each time.
-                    val lastUsed = entries.firstOrNull { it.accountId in usable }?.accountId
+                    val lastUsed = habits.recentAccounts.firstOrNull { it in usable }
                     loaded.copy(accountId = lastUsed ?: usable.firstOrNull())
                 } else {
                     loaded.copy(

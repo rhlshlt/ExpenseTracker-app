@@ -76,6 +76,7 @@ import io.github.rhlshlt.expensetracker.personal.EntriesScreen
 import io.github.rhlshlt.expensetracker.personal.EntriesTarget
 import io.github.rhlshlt.expensetracker.personal.EntryDraft
 import io.github.rhlshlt.expensetracker.personal.EntryEditorScreen
+import io.github.rhlshlt.expensetracker.personal.EntryMemory
 import io.github.rhlshlt.expensetracker.personal.ExportScreen
 import io.github.rhlshlt.expensetracker.personal.HomeScreen
 import io.github.rhlshlt.expensetracker.personal.RecentlyDeletedScreen
@@ -92,6 +93,7 @@ import io.github.rhlshlt.expensetracker.ui.EmptyState
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import io.github.rhlshlt.expensetracker.ui.R as UiR
 
@@ -279,6 +281,9 @@ private fun MainScreens(
     askFingerprint: AskFingerprint?,
 ) {
     val backStack = rememberNavBackStack(HomeKey)
+    // So that the form for a new entry opens without reading every earlier entry first.
+    val memory = koinInject<EntryMemory>()
+    LaunchedEffect(memory) { memory.keepReady() }
     val destinations = koinViewModel<DestinationsViewModel>()
 
     /** Starts where the user asked for: Personal, or one of their groups. */

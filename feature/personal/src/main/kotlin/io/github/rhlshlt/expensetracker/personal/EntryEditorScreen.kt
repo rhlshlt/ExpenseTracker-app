@@ -114,6 +114,7 @@ private fun EntryForm(
         hasFocusedAmount = true
     }
 
+    val part = rememberFormPart(last = 2)
     state.notice?.let { MessageCard(it, state.unknownDigits) }
 
     ChipGroup(stringResource(R.string.entry_kind)) {
@@ -134,10 +135,12 @@ private fun EntryForm(
     // Straight after the amount: easier to reach than the top, and closer to the keyboard than the rest.
     destination()
 
+    if (part < 1) return
     state.type.categoryKind?.let { kind ->
         CategoryChoices(state.categories, state.categoryId, viewModel::setCategory, onAdd = { onAddCategory(kind) })
     }
 
+    if (part < 2) return
     AccountChoices(
         type = state.type,
         accounts = state.accounts,

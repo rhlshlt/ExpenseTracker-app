@@ -12,11 +12,12 @@ val personalModule = module {
         EntryEditorViewModel(
             parameters.getOrNull<String>(),
             get(),
+            get(),
             message = parameters.getOrNull<BankMessage>(),
             draft = parameters.getOrNull<EntryDraft>(),
         )
     }
-    viewModel { DestinationsViewModel(get(), get()) }
+    viewModel { DestinationsViewModel(get(), get(), get()) }
     viewModel { parameters -> AccountEditorViewModel(parameters.getOrNull(), get()) }
     viewModel { CategoriesViewModel(get()) }
     viewModel { BackupViewModel(get()) }
