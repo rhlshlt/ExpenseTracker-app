@@ -270,7 +270,7 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] The key file is left out of Drive backups; deleting the account deletes it
 - [x] Privacy policy (not published yet), join and backup texts
 - [x] Tests: the hidden code for one account only, it opens the server's key and the old code doesn't, damaged or missing files; four screen tests
-- [ ] Build passes on GitHub
+- [x] Build, device tests and secrets check pass on GitHub (`2ce8d6c`; the first push had an unescaped apostrophe in one text, and Maven Central briefly refused the device tests)
 - [ ] Tried on the phone and the tablet
 
 ### Version 1, later phases
