@@ -346,6 +346,16 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] More space around the charts, and a test and pictures with many categories (branch `feat/analytics-polish`)
 - [ ] Build and checks of the polish on GitHub
 
+**A choice of theme** (branch `feat/themes`)
+- Asked for 22 December 2026
+- [x] Settings, Theme: same as phone, always light or always dark; teal, blue, purple, rose, or the colours of the wallpaper (Android 12 and newer)
+- [x] Used at once, also by the home screen widget. Kept on this phone only, not synced
+- [x] Spending, income, errors and categories keep their colours in every theme. The opening screen follows the phone
+- [x] Every fixed colour is tested for readable text in light and dark
+- [x] Three new tests and five pictures. No change to stored data, no cost
+- [ ] Build and checks on GitHub
+- [ ] Tried on the phone
+
 ### Version 1, later phases
 - [ ] **Phase 6, receipts:** postponed. Decide at the end whether the app gets pictures of bills at all (**you**). See the [plan](12-receipts-plan.md)
 - [ ] **Phase 8, release:** accessibility pass, slow-phone test, free developer account (Google's limited distribution). Done already: [security checklist](08-security.md), install page

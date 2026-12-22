@@ -1,21 +1,30 @@
 package io.github.rhlshlt.expensetracker
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
 import androidx.biometric.BiometricPrompt
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.fragment.app.FragmentActivity
+import androidx.glance.appwidget.updateAll
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import io.github.rhlshlt.expensetracker.settings.AppLock
 import io.github.rhlshlt.expensetracker.settings.AskFingerprint
+import io.github.rhlshlt.expensetracker.settings.ThemeSettings
 import io.github.rhlshlt.expensetracker.ui.ExpenseTheme
+import io.github.rhlshlt.expensetracker.ui.isDark
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -24,6 +33,7 @@ class MainActivity : FragmentActivity() {
 
     private val viewModel: AppViewModel by viewModel()
     private val lock: AppLock by inject()
+    private val look: ThemeSettings by inject()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen().setKeepOnScreenCondition { viewModel.storage.value == null }
@@ -31,10 +41,21 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) handle(intent) // not again after rotating the phone
         lifecycleScope.launch { lock.settings.collect { hideFromRecentApps(it.isOn) } }
+        lifecycleScope.launch { look.choice.drop(1).collect { SpendingWidget().updateAll(this@MainActivity) } }
         setContent {
-            ExpenseTheme { ExpenseApp(lock, fingerprint(), viewModel) }
+            val choice by look.choice.collectAsStateWithLifecycle()
+            val isDark = choice.mode.isDark()
+            LaunchedEffect(isDark) { showBarsFor(isDark) }
+            ExpenseTheme(choice) { ExpenseApp(lock, fingerprint(), viewModel) }
         }
     }
+
+    /** The clock and the buttons at the edges must stay readable when the app is not as dark as the phone. */
+    private fun showBarsFor(isDark: Boolean) = enableEdgeToEdge(
+        statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { isDark },
+        // Android's usual shades behind the three buttons.
+        navigationBarStyle = SystemBarStyle.auto(Color.argb(0xe6, 0xFF, 0xFF, 0xFF), Color.argb(0x80, 0x1b, 0x1b, 0x1b)) { isDark },
+    )
 
     override fun onStart() {
         super.onStart()

@@ -40,6 +40,7 @@ fun SettingsScreen(
     onOpenBackup: () -> Unit,
     onOpenExport: () -> Unit,
     onOpenLock: () -> Unit,
+    onOpenTheme: () -> Unit,
     onOpenAccount: () -> Unit,
     /** Null if this version of the app cannot notice messages. */
     onOpenDetection: (() -> Unit)?,
@@ -50,6 +51,7 @@ fun SettingsScreen(
         SettingRow(stringResource(R.string.backup), stringResource(R.string.backup_details), onOpenBackup)
         SettingRow(stringResource(R.string.export), stringResource(R.string.export_details), onOpenExport)
         SettingRow(stringResource(R.string.lock), stringResource(R.string.lock_details), onOpenLock)
+        SettingRow(stringResource(R.string.theme), stringResource(R.string.theme_details), onOpenTheme)
         SettingRow(
             title = stringResource(R.string.categories),
             details = stringResource(R.string.categories_details),

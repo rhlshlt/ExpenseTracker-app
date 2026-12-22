@@ -44,7 +44,11 @@ import io.github.rhlshlt.expensetracker.personal.RecurringScreen
 import io.github.rhlshlt.expensetracker.personal.RuleEditorScreen
 import io.github.rhlshlt.expensetracker.settings.LockScreen
 import io.github.rhlshlt.expensetracker.settings.LockSettingsScreen
+import io.github.rhlshlt.expensetracker.settings.ThemeScreen
 import io.github.rhlshlt.expensetracker.ui.ExpenseTheme
+import io.github.rhlshlt.expensetracker.ui.ThemeChoice
+import io.github.rhlshlt.expensetracker.ui.ThemeColor
+import io.github.rhlshlt.expensetracker.ui.ThemeMode
 import java.io.File
 import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
@@ -53,6 +57,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import org.robolectric.RuntimeEnvironment
@@ -300,6 +305,30 @@ class ScreenshotTest {
     fun lockScreen() = capture("lock") { LockScreen(openLock(), askFingerprint = {}) }
 
     @Test
+    fun theme() = capture("theme") { ThemeScreen(koinInject(), {}) }
+
+    @Test
+    fun themeHindiDark() = capture("theme-hindi-dark", qualifiers = "+hi-night", theme = ThemeChoice(color = ThemeColor.Purple)) {
+        ThemeScreen(koinInject(), {})
+    }
+
+    /** Dark on a phone that is light. */
+    @Test
+    fun homeBlueDark() = capture("home-blue-dark", theme = ThemeChoice(ThemeMode.Dark, ThemeColor.Blue)) { ExpenseApp(openLock(), null) }
+
+    @Test
+    fun analyticsPurple() {
+        addAnalyticsExamples()
+        capture("analytics-purple", theme = ThemeChoice(color = ThemeColor.Purple)) { AnalyticsScreen({}) }
+    }
+
+    @Test
+    fun analyticsRoseDark() {
+        addAnalyticsExamples()
+        capture("analytics-rose-dark", theme = ThemeChoice(ThemeMode.Dark, ThemeColor.Rose)) { AnalyticsScreen({}) }
+    }
+
+    @Test
     fun lockSettingsOff() = capture("lock-off") { LockSettingsScreen(openLock(), {}, {}) }
 
     @Test
@@ -313,10 +342,11 @@ class ScreenshotTest {
         name: String,
         qualifiers: String? = null,
         fontScale: Float = 1f,
+        theme: ThemeChoice = ThemeChoice(),
         screen: @Composable () -> Unit,
     ) {
         qualifiers?.let(RuntimeEnvironment::setQualifiers)
         RuntimeEnvironment.setFontScale(fontScale)
-        captureRoboImage("build/outputs/roborazzi/$name.png") { ExpenseTheme { Surface { screen() } } }
+        captureRoboImage("build/outputs/roborazzi/$name.png") { ExpenseTheme(theme) { Surface { screen() } } }
     }
 }

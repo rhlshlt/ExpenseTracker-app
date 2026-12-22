@@ -1,16 +1,65 @@
 package io.github.rhlshlt.expensetracker.ui
 
+import android.content.Context
+import android.os.Build
+import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+
+/** Names are saved on the phone, so they must not change. */
+enum class ThemeMode { Phone, Light, Dark }
+
+/** Names are saved on the phone, so they must not change. */
+enum class ThemeColor {
+    Teal,
+    Blue,
+    Purple,
+    Rose,
+
+    /** Android makes the colours from the wallpaper. Falls back to the usual ones where it cannot. */
+    Wallpaper,
+}
+
+data class ThemeChoice(val mode: ThemeMode = ThemeMode.Phone, val color: ThemeColor = ThemeColor.Teal)
+
+/** Android can make colours from the wallpaper since version 12. */
+@ChecksSdkIntAtLeast(api = Build.VERSION_CODES.S)
+fun canMatchWallpaper(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
 @Composable
-fun ExpenseTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = if (darkTheme) darkColors else lightColors, content = content)
+fun ThemeMode.isDark(): Boolean = when (this) {
+    ThemeMode.Phone -> isSystemInDarkTheme()
+    ThemeMode.Light -> false
+    ThemeMode.Dark -> true
+}
+
+fun ThemeColor.scheme(context: Context, isDark: Boolean): ColorScheme = when (this) {
+    ThemeColor.Teal -> if (isDark) darkColors else lightColors
+    ThemeColor.Blue -> if (isDark) blueDark else blueLight
+    ThemeColor.Purple -> if (isDark) purpleDark else purpleLight
+    ThemeColor.Rose -> if (isDark) roseDark else roseLight
+    ThemeColor.Wallpaper -> if (canMatchWallpaper()) {
+        if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    } else {
+        ThemeColor.Teal.scheme(context, isDark)
+    }
+}
+
+@Composable
+fun ExpenseTheme(choice: ThemeChoice = ThemeChoice(), content: @Composable () -> Unit) {
+    val context = LocalContext.current
+    val isDark = choice.mode.isDark()
+    val colors = remember(context, choice.color, isDark) { choice.color.scheme(context, isDark) }
+    MaterialTheme(colorScheme = colors, content = content)
 }
 
 val lightColors: ColorScheme = lightColorScheme(

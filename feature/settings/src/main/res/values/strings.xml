@@ -116,4 +116,17 @@
     <string name="drive_key_on">Your key is kept in your Google Drive, so a new phone needs only this Google account.</string>
     <string name="drive_key_offer_title">Stop needing your recovery code</string>
     <string name="drive_key_offer">Keep your key in your Google Drive instead, and a new phone needs only this Google account. Your current recovery code will stop working.</string>
+
+    <string name="theme">Theme</string>
+    <string name="theme_mode">Light or dark</string>
+    <string name="theme_phone">Same as phone</string>
+    <string name="theme_light">Always light</string>
+    <string name="theme_dark">Always dark</string>
+    <string name="theme_color">Colour</string>
+    <string name="theme_teal">Teal</string>
+    <string name="theme_blue">Blue</string>
+    <string name="theme_purple">Purple</string>
+    <string name="theme_rose">Rose</string>
+    <string name="theme_wallpaper">Match my wallpaper</string>
+    <string name="theme_note">Only for this phone. Charts and categories keep their own colours.</string>
 </resources>

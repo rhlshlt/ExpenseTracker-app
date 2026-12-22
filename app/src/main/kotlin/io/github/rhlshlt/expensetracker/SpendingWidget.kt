@@ -2,8 +2,11 @@ package io.github.rhlshlt.expensetracker
 
 import android.content.Context
 import android.content.Intent
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.glance.ColorFilter
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
@@ -16,7 +19,6 @@ import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
-import androidx.glance.ColorFilter
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
@@ -32,8 +34,9 @@ import io.github.rhlshlt.expensetracker.data.DatabaseKeyLostException
 import io.github.rhlshlt.expensetracker.data.PersonalRepository
 import io.github.rhlshlt.expensetracker.domain.formatRupees
 import io.github.rhlshlt.expensetracker.settings.AppLock
-import io.github.rhlshlt.expensetracker.ui.darkColors
-import io.github.rhlshlt.expensetracker.ui.lightColors
+import io.github.rhlshlt.expensetracker.settings.ThemeSettings
+import io.github.rhlshlt.expensetracker.ui.ThemeMode
+import io.github.rhlshlt.expensetracker.ui.scheme
 import java.time.LocalDate
 import java.time.YearMonth
 import kotlinx.coroutines.flow.first
@@ -46,6 +49,7 @@ class SpendingWidget : GlanceAppWidget(), KoinComponent {
 
     private val repository: PersonalRepository by inject()
     private val lock: AppLock by inject()
+    private val look: ThemeSettings by inject()
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val entries = try {
@@ -59,7 +63,11 @@ class SpendingWidget : GlanceAppWidget(), KoinComponent {
         val spentMonth = entries?.filter { YearMonth.from(it.date) == YearMonth.from(today) }?.sumOf { it.spendingPaise }
 
         provideContent {
-            GlanceTheme(ColorProviders(light = lightColors, dark = darkColors)) {
+            val choice by look.choice.collectAsState()
+            // The home screen decides between the two, so a fixed choice is given as both.
+            val light = choice.color.scheme(context, isDark = choice.mode == ThemeMode.Dark)
+            val dark = choice.color.scheme(context, isDark = choice.mode != ThemeMode.Light)
+            GlanceTheme(ColorProviders(light = light, dark = dark)) {
                 val colors = GlanceTheme.colors
                 Row(
                     modifier = GlanceModifier

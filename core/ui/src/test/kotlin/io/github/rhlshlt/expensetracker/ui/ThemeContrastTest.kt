@@ -15,6 +15,10 @@ class ThemeContrastTest {
     @Test
     fun `dark theme is readable`() = checkAll(darkColors)
 
+    @Test
+    fun `the other colours are readable`() =
+        listOf(blueLight, blueDark, purpleLight, purpleDark, roseLight, roseDark).forEach(::checkAll)
+
     private fun checkAll(colors: ColorScheme) = with(colors) {
         check("primary", onPrimary, primary)
         check("primaryContainer", onPrimaryContainer, primaryContainer)
@@ -31,6 +35,9 @@ class ThemeContrastTest {
         }
         check("primary text", primary, surface)
         check("error text", error, surface)
+        // The summary on Analytics.
+        check("error text on a card", error, secondaryContainer)
+        check("muted text on a card", onSurfaceVariant, secondaryContainer)
     }
 
     private fun check(name: String, text: Color, background: Color) {

@@ -228,6 +228,8 @@
     <string name="account_details">समूह और सिंक के लिए Google से साइन इन करें</string>
 
     <string name="settings">सेटिंग</string>
+    <string name="theme">थीम</string>
+    <string name="theme_details">हल्का या गहरा, और ऐप का रंग</string>
     <string name="version">संस्करण %s</string>
 
     <string name="category_food">खाना</string>

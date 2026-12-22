@@ -8,6 +8,7 @@ import io.github.rhlshlt.expensetracker.personal.EntryMemory
 import io.github.rhlshlt.expensetracker.personal.EntryStart
 import io.github.rhlshlt.expensetracker.settings.AccountViewModel
 import io.github.rhlshlt.expensetracker.settings.AppLock
+import io.github.rhlshlt.expensetracker.settings.ThemeSettings
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
@@ -17,6 +18,7 @@ private const val FINAL_APP = "io.github.rhlshlt.expensetracker"
 
 val appModule = module {
     single { AppLock(androidContext().getSharedPreferences("lock", Context.MODE_PRIVATE)) }
+    single { ThemeSettings(androidContext().getSharedPreferences("theme", Context.MODE_PRIVATE)) }
     single { EntryMemory(get(), get()) }
     single { EntryStart(androidContext().getSharedPreferences("entry-start", Context.MODE_PRIVATE)) }
     viewModel { AccountViewModel(get(), get()) }
