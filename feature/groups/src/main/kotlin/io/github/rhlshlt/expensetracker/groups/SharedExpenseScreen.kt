@@ -196,8 +196,8 @@ private fun ExpenseForm(
         modifier = Modifier.focusRequester(totalFocus),
         problem = stringResource(R.string.amount_missing).takeIf { state.showProblems && state.totalPaise == null },
     )
-    CategoryChoices(state.categories, state.categoryId, viewModel::setCategory, onAdd = null)
     destination()
+    CategoryChoices(state.categories, state.categoryId, viewModel::setCategory, onAdd = null)
     OutlinedTextField(
         value = state.title,
         onValueChange = viewModel::setTitle,

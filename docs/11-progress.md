@@ -304,6 +304,9 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] The button says "Save to Personal" or "Save to Goa trip". Without groups, and when editing, it stays "Save"
 - [x] Tests adjusted; a picture of the group page added
 - [x] Build and secrets check pass on GitHub (`c137b55`, first try)
+- [x] Tried on the phone (test app build 1046, 22 December 2026). Feedback: For belongs above the category
+- [x] For moved between the amount and the category, on both pages (branch `feat/for-above-category`)
+- [ ] Build and checks on GitHub
 - [ ] Tried on the phone
 
 **A new split starts with only the user** (branch `feat/split-starts-with-me`)

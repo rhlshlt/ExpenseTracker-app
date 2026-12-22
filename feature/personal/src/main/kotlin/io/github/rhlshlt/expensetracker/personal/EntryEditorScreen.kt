@@ -131,13 +131,12 @@ private fun EntryForm(
         problem = stringResource(R.string.amount_missing).takeIf { state.showProblems && state.isAmountMissing },
     )
 
-    // Straight after the amount, as close to the keyboard as it can be.
+    // Straight after the amount: easier to reach than the top, and closer to the keyboard than the rest.
+    destination()
+
     state.type.categoryKind?.let { kind ->
         CategoryChoices(state.categories, state.categoryId, viewModel::setCategory, onAdd = { onAddCategory(kind) })
     }
-
-    // In the middle of the page, within reach of a thumb.
-    destination()
 
     AccountChoices(
         type = state.type,
