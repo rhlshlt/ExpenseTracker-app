@@ -231,7 +231,8 @@ private fun ExportButtons(state: GroupReportState, viewModel: GroupReportViewMod
     val context = LocalContext.current
     val files = context.contentResolver
     val expenses = state.report.expenses
-    fun name(id: String): String = state.group.members.find { it.id == id }?.let { if (it.isMe) context.getString(R.string.you) else it.name }.orEmpty()
+    val you = stringResource(R.string.you)
+    fun name(id: String): String = state.group.members.find { it.id == id }?.let { if (it.isMe) you else it.name }.orEmpty()
     fun category(id: String) = state.categories[id]?.let { categoryName(context, it) } ?: id
     val headers = listOf(
         stringResource(R.string.report_csv_date),
