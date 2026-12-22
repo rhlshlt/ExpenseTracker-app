@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -163,18 +164,29 @@ private fun PersonRow(
         member.id in state.invited -> stringResource(R.string.people_invited)
         else -> stringResource(R.string.people_guest)
     }
+    val shownName = memberName(member)
+    val inviteLabel = stringResource(if (member.id in state.invited) R.string.people_invite_again_for else R.string.people_invite_for_label, member.name)
+    val adminLabel = stringResource(if (isMemberAdmin) R.string.people_not_admin_for else R.string.people_make_admin_for, shownName)
+    fun actionFor() = if (!member.hasAccount && !member.isMe) inviteLabel else adminLabel
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(memberName(member), style = MaterialTheme.typography.bodyLarge)
+            Text(shownName, style = MaterialTheme.typography.bodyLarge)
             Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         }
         if (!isAdmin || state.group.isLeft || state.extras.isWorking) return@Row
         when {
-            !member.hasAccount && !member.isMe -> TextButton(onClick = { onInvite(member.id, member.name) }) {
+            // Screen readers hear whose button it is, not just "Invite".
+            !member.hasAccount && !member.isMe -> TextButton(
+                onClick = { onInvite(member.id, member.name) },
+                modifier = Modifier.semantics { contentDescription = actionFor() },
+            ) {
                 Text(stringResource(if (member.id in state.invited) R.string.people_invite_again else R.string.people_invite))
             }
             // Roles are only offered once the server said who has them.
-            admins != null && member.hasAccount -> TextButton(onClick = { viewModel.setAdmin(member.id, !isMemberAdmin, isAdmin) }) {
+            admins != null && member.hasAccount -> TextButton(
+                onClick = { viewModel.setAdmin(member.id, !isMemberAdmin, isAdmin) },
+                modifier = Modifier.semantics { contentDescription = actionFor() },
+            ) {
                 Text(stringResource(if (isMemberAdmin) R.string.people_not_admin_button else R.string.people_make_admin))
             }
         }
@@ -202,7 +214,12 @@ private fun OpenInvites(state: PeopleState, viewModel: PeopleViewModel) {
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
-            TextButton(onClick = { viewModel.stop(invite.id) }, enabled = !state.extras.isWorking) {
+            val stopLabel = stringResource(R.string.people_stop_for, who ?: stringResource(R.string.people_invite_anyone))
+            TextButton(
+                onClick = { viewModel.stop(invite.id) },
+                enabled = !state.extras.isWorking,
+                modifier = Modifier.semantics { contentDescription = stopLabel },
+            ) {
                 Text(stringResource(R.string.people_stop))
             }
         }

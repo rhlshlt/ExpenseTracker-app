@@ -463,6 +463,20 @@ class GroupScreensTest {
     }
 
     @Test
+    fun `"This isn't me" leaves a personal invitation without joining`() {
+        var isClosed = false
+        compose.setContent {
+            ExpenseTheme { JoinScreen("https://rhlshlt.github.io/join/#forbilal", { isClosed = true }, {}, onJoined = { joined = it }, onOpenGroup = {}) }
+        }
+        button("This isn't me").performClick()
+        compose.waitForIdle()
+
+        assertTrue(isClosed)
+        assertTrue("nothing was joined", groups.groups.value.isEmpty())
+        assertEquals(null, storage.invites.claimed)
+    }
+
+    @Test
     fun `a link that does not work is explained`() {
         compose.setContent { ExpenseTheme { JoinScreen("https://rhlshlt.github.io/join/#bad", {}, {}, {}, {}) } }
         compose.onNodeWithText("does not work", substring = true).assertExists()

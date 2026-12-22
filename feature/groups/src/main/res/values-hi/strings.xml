@@ -271,4 +271,9 @@
     <string name="report_month_total">%1$s: %2$s</string>
     <string name="report_largest">सबसे बड़े खर्च</string>
     <string name="report_added_most">सबसे ज़्यादा जोड़े: %1$s (%2$d)</string>
+    <string name="people_invite_for_label">%s को बुलाएँ</string>
+    <string name="people_invite_again_for">%s के लिए नया लिंक</string>
+    <string name="people_make_admin_for">%s को एडमिन बनाएँ</string>
+    <string name="people_not_admin_for">%s को एडमिन से हटाएँ</string>
+    <string name="people_stop_for">न्योता रोकें: %s</string>
 </resources>

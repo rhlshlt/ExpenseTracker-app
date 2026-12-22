@@ -222,7 +222,7 @@ private fun Totals(state: GroupReportState, choices: GroupReportChoices, viewMod
                         .clickable(onClickLabel = stringResource(R.string.report_show_paid, memberName(member))) {
                             viewModel.change { it.copy(paidBy = if (isChosen) null else member.id) }
                         }
-                        .heightIn(min = 40.dp),
+                        .heightIn(min = 48.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(memberName(member), Modifier.weight(1f))
@@ -246,7 +246,7 @@ private fun Totals(state: GroupReportState, choices: GroupReportChoices, viewMod
                             .clickable(onClickLabel = stringResource(R.string.report_show_category, name)) {
                                 viewModel.change { it.copy(categoryId = if (choices.categoryId == id) null else id) }
                             }
-                            .heightIn(min = 40.dp),
+                            .heightIn(min = 48.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(name, Modifier.weight(1f))

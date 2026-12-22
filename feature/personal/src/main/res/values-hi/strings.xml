@@ -24,7 +24,7 @@
     <string name="entry_type_transfer">ट्रांसफ़र</string>
     <string name="entry_description">विवरण (वैकल्पिक)</string>
     <string name="amount">राशि</string>
-    <string name="amount_missing">राशि डालें</string>
+    <string name="amount_missing">रकम डालें</string>
     <string name="category">श्रेणी</string>
     <string name="date">तारीख</string>
     <string name="date_other">दूसरी तारीख</string>

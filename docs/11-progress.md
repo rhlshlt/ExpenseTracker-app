@@ -133,8 +133,8 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 | 4. New Entry selector | Done (21 December 2026) |
 | 5. Recovery | Done (21 December 2026); adding a phone end to end waits for a second phone |
 | 6. Reports | Done (22 December 2026); sorting by amount left out (P2) |
-| 7. Analytics | Built and tested on `feat/v2-analytics` |
-| 8. Quality | Not started |
+| 7. Analytics | Done (22 December 2026) |
+| 8. Quality | Written on `feat/v2-quality`; not built on GitHub yet |
 | 9. Release 0.10.0 | Not started |
 
 **Phase 1: data model and permissions** (branch `feat/v2-permissions`)
@@ -217,7 +217,25 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] Personal analytics: All, Personal or Groups, carried on to the list when a figure is tapped
 - [x] Tests: monthly totals, largest and most active; two screen tests
 - [x] Build passes on GitHub (`102eb55`, first try)
-- [ ] Tried on the phone
+- [x] Tried on the phone (build 1016): the group summary with tap-to-filter, and the analytics switch
+
+**Phase 8: quality** (branch `feat/v2-quality`)
+- [x] Security review of server steps 0008 to 0011 and the app changes: [08-security §8.6](08-security.md)
+- [x] "Library check" workflow: every library of the released app compared with osv.dev
+- [x] Every English text has a Hindi one; one text that was worded two ways in Hindi made the same. The Hindi was written without a native reviewer
+- [x] Accessibility: buttons on the People screen name the person for screen readers; summary rows are 48 dp high
+- [x] Speed: 5,000 expenses worked out in under a second (`SpeedTest`)
+- [x] Test map of every planned scenario: [v2/11-test-coverage](v2/11-test-coverage.md); declining a personal invitation now has a test
+- [ ] Build and library check pass on GitHub
+
+**Known issues for 0.10.0**
+- Any member can change member records (names, and a key used for new group keys). See 08-security §8.6
+- Adding a phone from a phone has not been tried on two phones
+- EvenUp 0.9.x cannot read groups that only record spending; everyone in such a group needs 0.10.0
+- Records that 0.9.x apps save stay open to all members
+- Sorting reports by amount is not done
+- Backup through Android's device backup (Block Store) is not done (planned for later)
+- The signing key's offline copy (**you**)
 
 ### Version 1, later phases
 - [ ] **Phase 6, receipts:** postponed. Decide at the end whether the app gets pictures of bills at all (**you**). See the [plan](12-receipts-plan.md)
