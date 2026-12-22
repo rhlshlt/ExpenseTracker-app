@@ -15,6 +15,8 @@ data class EntryFilter(
     val maxPaise: Long? = null,
     /** Only entries that are not part of a group. */
     val onlyPersonal: Boolean = false,
+    /** Only the user's part of any group. */
+    val onlyGroups: Boolean = false,
     /** Only the user's part of this group's expenses and payments. */
     val groupId: String? = null,
 ) {
@@ -27,6 +29,7 @@ data class EntryFilter(
      */
     fun matches(entry: Entry, names: List<String>): Boolean {
         if (onlyPersonal && entry.group != null) return false
+        if (onlyGroups && entry.group == null) return false
         if (groupId != null && entry.group?.groupId != groupId) return false
         if (type != null && entry.shownType != type) return false
         if (accountId != null && entry.accountId != accountId && entry.toAccountId != accountId) return false

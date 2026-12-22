@@ -308,4 +308,5 @@
     <string name="filter_yesterday">कल</string>
     <string name="filter_this_week">इस हफ़्ते</string>
     <string name="filter_last_week">पिछले हफ़्ते</string>
+    <string name="filter_groups">ग्रुप</string>
 </resources>

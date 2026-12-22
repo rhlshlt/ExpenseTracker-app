@@ -246,7 +246,7 @@
     <string name="group_missing_message">सिंक होते ही यह दिख जाएगा। अगर न दिखे, तो इस ग्रुप को EvenUp के नए वर्शन की ज़रूरत हो सकती है: इसे इंस्टॉल पेज से अपडेट करें।</string>
     <string name="save_to">%s में सहेजें</string>
     <string name="destination_kept_group">रकम और शीर्षक साथ जाएँगे। किसने दिए और बँटवारा यहीं रहेंगे।</string>
-    <string name="group_report">रिपोर्ट और एक्सपोर्ट</string>
+    <string name="group_report">सारांश और रिपोर्ट</string>
     <string name="report_title">रिपोर्ट: %s</string>
     <string name="report_expenses">खर्च</string>
     <string name="report_added_by">किसने जोड़ा</string>
@@ -264,4 +264,11 @@
     <string name="report_csv_title">शीर्षक</string>
     <string name="report_csv_total">रकम</string>
     <string name="report_csv_shares">हिस्से</string>
+    <string name="report_show_paid">सिर्फ़ वह दिखाएँ जो %s ने दिया</string>
+    <string name="report_show_category">सिर्फ़ %s दिखाएँ</string>
+    <string name="report_by_month">महीने के हिसाब से</string>
+    <string name="report_by_month_description">दिखाए गए हर महीने का खर्च</string>
+    <string name="report_month_total">%1$s: %2$s</string>
+    <string name="report_largest">सबसे बड़े खर्च</string>
+    <string name="report_added_most">सबसे ज़्यादा जोड़े: %1$s (%2$d)</string>
 </resources>

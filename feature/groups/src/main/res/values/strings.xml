@@ -246,7 +246,7 @@
     <string name="group_missing_message">It appears as soon as it has synced. If it does not, the group may need a newer version of EvenUp: update it from the install page.</string>
     <string name="save_to">Save to %s</string>
     <string name="destination_kept_group">The amount and the title go along. Who paid and the split stay here.</string>
-    <string name="group_report">Report and export</string>
+    <string name="group_report">Summary and report</string>
     <string name="report_title">Report: %s</string>
     <string name="report_expenses">Expenses</string>
     <string name="report_added_by">Added by</string>
@@ -264,4 +264,11 @@
     <string name="report_csv_title">Title</string>
     <string name="report_csv_total">Amount</string>
     <string name="report_csv_shares">Shares</string>
+    <string name="report_show_paid">show only what %s paid</string>
+    <string name="report_show_category">show only %s</string>
+    <string name="report_by_month">By month</string>
+    <string name="report_by_month_description">Spending in each month shown</string>
+    <string name="report_month_total">%1$s: %2$s</string>
+    <string name="report_largest">Largest expenses</string>
+    <string name="report_added_most">Added the most: %1$s (%2$d)</string>
 </resources>

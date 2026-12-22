@@ -4,6 +4,12 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
@@ -12,6 +18,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -22,8 +29,12 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.rhlshlt.expensetracker.data.AccountStatus
 import io.github.rhlshlt.expensetracker.data.InviteProblem
+import io.github.rhlshlt.expensetracker.domain.Entry
+import io.github.rhlshlt.expensetracker.domain.EntryType
 import io.github.rhlshlt.expensetracker.domain.Group
 import io.github.rhlshlt.expensetracker.domain.GroupMode
+import io.github.rhlshlt.expensetracker.domain.GroupPart
+import io.github.rhlshlt.expensetracker.domain.GroupPartKind
 import io.github.rhlshlt.expensetracker.domain.Member
 import io.github.rhlshlt.expensetracker.domain.Paid
 import io.github.rhlshlt.expensetracker.domain.SplitType
@@ -165,7 +176,7 @@ class GroupScreensTest {
         runBlocking { groups.addExamples() }
         start()
         button("Goa trip").performClick()
-        button("Report and export").performScrollTo().performClick()
+        button("Summary and report").performScrollTo().performClick()
 
         compose.onNodeWithText("Total: ₹2,280").assertExists()
         compose.onNodeWithText("Expenses: 3").assertExists()
@@ -175,6 +186,45 @@ class GroupScreensTest {
         compose.onAllNodes(hasText("Bilal") and hasClickAction())[0].performScrollTo().performClick()
         compose.onNodeWithText("Total: ₹600").assertExists()
         compose.onNodeWithText("Expenses: 1").assertExists()
+    }
+
+    @Test
+    fun `tapping someone in a group's summary shows only what they paid`() {
+        runBlocking { groups.addExamples() }
+        start()
+        button("Goa trip").performClick()
+        button("Summary and report").performScrollTo().performClick()
+        compose.onNodeWithText("Total: ₹2,280").assertExists()
+
+        compose.onNode(clickLabel("show only what Bilal paid")).performScrollTo().performClick()
+        compose.onNodeWithText("Total: ₹600").assertExists()
+        compose.onNode(clickLabel("show only what Bilal paid")).performScrollTo().performClick()
+        compose.onNodeWithText("Total: ₹2,280").assertExists()
+    }
+
+    @Test
+    fun `analytics can count only personal entries, or only the user's part of groups`() {
+        val today = java.time.LocalDate.now()
+        runBlocking {
+            storage.repository.saveEntry(Entry("own", EntryType.Expense, "cash", amountPaise = 100_00, categoryId = "system:food", date = today))
+            storage.repository.saveEntry(
+                Entry(
+                    "goa-share", EntryType.Expense, "", amountPaise = 900_00, categoryId = "system:food", date = today,
+                    group = GroupPart("goa", "Goa trip", GroupPartKind.Expense, sharePaise = 300_00),
+                ),
+            )
+        }
+        compose.setContent { ExpenseTheme { ExpenseApp(openLock(), null) } }
+        button("Analytics").performClick()
+        compose.onAllNodes(hasText("₹400", substring = true)).onFirst().assertExists()
+
+        compose.onNode(chip("Personal")).performClick()
+        compose.onAllNodes(hasText("₹100", substring = true)).onFirst().assertExists()
+        compose.onAllNodes(hasText("₹400", substring = true)).assertCountEquals(0)
+
+        compose.onNode(chip("Groups")).performClick()
+        compose.onAllNodes(hasText("₹300", substring = true)).onFirst().assertExists()
+        compose.onAllNodes(hasText("₹400", substring = true)).assertCountEquals(0)
     }
 
     @Test
@@ -572,6 +622,12 @@ class GroupScreensTest {
     }
 
     private fun button(text: String) = compose.onNode(hasText(text) and hasClickAction() and !hasSetTextAction())
+
+    /** A row that says what tapping it does, for screen readers. */
+    private fun clickLabel(label: String) = SemanticsMatcher("click label is $label") { it.config.getOrNull(SemanticsActions.OnClick)?.label == label }
+
+    /** A filter chip, not a tab with the same text. */
+    private fun chip(text: String) = hasText(text) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Checkbox)
 
     /** A new group expense's button names the group: "Save to Goa trip". */
     private fun saveExpense() = compose.onNode(hasText("Save to ", substring = true) and hasClickAction())
