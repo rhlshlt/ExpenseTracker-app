@@ -13,8 +13,12 @@ import io.github.rhlshlt.expensetracker.domain.SharedExpense
 import io.github.rhlshlt.expensetracker.domain.SplitType
 import java.security.GeneralSecurityException
 import java.time.LocalDate
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -41,7 +45,23 @@ class MembersTest {
         val groups = RoomGroupsRepository(provider) { ++time }
         val personal = RoomPersonalRepository(provider) { ++time }
         val news = mutableListOf<GroupNews>()
-        val sync = EncryptedSyncRepository(provider, connection, { key }, now = { time }, onNews = { news += it })
+
+        /** What was left for later: groups to announce, and "sync". */
+        val later = Channel<String>(Channel.UNLIMITED)
+        val sync = EncryptedSyncRepository(
+            provider, connection, { key },
+            now = { time },
+            later = object : SyncLater {
+                override fun announce(groupId: String) {
+                    later.trySend(groupId)
+                }
+
+                override fun sync() {
+                    later.trySend("sync")
+                }
+            },
+            onNews = { news += it },
+        )
         val invites = EncryptedInviteRepository(provider, connection, this, sync) { ++time }
         val members = EncryptedMembersRepository(provider, connection, sync)
 
@@ -250,6 +270,51 @@ class MembersTest {
         assertTrue(dev.news.isEmpty())
         chen.sync.syncNow()
         assertEquals(2, chen.news.count { it.who == "bilal" })
+    }
+
+    @Test
+    fun `a comment right after another change is announced later`() = runBlocking {
+        val (_, bilal, _) = threePeople()
+        while (bilal.later.tryReceive().isSuccess) Unit
+        server.announced.clear()
+
+        bilal.groups.saveExpense(expense(LUNCH, BILAL), CASH)
+        bilal.sync.syncNow()
+        assertEquals(listOf(goa.id), server.announced)
+        assertTrue("told at once, so nothing is left for later", bilal.later.tryReceive().isFailure)
+
+        server.isPausing = true
+        bilal.groups.addComment(goa.id, DINNER, "Thanks!")
+        bilal.sync.syncNow()
+        assertEquals(1, server.announced.size)
+        assertEquals(goa.id, bilal.later.tryReceive().getOrNull())
+
+        server.isPausing = false
+        bilal.sync.announce(goa.id)
+        assertEquals(listOf(goa.id, goa.id), server.announced)
+
+        // Trying again asks only once, and does not fail without a connection.
+        server.isPausing = true
+        bilal.sync.announce(goa.id)
+        bilal.connection.isOffline = true
+        bilal.sync.announce(goa.id)
+        assertTrue(bilal.later.tryReceive().isFailure)
+    }
+
+    @Test
+    fun `a comment written without a connection is sent when there is one`() = runBlocking {
+        val (asha, bilal, _) = threePeople()
+        while (bilal.later.tryReceive().isSuccess) Unit
+        bilal.connection.isOffline = true
+        bilal.groups.addComment(goa.id, DINNER, "Thanks!")
+        val keepSynced = launch { bilal.sync.keepSynced() }
+        assertEquals("sync", withTimeout(20_000) { bilal.later.receive() })
+        keepSynced.cancelAndJoin()
+
+        bilal.connection.isOffline = false
+        bilal.sync.syncNow()
+        asha.sync.syncNow()
+        assertEquals("Thanks!", asha.groups.comments(DINNER).first().single().text)
     }
 
     @Test

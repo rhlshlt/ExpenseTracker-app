@@ -3,6 +3,7 @@ package io.github.rhlshlt.expensetracker
 import android.content.Context
 import androidx.glance.appwidget.updateAll
 import io.github.rhlshlt.expensetracker.data.NewsListener
+import io.github.rhlshlt.expensetracker.data.SyncLater
 import io.github.rhlshlt.expensetracker.settings.AccountViewModel
 import io.github.rhlshlt.expensetracker.settings.AppLock
 import org.koin.android.ext.koin.androidContext
@@ -16,6 +17,7 @@ val appModule = module {
     single { AppLock(androidContext().getSharedPreferences("lock", Context.MODE_PRIVATE)) }
     viewModel { AccountViewModel(get(), get()) }
     single<NewsListener> { GroupNotifications(androidContext(), get()) }
+    single<SyncLater> { BackgroundSync(androidContext()) }
     single {
         BudgetAlerts(
             androidContext(),

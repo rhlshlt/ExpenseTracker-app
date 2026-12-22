@@ -281,6 +281,14 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] Build and secrets check pass on GitHub (`1960549`, first try)
 - [ ] Tried on the phone
 
+**Comments that arrived late** (branch `fix/comment-delay`)
+- Reported 22 December 2026: a comment on another person's expense did not show for them until a sync. Two gaps found by reading the code; which one it was on the devices is not known
+- [x] The server announces a group at most once in 30 seconds and dropped the rest. The phone now asks once more after 35 seconds, also if the app was closed
+- [x] A change that could not be sent waited for the next change or for the app to be opened. It is now sent when there is a connection, with up to five retries
+- [x] Tests for both. No server change, no cost
+- [ ] Build and checks on GitHub
+- [ ] Tried on two devices
+
 ### Version 1, later phases
 - [ ] **Phase 6, receipts:** postponed. Decide at the end whether the app gets pictures of bills at all (**you**). See the [plan](12-receipts-plan.md)
 - [ ] **Phase 8, release:** accessibility pass, slow-phone test, free developer account (Google's limited distribution). Done already: [security checklist](08-security.md), install page
