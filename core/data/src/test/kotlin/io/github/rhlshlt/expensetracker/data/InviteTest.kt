@@ -106,8 +106,8 @@ class InviteTest {
         assertTrue(asha.group().members.first { it.id == BILAL }.hasAccount)
 
         // Asha's account pays Asha's part only, and the same for Bilal.
-        assertEquals(-300_00L, asha.personal.accounts.first().single().balancePaise)
-        assertEquals(-300_00L, bilal.personal.accounts.first().single().balancePaise)
+        assertEquals(-300_00L, asha.personal.accounts.first().cash().balancePaise)
+        assertEquals(-300_00L, bilal.personal.accounts.first().cash().balancePaise)
     }
 
     @Test

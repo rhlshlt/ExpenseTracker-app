@@ -39,13 +39,29 @@ class PersonalRepositoryTest {
     fun tearDown() = database.close()
 
     @Test
-    fun `a new user starts with one cash account and the built-in categories`() = runBlocking {
-        val account = repository.accounts.first().single()
+    fun `a new user starts with Cash, UPI and the built-in categories`() = runBlocking {
+        val account = repository.accounts.first().cash()
 
         assertEquals("Cash", account.name)
         assertEquals(AccountType.Cash, account.type)
         assertEquals(0L, account.balancePaise)
         assertEquals(14, repository.categories.first().size)
+        assertEquals(listOf("Cash", "UPI"), repository.accounts.first().map { it.name })
+        assertEquals(AccountType.Upi, repository.accounts.first()[1].type)
+    }
+
+    @Test
+    fun `an existing user gets UPI once, and a removed one stays removed`() = runBlocking {
+        // A database from 0.10.0: Cash only.
+        database.accounts().save(
+            AccountEntity("00000000-0000-4000-8000-000000000001", "Cash", "cash", "INR", openingBalanceMinor = 0, sortOrder = 0, updatedAt = 0),
+        )
+        assertEquals(listOf("Cash", "UPI"), repository.accounts.first().map { it.name })
+
+        val upi = repository.accounts.first().single { it.type == AccountType.Upi }
+        repository.removeAccount(upi.id)
+        val reopened = RoomPersonalRepository(DatabaseProvider("Cash") { database }, now = { time++ })
+        assertEquals(listOf("Cash"), reopened.accounts.first().map { it.name })
     }
 
     @Test

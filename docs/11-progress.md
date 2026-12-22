@@ -253,8 +253,11 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] No database change (the kind is already stored as a word)
 - [x] Tests: saving a UPI account, its sync format, an unknown kind, paying from it on the screen
 - [x] Build, device tests and secrets check pass on GitHub (`aef2dec`, first try)
+- [x] Tried on the phone (build 1025): a UPI account can be added. Feedback: UPI should be ready-made like Cash
+- [x] A ready-made "UPI" account, like Cash: added once to new and existing users, right after Cash. Removing it keeps it removed. Same ID on every phone, so a second phone does not get two (branch `feat/upi-ready-made`)
+- [x] Build, device tests and secrets check pass on GitHub (`00a7889`, first try)
 - [ ] Tried on the phone
-- Known: a backup containing a UPI account cannot be opened by 0.10.0; update first
+- Known: a backup containing a UPI account cannot be opened by 0.10.0; update first. Because every user now has a UPI account, a phone still on 0.10.0 that shares the account pauses personal sync until it is updated
 
 ### Version 1, later phases
 - [ ] **Phase 6, receipts:** postponed. Decide at the end whether the app gets pictures of bills at all (**you**). See the [plan](12-receipts-plan.md)
