@@ -259,7 +259,7 @@
     <string name="drive_on">Weekly backup is on</string>
     <string name="drive_needs_permission">Paused: Google needs your permission again</string>
     <string name="drive_last">Last saved to Drive: %s</string>
-    <string name="drive_no_account">To back up to Drive, first sign in and save your recovery code in Settings, Account.</string>
+    <string name="drive_no_account">To back up to Drive, first sign in with Google in Settings, Account, and keep your key in Google Drive.</string>
     <string name="drive_turn_on">Turn on weekly backup</string>
     <string name="drive_save_now">Back up now</string>
     <string name="drive_allow">Allow and back up now</string>

@@ -45,9 +45,6 @@
     <string name="account_delete">अकाउंट हटाएँ</string>
     <string name="account_delete_title">अपना अकाउंट हटाएँ?</string>
     <string name="account_delete_message">आपका अकाउंट और सर्वर पर उसका सब कुछ हमेशा के लिए हट जाएगा। इस फ़ोन के लेन-देन और आपके Google Drive के बैकअप बने रहेंगे।</string>
-    <string name="recovery_title">अपना रिकवरी कोड सेव करें</string>
-    <string name="recovery_intro">आपका ऑनलाइन डेटा लॉक रहता है ताकि कोई और उसे न पढ़ सके, हम भी नहीं। नए फ़ोन पर उसे खोलने का एकमात्र तरीका रिकवरी कोड है।</string>
-    <string name="recovery_show">मेरा रिकवरी कोड दिखाएँ</string>
     <string name="recovery_write_down">इसे लिख लें</string>
     <string name="recovery_warning">इसे कागज़ पर या पासवर्ड मैनेजर में रखें, केवल इस फ़ोन पर नहीं। फ़ोन और कोड दोनों खो गए तो आपका ऑनलाइन डेटा कोई नहीं खोल सकता।</string>
     <string name="recovery_confirm">यह जाँचने के लिए कि कोड आपके पास है, ये दो हिस्से डालें।</string>
@@ -105,4 +102,18 @@
     <string name="transfer_not_a_code">यह EvenUp की "दूसरे फ़ोन का इस्तेमाल करें" स्क्रीन का कोड नहीं है।</string>
     <string name="recovery_save_password">Google Password Manager में सहेजें</string>
     <string name="recovery_saved_password">Google Password Manager में सहेजा गया। इसे लिख भी लें।</string>
+    <string name="drive_key_title">अपना डेटा सुरक्षित रखें</string>
+    <string name="drive_key_intro">आपका ऑनलाइन डेटा लॉक है, ताकि कोई और उसे न पढ़ सके, हम भी नहीं। उसकी चाबी अपनी Google Drive में रखें, फिर नए फ़ोन पर बस यही Google अकाउंट चाहिए। कुछ लिखने की ज़रूरत नहीं।</string>
+    <string name="drive_key_keep">चाबी Google Drive में रखें</string>
+    <string name="drive_key_use_code">इसके बजाय रिकवरी कोड इस्तेमाल करें</string>
+    <string name="drive_key_code_details">रिकवरी कोड ज़्यादा सख़्त है: आपके Google अकाउंट तक पहुँचने वाला भी आपका डेटा नहीं खोल सकता। पर कोड खो गया तो कोई मदद नहीं कर सकता।</string>
+    <string name="drive_key_saved">आपकी चाबी आपकी Google Drive में है। रिकवरी कोड की ज़रूरत नहीं।</string>
+    <string name="drive_key_missing">Google Drive में इस अकाउंट की चाबी नहीं है। अपना दूसरा फ़ोन या रिकवरी कोड इस्तेमाल करें।</string>
+    <string name="drive_key_needs_permission">आगे बढ़ने के लिए Google Drive की अनुमति दें।</string>
+    <string name="drive_key_unlock_title">इस फ़ोन पर अपना डेटा खोलें</string>
+    <string name="drive_key_unlock_intro">यह अकाउंट पहले बनाया गया था। इसकी चाबी आपकी Google Drive में या आपके दूसरे फ़ोन पर है, या रिकवरी कोड से खुलती है।</string>
+    <string name="drive_key_unlock">Google Drive से खोलें</string>
+    <string name="drive_key_on">आपकी चाबी आपकी Google Drive में है, इसलिए नए फ़ोन पर बस यही Google अकाउंट चाहिए।</string>
+    <string name="drive_key_offer_title">रिकवरी कोड की ज़रूरत खत्म करें</string>
+    <string name="drive_key_offer">इसके बजाय चाबी अपनी Google Drive में रखें, फिर नए फ़ोन पर बस यही Google अकाउंट चाहिए। आपका मौजूदा रिकवरी कोड काम करना बंद कर देगा।</string>
 </resources>

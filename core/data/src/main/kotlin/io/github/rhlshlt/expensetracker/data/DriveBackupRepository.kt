@@ -124,6 +124,13 @@ internal interface Drive {
     suspend fun upload(token: String, name: String, contents: ByteArray)
     suspend fun download(token: String, id: String): ByteArray
     suspend fun delete(token: String, id: String)
+
+    /** The one file that unlocks the account key with the server, or null. Never in [list]. */
+    suspend fun readKeyFile(token: String): ByteArray?
+
+    /** Replaces the key file. */
+    suspend fun writeKeyFile(token: String, contents: ByteArray)
+    suspend fun deleteKeyFile(token: String)
 }
 
 internal class EncryptedDriveBackupRepository(

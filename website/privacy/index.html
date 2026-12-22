@@ -16,7 +16,7 @@
     <div class="page">
       <h1>Privacy policy</h1>
       <p>Your entries belong to you. They are stored on your phone, and encrypted there before anything is sent. The people who run the app and its server cannot read them.</p>
-      <p class="soft">In force from 22 December 2026. It covers the Android app “EvenUp” and this website, both made by the GitHub user rhlshlt as a private, non-commercial project.</p>
+      <p class="soft">In force from 23 December 2026. It covers the Android app “EvenUp” and this website, both made by the GitHub user rhlshlt as a private, non-commercial project.</p>
     </div>
   </div>
 </header>
@@ -32,7 +32,7 @@
       <div><dt>From your Google account</dt><dd>Your name, email address, profile picture address and Google's ID for your account. We never receive your password.</dd></div>
       <div><dt>Your entries and groups</dt><dd>Only in encrypted form. We cannot read amounts, descriptions, accounts, categories, group names, names of people you add, or comments.</dd></div>
       <div><dt>What we can see about them</dt><dd>Which groups your account belongs to and whether you are an admin there, how many records there are, roughly how large they are, when they change, and which accounts may change each record.</dd></div>
-      <div><dt>Your encryption keys</dt><dd>Only locked with your recovery code or your account's key. We never receive the recovery code, so we cannot restore your data if you lose it. When you add a phone from a phone you already use, your account's key passes through our server locked for the new phone only, and is removed within 10 minutes.</dd></div>
+      <div><dt>Your encryption keys</dt><dd>Only locked. Unless you chose a recovery code, the app keeps a hidden code in your own Google Drive, and only together with our copy does it open your key: so your Google account is all you need on a new phone, and neither we nor Google alone can open it. If you chose a recovery code instead, we never receive it, so we cannot restore your data if you lose it. When you add a phone from a phone you already use, your account's key passes through our server locked for the new phone only, and is removed within 10 minutes.</dd></div>
       <div><dt>Technical data</dt><dd>Our hosting provider logs connections, including IP addresses, to run and protect the service. We also count how often an account saves data, to prevent misuse.</dd></div>
     </dl>
 
@@ -41,7 +41,7 @@
     <p>If you leave a group, the others keep the records that were shared, as with any shared information.</p>
 
     <h2>Google Drive</h2>
-    <p>If you turn on Drive backup, the app asks for access to its own hidden folder in your Google Drive (the permission <code>drive.appdata</code>). It stores up to four encrypted backups there, and reads them only when you restore. It cannot see, change or delete any other file.</p>
+    <p>The app asks for access to its own hidden folder in your Google Drive (the permission <code>drive.appdata</code>). It keeps one small file there that unlocks your key together with our server, unless you chose a recovery code instead. If you turn on Drive backup, it also stores up to four encrypted backups there, and reads them only when you restore. It cannot see, change or delete any other file.</p>
     <p>Backups go directly from your phone to your Drive. They do not pass through our server, and neither we nor Google can read them.</p>
     <p>The app's use of information received from Google follows the <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noreferrer">Google API Services User Data Policy</a>, including its Limited Use requirements. It is used only for the features described here. It is never sold, used for advertising, or used to train artificial intelligence.</p>
 
@@ -80,7 +80,7 @@
 
     <section lang="hi">
       <h2>संक्षेप में</h2>
-      <p>आपके लेन-देन आपके फ़ोन पर रहते हैं और भेजे जाने से पहले वहीं एन्क्रिप्ट होते हैं। हम उन्हें नहीं पढ़ सकते। साइन इन करने पर हम आपका नाम, ईमेल और प्रोफ़ाइल फ़ोटो का पता रखते हैं। समूह के सदस्य उस समूह की सारी जानकारी देख सकते हैं, पर आपके निजी लेन-देन और खाते नहीं। आप ऐप में सेटिंग्स, अकाउंट से अपना अकाउंट कभी भी हटा सकते हैं। पूरी नीति ऊपर अंग्रेज़ी में है।</p>
+      <p>आपके लेन-देन आपके फ़ोन पर रहते हैं और भेजे जाने से पहले वहीं एन्क्रिप्ट होते हैं। हम उन्हें नहीं पढ़ सकते। साइन इन करने पर हम आपका नाम, ईमेल और प्रोफ़ाइल फ़ोटो का पता रखते हैं। आपकी चाबी खोलने वाला एक छिपा कोड आपकी अपनी Google Drive में रहता है, जब तक आप रिकवरी कोड नहीं चुनते। समूह के सदस्य उस समूह की सारी जानकारी देख सकते हैं, पर आपके निजी लेन-देन और खाते नहीं। आप ऐप में सेटिंग्स, अकाउंट से अपना अकाउंट कभी भी हटा सकते हैं। पूरी नीति ऊपर अंग्रेज़ी में है।</p>
     </section>
   </div>
 </main>

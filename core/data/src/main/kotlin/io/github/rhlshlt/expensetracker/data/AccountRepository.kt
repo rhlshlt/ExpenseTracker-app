@@ -1,6 +1,9 @@
 package io.github.rhlshlt.expensetracker.data
 
+import android.app.PendingIntent
+import android.content.SharedPreferences
 import android.util.Base64
+import androidx.core.content.edit
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.Google
 import io.github.jan.supabase.auth.providers.builtin.IDToken
@@ -24,17 +27,18 @@ import kotlinx.serialization.json.put
 sealed interface AccountStatus {
     data object Loading : AccountStatus
     data object SignedOut : AccountStatus
-    data class SignedIn(val email: String, val keys: KeyStatus) : AccountStatus
+    /** [keyInDrive]: a new phone needs only the Google account, no recovery code. */
+    data class SignedIn(val email: String, val keys: KeyStatus, val keyInDrive: Boolean = false) : AccountStatus
 }
 
 enum class KeyStatus {
     /** Not known yet, for example because the phone is offline. Call [AccountRepository.checkKeys]. */
     Unknown,
 
-    /** A new account. The user has to save a recovery code. */
+    /** A new account: keep the key in Google Drive, or save a recovery code. */
     NeedsNewCode,
 
-    /** The account was set up on another phone. Its recovery code is needed here. */
+    /** The account was set up on another phone: Google Drive, the other phone or the recovery code unlocks it. */
     NeedsExistingCode,
     Ready,
 }
@@ -45,6 +49,9 @@ enum class AccountProblem {
 
     /** Text that is not a code from the "Use your other phone" screen. */
     NotATransfer,
+
+    /** Google has to be asked for the Drive permission first: see [AccountRepository.drivePermission]. */
+    NeedsDrive,
 }
 
 class AccountException(val problem: AccountProblem, cause: Throwable? = null) : Exception(problem.name, cause)
@@ -62,6 +69,20 @@ interface AccountRepository {
 
     /** False if [code] is not the one for this account. */
     suspend fun unlock(code: RecoveryCode): Boolean
+
+    /** What to show the user before Google allows the app's hidden Drive folder, or null if it already does. */
+    suspend fun drivePermission(): PendingIntent?
+
+    /**
+     * Sets up a new account, or moves a ready one, so its key opens with the Google account alone: a
+     * hidden code goes to Google Drive, and any old recovery code stops working.
+     *
+     * @throws AccountException with [AccountProblem.NeedsDrive] without the Drive permission
+     */
+    suspend fun keepInDrive()
+
+    /** False if Google Drive holds nothing that opens this account's key. */
+    suspend fun unlockFromDrive(): Boolean
 
     /**
      * Entries on this phone stay. So does the account key, unless [removeKeys]: signing in again then
@@ -84,25 +105,30 @@ interface AccountRepository {
 
 internal class SupabaseAccountRepository(
     private val connection: SupabaseConnection,
+    private val drive: Drive,
+    /** Remembers whether the key is kept in Drive. Only for what the screens show. */
+    private val preferences: SharedPreferences,
     /** Lets this phone sync with a new account after the old one is deleted. */
     private val forgetSync: suspend () -> Unit,
 ) : AccountRepository {
 
     private val client get() = connection.client
     private val keys = MutableStateFlow(KeyStatus.Unknown)
+    private val keyInDrive = MutableStateFlow(preferences.getBoolean(KEY_IN_DRIVE, false))
+    private val driveKey = DriveKey(drive)
 
     /** The transfer this phone started, with its one-time key. Kept in memory only. */
     private var transfer: Pair<String, AccountKey>? = null
 
     override val status: Flow<AccountStatus> = flow {
         emitAll(
-            combine(client.auth.sessionStatus, keys) { session, keys ->
+            combine(client.auth.sessionStatus, keys, keyInDrive) { session, keys, inDrive ->
                 when (session) {
                     SessionStatus.Initializing -> AccountStatus.Loading
                     is SessionStatus.NotAuthenticated -> AccountStatus.SignedOut
                     // Offline for a while: still signed in, the session is renewed later.
                     is SessionStatus.Authenticated, is SessionStatus.RefreshFailure ->
-                        AccountStatus.SignedIn(client.auth.currentUserOrNull()?.email.orEmpty(), keys)
+                        AccountStatus.SignedIn(client.auth.currentUserOrNull()?.email.orEmpty(), keys, inDrive)
                 }
             },
         )
@@ -145,6 +171,9 @@ internal class SupabaseAccountRepository(
         )
         connection.saveAccountKey(key)
         keys.value = KeyStatus.Ready
+        // The hidden code in Drive no longer opens anything; it goes so nobody wonders about it.
+        if (keyInDrive.value) removeDriveFile()
+        setKeyInDrive(false)
     }
 
     override suspend fun unlock(code: RecoveryCode): Boolean = connection.online {
@@ -152,6 +181,48 @@ internal class SupabaseAccountRepository(
         val key = AccountKey.unlock(stored.lockedPrivateKey.fromHex(), code, connection.userId()) ?: return@online false
         connection.saveAccountKey(key)
         keys.value = KeyStatus.Ready
+        setKeyInDrive(false)
+        true
+    }
+
+    override suspend fun drivePermission(): PendingIntent? = withContext(Dispatchers.IO) {
+        when (val grant = driveCall { drive.authorize(client.auth.currentUserOrNull()?.email) }) {
+            is DriveGrant.Ask -> grant.question
+            is DriveGrant.Token -> null
+        }
+    }
+
+    override suspend fun keepInDrive() = connection.online {
+        val key = when (keys.value) {
+            KeyStatus.Ready -> connection.accountKey() ?: throw AccountException(AccountProblem.Rejected)
+            KeyStatus.NeedsNewCode -> AccountKey.create()
+            // Another phone made the key: it has to be unlocked here first, never replaced.
+            else -> throw AccountException(AccountProblem.Rejected)
+        }
+        val userId = connection.userId()
+        val hidden = RecoveryCode.create()
+        // Drive first: the server must never hold a key locked with a code that is nowhere.
+        driveCall { driveKey.save(token(), userId, hidden) }
+        client.postgrest.rpc(
+            "save_account_keys",
+            buildJsonObject {
+                put("p_public_key", key.publicKey.toHex())
+                put("p_wrapped_private_key", key.lockedWith(hidden, userId).toHex())
+            },
+        )
+        connection.saveAccountKey(key)
+        keys.value = KeyStatus.Ready
+        setKeyInDrive(true)
+    }
+
+    override suspend fun unlockFromDrive(): Boolean = connection.online {
+        val stored = connection.storedKeys() ?: throw AccountException(AccountProblem.Rejected)
+        val userId = connection.userId()
+        val hidden = driveCall { driveKey.read(token(), userId) } ?: return@online false
+        val key = AccountKey.unlock(stored.lockedPrivateKey.fromHex(), hidden, userId) ?: return@online false
+        connection.saveAccountKey(key)
+        keys.value = KeyStatus.Ready
+        setKeyInDrive(true)
         true
     }
 
@@ -217,6 +288,7 @@ internal class SupabaseAccountRepository(
 
     override suspend fun deleteAccount() {
         connection.online { client.postgrest.rpc("delete_my_account") }
+        removeDriveFile()
         withContext(Dispatchers.IO) {
             client.auth.clearSession()
             forget()
@@ -227,6 +299,43 @@ internal class SupabaseAccountRepository(
     private fun forget() {
         connection.forgetAccountKey()
         keys.value = KeyStatus.Unknown
+        setKeyInDrive(false)
+    }
+
+    private fun setKeyInDrive(value: Boolean) {
+        preferences.edit { putBoolean(KEY_IN_DRIVE, value) }
+        keyInDrive.value = value
+    }
+
+    private suspend fun token(): String = when (val grant = drive.authorize(client.auth.currentUserOrNull()?.email)) {
+        is DriveGrant.Token -> grant.value
+        is DriveGrant.Ask -> throw AccountException(AccountProblem.NeedsDrive)
+    }
+
+    /** Only if Google allows it without asking. A file left behind opens nothing on its own. */
+    private suspend fun removeDriveFile() {
+        try {
+            driveCall { driveKey.delete(token()) }
+        } catch (_: AccountException) {
+            // Left for now.
+        }
+    }
+
+    private suspend fun <T> driveCall(block: suspend () -> T): T = try {
+        block()
+    } catch (e: DriveException) {
+        throw AccountException(
+            when (e.problem) {
+                DriveProblem.Offline -> AccountProblem.Offline
+                DriveProblem.NeedsPermission -> AccountProblem.NeedsDrive
+                else -> AccountProblem.Rejected
+            },
+            e,
+        )
+    }
+
+    private companion object {
+        const val KEY_IN_DRIVE = "key-in-drive"
     }
 }
 

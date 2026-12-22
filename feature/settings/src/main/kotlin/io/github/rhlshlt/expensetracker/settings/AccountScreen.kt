@@ -1,9 +1,13 @@
 package io.github.rhlshlt.expensetracker.settings
 
 import android.app.Activity
+import android.app.PendingIntent
 import android.text.format.DateUtils
 import android.view.WindowManager
 import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -79,9 +83,12 @@ enum class AccountMessage(internal val text: Int) {
     PhoneAdded(R.string.transfer_done),
     KeySent(R.string.transfer_sent),
     SavedToPasswords(R.string.recovery_saved_password),
+    KeyInDrive(R.string.drive_key_saved),
+    NoDriveKey(R.string.drive_key_missing),
+    NeedsDrive(R.string.drive_key_needs_permission),
     ;
 
-    internal val isGood: Boolean get() = this in setOf(CodeSaved, PhoneAdded, KeySent, SavedToPasswords)
+    internal val isGood: Boolean get() = this in setOf(CodeSaved, PhoneAdded, KeySent, SavedToPasswords, KeyInDrive)
 }
 
 /** The recovery code is only ever kept here, in memory, and is gone when the screen closes. */
@@ -92,7 +99,13 @@ data class AccountScreenState(
     val newCode: RecoveryCode? = null,
     /** Shown as a QR code while this phone waits for the key from another phone. Holds nothing secret. */
     val transferCode: String? = null,
+    /** Google's question about the app's hidden Drive folder, to show once. */
+    val driveQuestion: PendingIntent? = null,
+    /** What to do once Google allowed Drive. */
+    val afterDrive: DriveStep? = null,
 )
+
+enum class DriveStep { Keep, Unlock }
 
 class AccountViewModel(private val repository: AccountRepository, private val sync: SyncRepository) : ViewModel() {
 
@@ -137,6 +150,43 @@ class AccountViewModel(private val repository: AccountRepository, private val sy
                 mutableState.update { it.copy(message = AccountMessage.WrongCode) }
             }
         }
+    }
+
+    /** Keeps the key in Google Drive: no recovery code needed, now or on a new phone. */
+    fun keepInDrive() = withDrive(DriveStep.Keep)
+
+    fun unlockFromDrive() = withDrive(DriveStep.Unlock)
+
+    /** On a new phone, tries Drive by itself, but only if Google allows it without asking. */
+    fun tryDriveQuietly() = work {
+        if (repository.drivePermission() == null && repository.unlockFromDrive()) sync.syncNow()
+    }
+
+    fun onDriveQuestionShown() = mutableState.update { it.copy(driveQuestion = null) }
+
+    fun onDriveAnswer(isAllowed: Boolean) {
+        val step = mutableState.value.afterDrive
+        mutableState.update { it.copy(afterDrive = null) }
+        if (isAllowed && step != null) withDrive(step)
+    }
+
+    private fun withDrive(step: DriveStep) = work {
+        val question = repository.drivePermission()
+        if (question != null) {
+            mutableState.update { it.copy(driveQuestion = question, afterDrive = step) }
+            return@work
+        }
+        when (step) {
+            DriveStep.Keep -> {
+                repository.keepInDrive()
+                mutableState.update { it.copy(message = AccountMessage.KeyInDrive) }
+            }
+            DriveStep.Unlock -> if (!repository.unlockFromDrive()) {
+                mutableState.update { it.copy(message = AccountMessage.NoDriveKey) }
+                return@work
+            }
+        }
+        sync.syncNow()
     }
 
     fun syncNow() = work { sync.syncNow() }
@@ -187,6 +237,7 @@ class AccountViewModel(private val repository: AccountRepository, private val sy
                     AccountProblem.Offline -> AccountMessage.Offline
                     AccountProblem.Rejected -> AccountMessage.Rejected
                     AccountProblem.NotATransfer -> AccountMessage.NotATransfer
+                    AccountProblem.NeedsDrive -> AccountMessage.NeedsDrive
                 }
                 mutableState.update { it.copy(message = message) }
             } finally {
@@ -205,6 +256,15 @@ fun AccountScreen(
     val status by viewModel.status.collectAsStateWithLifecycle()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val syncStatus by viewModel.syncStatus.collectAsStateWithLifecycle()
+    val askDrive = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
+        viewModel.onDriveAnswer(it.resultCode == Activity.RESULT_OK)
+    }
+    LaunchedEffect(state.driveQuestion) {
+        state.driveQuestion?.let {
+            viewModel.onDriveQuestionShown()
+            askDrive.launch(IntentSenderRequest.Builder(it).build())
+        }
+    }
 
     ListScaffold(stringResource(R.string.account), onClose) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -227,13 +287,12 @@ fun AccountScreen(
                     when {
                         newCode != null -> NewCode(newCode, current.email, state.isBusy, viewModel)
                         current.keys == KeyStatus.Unknown -> CheckKeys(state.isBusy, viewModel::checkKeys)
-                        current.keys == KeyStatus.NeedsNewCode -> Introduction(viewModel::createCode)
+                        current.keys == KeyStatus.NeedsNewCode -> Introduction(state.isBusy, viewModel)
                         current.keys == KeyStatus.NeedsExistingCode && transferCode != null -> Transfer(transferCode, viewModel)
-                        current.keys == KeyStatus.NeedsExistingCode ->
-                            ExistingCode(state.isBusy, viewModel::unlock, onUseOtherPhone = viewModel::startTransfer)
+                        current.keys == KeyStatus.NeedsExistingCode -> ExistingCode(state.isBusy, viewModel)
                         else -> SyncCard(syncStatus, state.isBusy, viewModel::syncNow)
                     }
-                    if (newCode == null && transferCode == null) AccountActions(current.keys, state.isBusy, viewModel)
+                    if (newCode == null && transferCode == null) AccountActions(current, state.isBusy, viewModel)
                 }
             }
         }
@@ -293,11 +352,18 @@ private fun CheckKeys(isBusy: Boolean, onCheck: () -> Unit) {
     if (!isBusy) OutlinedButton(onClick = onCheck) { Text(stringResource(R.string.try_again)) }
 }
 
+/** A new account. Google Drive first: most people would lose a code they had to write down. */
 @Composable
-private fun Introduction(onCreate: () -> Unit) {
-    Text(stringResource(R.string.recovery_title), style = MaterialTheme.typography.titleLarge)
-    Text(stringResource(R.string.recovery_intro))
-    Button(onClick = onCreate, Modifier.fillMaxWidth()) { Text(stringResource(R.string.recovery_show)) }
+private fun Introduction(isBusy: Boolean, viewModel: AccountViewModel) {
+    Text(stringResource(R.string.drive_key_title), style = MaterialTheme.typography.titleLarge)
+    Text(stringResource(R.string.drive_key_intro))
+    Button(onClick = viewModel::keepInDrive, Modifier.fillMaxWidth(), enabled = !isBusy) {
+        Text(stringResource(R.string.drive_key_keep))
+    }
+    TextButton(onClick = viewModel::createCode, Modifier.fillMaxWidth(), enabled = !isBusy) {
+        Text(stringResource(R.string.drive_key_use_code))
+    }
+    Text(stringResource(R.string.drive_key_code_details), color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 /** Saved only after two parts are typed back, because a code nobody wrote down protects nothing. */
@@ -332,18 +398,25 @@ private fun NewCode(code: RecoveryCode, email: String, isBusy: Boolean, viewMode
     TextButton(onClick = viewModel::forgetNewCode, enabled = !isBusy) { Text(stringResource(R.string.not_now)) }
 }
 
+/** The account was set up elsewhere: Google Drive first, then the other phone, then the code. */
 @Composable
-private fun ExistingCode(isBusy: Boolean, onUnlock: (String) -> Unit, onUseOtherPhone: () -> Unit) {
+private fun ExistingCode(isBusy: Boolean, viewModel: AccountViewModel) {
     BlockScreenshots()
+    LaunchedEffect(Unit) { viewModel.tryDriveQuietly() }
     var text by remember { mutableStateOf("") }
-    Text(stringResource(R.string.recovery_enter_title), style = MaterialTheme.typography.titleLarge)
+    Text(stringResource(R.string.drive_key_unlock_title), style = MaterialTheme.typography.titleLarge)
+    Text(stringResource(R.string.drive_key_unlock_intro))
+    Button(onClick = viewModel::unlockFromDrive, Modifier.fillMaxWidth(), enabled = !isBusy) {
+        Text(stringResource(R.string.drive_key_unlock))
+    }
+    OutlinedButton(onClick = viewModel::startTransfer, Modifier.fillMaxWidth(), enabled = !isBusy) {
+        Text(stringResource(R.string.transfer_use_other_phone))
+    }
+    Text(stringResource(R.string.recovery_enter_title), style = MaterialTheme.typography.titleMedium)
     Text(stringResource(R.string.recovery_enter))
     RecoveryCodeField(stringResource(R.string.recovery_code), text, { text = it })
-    Button(onClick = { onUnlock(text) }, Modifier.fillMaxWidth(), enabled = !isBusy && text.isNotBlank()) {
+    OutlinedButton(onClick = { viewModel.unlock(text) }, Modifier.fillMaxWidth(), enabled = !isBusy && text.isNotBlank()) {
         Text(stringResource(R.string.recovery_unlock))
-    }
-    OutlinedButton(onClick = onUseOtherPhone, Modifier.fillMaxWidth(), enabled = !isBusy) {
-        Text(stringResource(R.string.transfer_use_other_phone))
     }
     Text(stringResource(R.string.recovery_lost), color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
@@ -456,9 +529,24 @@ private fun CodeField(label: String, value: String, onChange: (String) -> Unit, 
 }
 
 @Composable
-private fun AccountActions(keys: KeyStatus, isBusy: Boolean, viewModel: AccountViewModel) {
+private fun AccountActions(account: AccountStatus.SignedIn, isBusy: Boolean, viewModel: AccountViewModel) {
     var isConfirmingDelete by remember { mutableStateOf(false) }
-    if (keys == KeyStatus.Ready) {
+    val keys = account.keys
+    if (keys == KeyStatus.Ready && account.keyInDrive) {
+        Text(stringResource(R.string.drive_key_on), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        OutlinedButton(onClick = viewModel::createCode, Modifier.fillMaxWidth(), enabled = !isBusy) {
+            Text(stringResource(R.string.drive_key_use_code))
+        }
+    } else if (keys == KeyStatus.Ready) {
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.drive_key_offer_title), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.drive_key_offer))
+                Button(onClick = viewModel::keepInDrive, Modifier.fillMaxWidth(), enabled = !isBusy) {
+                    Text(stringResource(R.string.drive_key_keep))
+                }
+            }
+        }
         OutlinedButton(onClick = viewModel::createCode, Modifier.fillMaxWidth(), enabled = !isBusy) {
             Text(stringResource(R.string.recovery_new))
         }

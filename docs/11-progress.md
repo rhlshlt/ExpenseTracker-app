@@ -262,6 +262,17 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] Released as 0.10.1: tag `v0.10.1` on `5df1944`, signed (versionCode 1002), `EvenUp.apk` on the website (download checked), installed over 0.10.0 with data kept, `version.txt` = 0.10.1 (website commit `60dfdb4`)
 - Known: a backup containing a UPI account cannot be opened by 0.10.0; update first. Because every user now has a UPI account, a phone still on 0.10.0 that shares the account pauses personal sync until it is updated
 
+**After 0.10.1: the key in Google Drive** (branch `feat/key-in-drive`, for 0.10.2)
+- [x] Decided 22 December 2026: the Google account is enough, the recovery code optional ([v2/14](v2/14-key-in-google-drive.md), [08-security §8.7](08-security.md)). No server change, no cost
+- [x] New users: "Keep my key in Google Drive" first, "Use a recovery code instead" below
+- [x] New phones: unlock with Google Drive by themselves when Google allows it; otherwise a button, then the other phone or the code
+- [x] Existing users: a card to stop needing the code; Settings can switch back to a code
+- [x] The key file is left out of Drive backups; deleting the account deletes it
+- [x] Privacy policy (not published yet), join and backup texts
+- [x] Tests: the hidden code for one account only, it opens the server's key and the old code doesn't, damaged or missing files; four screen tests
+- [ ] Build passes on GitHub
+- [ ] Tried on the phone and the tablet
+
 ### Version 1, later phases
 - [ ] **Phase 6, receipts:** postponed. Decide at the end whether the app gets pictures of bills at all (**you**). See the [plan](12-receipts-plan.md)
 - [ ] **Phase 8, release:** accessibility pass, slow-phone test, free developer account (Google's limited distribution). Done already: [security checklist](08-security.md), install page

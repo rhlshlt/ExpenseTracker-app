@@ -154,7 +154,7 @@
     <string name="invite_rejected">सर्वर ने मना कर दिया। बाद में फिर कोशिश करें।</string>
     <string name="join_title">समूह से जुड़ें</string>
     <string name="join_scan">QR कोड से जुड़ें</string>
-    <string name="join_sign_in">समूह से जुड़ने के लिए पहले Google से साइन इन करें और रिकवरी कोड सेव करें।</string>
+    <string name="join_sign_in">ग्रुप में जुड़ने के लिए पहले सेटिंग, अकाउंट में Google से साइन इन करें और चाबी Google Drive में रखें।</string>
     <string name="join_sign_in_button">साइन इन करें</string>
     <string name="join_from">%s ने बुलाया है</string>
     <string name="join_explain">आप समूह के सारे खर्च देखेंगे, और दूसरे देखेंगे कि आप क्या जोड़ते हैं। आपके निजी लेन-देन निजी रहेंगे।</string>

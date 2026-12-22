@@ -1,5 +1,7 @@
 package io.github.rhlshlt.expensetracker
 
+import android.app.PendingIntent
+import android.content.Intent
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
@@ -10,6 +12,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.rhlshlt.expensetracker.data.AccountException
 import io.github.rhlshlt.expensetracker.data.AccountProblem
@@ -44,7 +47,7 @@ class AccountScreenTest {
     fun `a new user signs in and has to prove the recovery code was written down`() {
         show(GoogleResult.Token("token", "nonce"))
         button("Continue with Google").performClick()
-        button("Show my recovery code").performClick()
+        button("Use a recovery code instead").performClick()
         val groups = checkNotNull(viewModel.state.value.newCode).groups
 
         field("Part 2").performScrollTo().performTextInput("XXXX")
@@ -59,6 +62,56 @@ class AccountScreenTest {
         assertEquals(groups, accounts.code?.groups)
         compose.onNodeWithText("Your account is ready.").assertExists()
         assertNull("the code is forgotten", viewModel.state.value.newCode)
+    }
+
+    @Test
+    fun `a new user keeps the key in Google Drive and writes nothing down`() {
+        show(GoogleResult.Token("token", "nonce"))
+        button("Continue with Google").performClick()
+        button("Keep my key in Google Drive").performClick()
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Your key is in your Google Drive. You don't need a recovery code.").assertExists()
+        assertEquals(accounts.code, accounts.driveCode)
+        assertNull("no code to write down", viewModel.state.value.newCode)
+        assertEquals(true, (accounts.status.value as AccountStatus.SignedIn).keyInDrive)
+        button("Use a recovery code instead").performScrollTo().assertExists()
+    }
+
+    @Test
+    fun `a new phone opens with Google Drive by itself`() {
+        val hidden = RecoveryCode.create()
+        accounts.code = hidden
+        accounts.driveCode = hidden
+        show(GoogleResult.Token("token", "nonce"))
+        button("Continue with Google").performClick()
+        compose.waitForIdle()
+
+        assertEquals(KeyStatus.Ready, (accounts.status.value as AccountStatus.SignedIn).keys)
+    }
+
+    @Test
+    fun `without a key in Drive, the other ways are offered`() {
+        accounts.code = RecoveryCode.create()
+        show(GoogleResult.Token("token", "nonce"))
+        button("Continue with Google").performClick()
+        button("Unlock with Google Drive").performClick()
+
+        compose.onNodeWithText("Google Drive has no key for this account.", substring = true).assertExists()
+        button("Use your other phone instead").performScrollTo().assertExists()
+        field("Recovery code").performScrollTo().assertExists()
+    }
+
+    @Test
+    fun `someone with a recovery code can stop needing it`() {
+        accounts.code = RecoveryCode.create()
+        accounts.set(KeyStatus.Ready)
+        show(GoogleResult.Token("token", "nonce"))
+        button("Keep my key in Google Drive").performScrollTo().performClick()
+        compose.waitForIdle()
+
+        assertEquals(accounts.code, accounts.driveCode)
+        button("Use a recovery code instead").performScrollTo().assertExists()
     }
 
     @Test
@@ -184,6 +237,11 @@ class FakeAccounts : AccountRepository {
     var code: RecoveryCode? = null
     var isOffline = false
 
+    /** The hidden code in the user's Google Drive, if any. */
+    var driveCode: RecoveryCode? = null
+    var isDriveAllowed = true
+    private var keyInDrive = false
+
     override suspend fun signIn(idToken: String, nonce: String) {
         if (isOffline) throw AccountException(AccountProblem.Offline)
         checkKeys()
@@ -194,7 +252,29 @@ class FakeAccounts : AccountRepository {
 
     override suspend fun useNewCode(code: RecoveryCode) {
         this.code = code
+        driveCode = null
+        keyInDrive = false
         set(KeyStatus.Ready)
+    }
+
+    override suspend fun drivePermission(): PendingIntent? =
+        if (isDriveAllowed) null else PendingIntent.getActivity(ApplicationProvider.getApplicationContext(), 0, Intent(), PendingIntent.FLAG_IMMUTABLE)
+
+    override suspend fun keepInDrive() {
+        if (!isDriveAllowed) throw AccountException(AccountProblem.NeedsDrive)
+        val hidden = RecoveryCode.create()
+        code = hidden
+        driveCode = hidden
+        keyInDrive = true
+        set(KeyStatus.Ready)
+    }
+
+    override suspend fun unlockFromDrive(): Boolean {
+        val hidden = driveCode ?: return false
+        if (hidden != code) return false
+        keyInDrive = true
+        set(KeyStatus.Ready)
+        return true
     }
 
     override suspend fun unlock(code: RecoveryCode): Boolean {
@@ -227,7 +307,7 @@ class FakeAccounts : AccountRepository {
 
     override suspend fun deleteAccount() = signOut()
 
-    private fun set(keys: KeyStatus) {
-        status.value = AccountStatus.SignedIn("asha@example.com", keys)
+    fun set(keys: KeyStatus) {
+        status.value = AccountStatus.SignedIn("asha@example.com", keys, keyInDrive)
     }
 }

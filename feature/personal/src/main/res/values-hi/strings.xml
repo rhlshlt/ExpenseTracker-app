@@ -259,7 +259,7 @@
     <string name="drive_on">साप्ताहिक बैकअप चालू है</string>
     <string name="drive_needs_permission">रुका हुआ: Google को आपकी अनुमति फिर से चाहिए</string>
     <string name="drive_last">Drive में पिछली बार सेव: %s</string>
-    <string name="drive_no_account">Drive में बैकअप के लिए पहले सेटिंग्स के अकाउंट में साइन इन करें और रिकवरी कोड सेव करें।</string>
+    <string name="drive_no_account">Drive पर बैकअप के लिए पहले सेटिंग, अकाउंट में Google से साइन इन करें और चाबी Google Drive में रखें।</string>
     <string name="drive_turn_on">साप्ताहिक बैकअप चालू करें</string>
     <string name="drive_save_now">अभी बैकअप लें</string>
     <string name="drive_allow">अनुमति दें और बैकअप लें</string>

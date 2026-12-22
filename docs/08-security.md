@@ -145,3 +145,19 @@ Gone through on 22 December 2026 for 0.10.0: server steps 0008 to 0011 and the a
 | Libraries | 341 libraries checked against osv.dev on 22 December 2026: none with known vulnerabilities. The "Library check" workflow repeats this on every library change. |
 | Secrets | Gitleaks on every push. The test app's key moved out of the public repository into a GitHub secret. |
 | Text names shared by modules | One clash made a button say "Remove account"; renamed, and the other shared names were checked to have the same text. |
+
+## 8.7 The key in Google Drive (0.10.2)
+
+Decided on 22 December 2026, replacing D-8: the Google account is enough, the recovery code is optional. Plan: [v2/14](v2/14-key-in-google-drive.md).
+
+| Who | Can they open a user's data? |
+|---|---|
+| Our server, or someone who breaks into it | No: it has the locked key, not the hidden code |
+| Google alone | No: Drive has the hidden code, not the locked key |
+| Someone who takes over the user's Google account | **Yes**: they can sign in to the app and allow Drive. Before 0.10.2 they also needed the recovery code |
+| A user who chose a recovery code | Unchanged from before |
+
+- The hidden code has the same 140 bits as a recovery code, and locks the key the same way (Tink, tied to the account ID).
+- Drive holds only the hidden code, never the key. The file names the account, so a file left from a deleted account opens nothing.
+- Drive is written first, then the server, so the server never holds a key locked with a code that is nowhere.
+- Switching to a recovery code locks the key again with it; the Drive file then opens nothing and is deleted when Google allows it without asking.
