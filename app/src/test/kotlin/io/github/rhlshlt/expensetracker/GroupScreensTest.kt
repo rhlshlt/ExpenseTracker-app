@@ -142,21 +142,68 @@ class GroupScreensTest {
         runBlocking { groups.addExamples() }
         start()
         compose.onNodeWithContentDescription("Add expense").performClick()
-        button("Personal").assertIsSelected()
+        button("For").assertTextContains("Personal")
         field("Amount").performTextInput("250")
         field("Description (optional)").performTextInput("Snacks")
-        button("Goa trip").performClick()
+        button("For").performClick()
+        button("Personal", inSheet = true).assertIsSelected()
+        button("Goa trip", inSheet = true).performClick()
         compose.onNodeWithText("Move what you typed to Goa trip?").assertIsDisplayed()
         button("Move").performClick()
         compose.waitForIdle()
 
-        button("Goa trip").assertIsSelected()
+        button("For").assertTextContains("Goa trip")
         field("Total").assertTextContains("250")
         button("Save to Goa trip").performClick()
         compose.waitForIdle()
         val added = groups.expenses.value.single { it.title == "Snacks" }
         assertEquals("goa", added.groupId)
         assertEquals(250_00L, added.totalPaise)
+
+        // That was for this time only.
+        compose.onNodeWithContentDescription("Add expense").performClick()
+        button("For").assertTextContains("Personal")
+    }
+
+    @Test
+    fun `new entries start with a group only if asked, and only while the user is in it`() {
+        runBlocking { groups.addExamples() }
+        start()
+        chooseStart("Goa trip")
+        button("Save to Goa trip").assertExists()
+        compose.onNodeWithContentDescription("Close").performClick()
+
+        compose.onNodeWithContentDescription("Add expense").performClick()
+        button("Save to Goa trip").assertExists()
+        button("For").performClick()
+        compose.onNodeWithText("New entries start here").assertExists()
+        button("Flat", inSheet = true).performClick() // without the box: this time only
+        button("Save to Flat").assertExists()
+        compose.onNodeWithContentDescription("Close").performClick()
+
+        compose.onNodeWithContentDescription("Add expense").performClick()
+        button("Save to Goa trip").assertExists()
+        compose.onNodeWithContentDescription("Close").performClick()
+
+        val all = groups.groups.value
+        groups.groups.value = all.map { if (it.id == "goa") it.copy(isLeft = true) else it }
+        compose.onNodeWithContentDescription("Add expense").performClick()
+        button("For").assertTextContains("Personal")
+        compose.onNodeWithContentDescription("Close").performClick()
+        groups.groups.value = all
+
+        chooseStart("Personal")
+        compose.onNodeWithContentDescription("Close").performClick()
+        compose.onNodeWithContentDescription("Add expense").performClick()
+        button("For").assertTextContains("Personal")
+    }
+
+    private fun chooseStart(name: String) {
+        compose.onNodeWithContentDescription("Add expense").performClick()
+        button("For").performClick()
+        button("Start with my choice next time").performClick()
+        button(name, inSheet = true).performClick()
+        compose.waitForIdle()
     }
 
     @Test
@@ -165,12 +212,13 @@ class GroupScreensTest {
         start()
         button("Flat").performClick()
         compose.onNodeWithContentDescription("Add expense").performClick()
-        button("Flat").assertIsSelected()
+        button("For").assertTextContains("Flat")
         button("Save to Flat").assertExists()
 
-        button("Personal").performClick()
+        button("For").performClick()
+        button("Personal", inSheet = true).performClick()
         compose.waitForIdle()
-        button("Personal").assertIsSelected()
+        button("For").assertTextContains("Personal")
         field("Description (optional)").assertExists()
     }
 
@@ -639,6 +687,10 @@ class GroupScreensTest {
     }
 
     private fun button(text: String) = compose.onNode(hasText(text) and hasClickAction() and !hasSetTextAction())
+
+    /** One of the choices in the list behind "For", not the button that shows the current one. */
+    private fun button(text: String, inSheet: Boolean) =
+        compose.onNode(hasText(text) and SemanticsMatcher("is a choice: $inSheet") { it.config.contains(SemanticsProperties.Selected) == inSheet })
 
     /** A row that says what tapping it does, for screen readers. */
     private fun clickLabel(label: String) = SemanticsMatcher("click label is $label") { it.config.getOrNull(SemanticsActions.OnClick)?.label == label }

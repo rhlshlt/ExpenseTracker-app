@@ -51,18 +51,14 @@ import io.github.rhlshlt.expensetracker.personal.CategoryChoices
 import io.github.rhlshlt.expensetracker.personal.ChipGroup
 import io.github.rhlshlt.expensetracker.personal.ChoiceChip
 import io.github.rhlshlt.expensetracker.personal.DateChoices
-import io.github.rhlshlt.expensetracker.personal.Destination
-import io.github.rhlshlt.expensetracker.personal.DestinationChoices
-import io.github.rhlshlt.expensetracker.personal.DestinationsViewModel
+import io.github.rhlshlt.expensetracker.personal.DestinationPicker
 import io.github.rhlshlt.expensetracker.personal.EditorScaffold
 import io.github.rhlshlt.expensetracker.personal.EntryDraft
-import io.github.rhlshlt.expensetracker.personal.MoveDialog
 import io.github.rhlshlt.expensetracker.personal.dayLabel
 import io.github.rhlshlt.expensetracker.ui.AmountText
 import kotlin.math.abs
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
-import io.github.rhlshlt.expensetracker.personal.R as PersonalR
 
 @Composable
 fun SharedExpenseScreen(
@@ -99,10 +95,6 @@ fun SharedExpenseScreen(
         return
     }
     val readOnly = state.readOnly
-    val destinations by koinViewModel<DestinationsViewModel>().destinations.collectAsStateWithLifecycle()
-    // Null: not moving. Empty: to Personal.
-    var moving by rememberSaveable { mutableStateOf<String?>(null) }
-    fun move(to: String) = onMoveTo?.invoke(to.ifEmpty { null }, EntryDraft(state.amount, state.title))
     EditorScaffold(
         title = stringResource(
             when {
@@ -120,14 +112,13 @@ fun SharedExpenseScreen(
         saveLabel = if (state.isNew && state.groupName.isNotEmpty()) stringResource(R.string.save_to, state.groupName) else null,
     ) {
         if (state.isLoaded && state.isNew && onMoveTo != null) {
-            DestinationChoices(destinations, selected = groupId) { to ->
-                val target = to.orEmpty()
-                when {
-                    to == groupId -> Unit
-                    state.amount.isNotBlank() || state.title.isNotBlank() -> moving = target
-                    else -> move(target)
-                }
-            }
+            val draftNow = EntryDraft(state.amount, state.title)
+            DestinationPicker(
+                selected = groupId,
+                hasTyped = !draftNow.isEmpty,
+                kept = stringResource(R.string.destination_kept_group),
+                onMove = { to -> onMoveTo(to, draftNow) },
+            )
         }
         when {
             !state.isLoaded -> Unit
@@ -138,22 +129,6 @@ fun SharedExpenseScreen(
             }
         }
     }
-    moving?.let { to ->
-        MoveConfirm(to, destinations, onMove = {
-            moving = null
-            move(to)
-        }, onDismiss = { moving = null })
-    }
-}
-
-@Composable
-internal fun MoveConfirm(to: String, destinations: List<Destination>, onMove: () -> Unit, onDismiss: () -> Unit) {
-    MoveDialog(
-        to = destinations.find { it.id == to }?.name ?: stringResource(PersonalR.string.destination_personal),
-        kept = stringResource(R.string.destination_kept_group),
-        onMove = onMove,
-        onDismiss = onDismiss,
-    )
 }
 
 @Composable

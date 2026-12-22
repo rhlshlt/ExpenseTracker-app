@@ -16,7 +16,7 @@ val personalModule = module {
             draft = parameters.getOrNull<EntryDraft>(),
         )
     }
-    viewModel { DestinationsViewModel(get()) }
+    viewModel { DestinationsViewModel(get(), get()) }
     viewModel { parameters -> AccountEditorViewModel(parameters.getOrNull(), get()) }
     viewModel { CategoriesViewModel(get()) }
     viewModel { BackupViewModel(get()) }

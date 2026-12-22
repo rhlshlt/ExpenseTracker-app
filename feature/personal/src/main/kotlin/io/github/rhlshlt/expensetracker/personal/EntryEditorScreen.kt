@@ -73,9 +73,6 @@ fun EntryEditorScreen(
         }
     }
 
-    val destinations by koinViewModel<DestinationsViewModel>().destinations.collectAsStateWithLifecycle()
-    var moving by rememberSaveable { mutableStateOf<String?>(null) }
-    fun move(groupId: String) = onMoveTo?.invoke(groupId, EntryDraft(state.amount, state.description))
     EditorScaffold(
         title = stringResource(if (state.isNew) R.string.entry_add else R.string.entry_edit),
         onClose = onClose,
@@ -84,26 +81,14 @@ fun EntryEditorScreen(
         onDelete = viewModel::delete,
     ) {
         if (state.isLoaded && state.isNew && onMoveTo != null) {
-            DestinationChoices(destinations, selected = null) { groupId ->
-                when {
-                    groupId == null -> Unit
-                    state.hasTyped -> moving = groupId
-                    else -> move(groupId)
-                }
-            }
+            DestinationPicker(
+                selected = null,
+                hasTyped = state.hasTyped,
+                kept = stringResource(R.string.destination_kept_personal),
+                onMove = { groupId -> if (groupId != null) onMoveTo(groupId, EntryDraft(state.amount, state.description)) },
+            )
         }
         if (state.isLoaded) EntryForm(state, viewModel, onAddAccount, onAddCategory)
-    }
-    moving?.let { groupId ->
-        MoveDialog(
-            to = destinations.find { it.id == groupId }?.name.orEmpty(),
-            kept = stringResource(R.string.destination_kept_personal),
-            onMove = {
-                moving = null
-                move(groupId)
-            },
-            onDismiss = { moving = null },
-        )
     }
 }
 
