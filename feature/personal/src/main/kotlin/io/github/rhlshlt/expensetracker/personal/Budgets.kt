@@ -168,7 +168,6 @@ private fun BudgetRow(name: String, progress: BudgetProgress?, onClick: () -> Un
 @Composable
 internal fun BudgetBar(progress: BudgetProgress, trackColor: Color = ProgressIndicatorDefaults.linearTrackColor) {
     val colors = MaterialTheme.colorScheme
-    val amount = formatRupees(progress.leftPaise.absoluteValue)
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         LinearProgressIndicator(
             progress = { progress.fraction },
@@ -179,11 +178,7 @@ internal fun BudgetBar(progress: BudgetProgress, trackColor: Color = ProgressInd
             trackColor = trackColor,
         )
         Text(
-            text = when (progress.level) {
-                BudgetLevel.Fine -> stringResource(R.string.budget_left, amount)
-                BudgetLevel.Close -> stringResource(R.string.budget_close, amount)
-                BudgetLevel.Over -> stringResource(R.string.budget_over, amount)
-            },
+            text = budgetText(progress),
             color = if (progress.level == BudgetLevel.Over) colors.error else colors.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium,
         )
@@ -214,5 +209,16 @@ private fun BudgetEditor(title: String, current: Long?, onSave: (Long) -> Unit, 
             modifier = Modifier.focusRequester(focus),
             problem = stringResource(R.string.amount_missing).takeIf { showProblem && (parseRupees(amount) ?: 0) == 0L },
         )
+    }
+}
+
+/** What is left of a budget, or how far it is exceeded. */
+@Composable
+internal fun budgetText(progress: BudgetProgress): String {
+    val amount = formatRupees(progress.leftPaise.absoluteValue)
+    return when (progress.level) {
+        BudgetLevel.Fine -> stringResource(R.string.budget_left, amount)
+        BudgetLevel.Close -> stringResource(R.string.budget_close, amount)
+        BudgetLevel.Over -> stringResource(R.string.budget_over, amount)
     }
 }

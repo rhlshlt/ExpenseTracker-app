@@ -121,7 +121,7 @@ class BankMessageScreenTest {
     fun `the digits of an account can be set`() {
         addBank(lastDigits = null)
         compose.setContent { ExpenseTheme { ExpenseApp(openLock(), null) } }
-        button("My bank").performClick()
+        button("My bank").performScrollTo().performClick()
         field("Last digits of the account or card (optional)").performScrollTo().performTextInput("XX 5789")
         button("Save").performClick()
         compose.waitForIdle()

@@ -1,10 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="home_title">होम</string>
     <string name="home_spent_this_month">इस महीने का खर्च</string>
-    <string name="home_recent">हाल के</string>
-    <string name="home_see_all">सभी देखें</string>
-    <string name="home_no_entries">अपना पहला खर्च जोड़ने के लिए + दबाएँ।</string>
+    <string name="home_morning">सुप्रभात</string>
+    <string name="home_afternoon">नमस्ते</string>
+    <string name="home_evening">शुभ संध्या</string>
+    <string name="home_welcome">स्वागत है</string>
+    <string name="home_start_title">देखें कि आपका पैसा कहाँ जाता है</string>
+    <string name="home_start_message">अपना खर्च जोड़ें, अकेले या दोस्तों के साथ।</string>
+    <string name="home_start_button">अपना पहला खर्च जोड़ें</string>
+    <string name="home_next">आगे क्या करें</string>
+    <string name="home_budget">महीने का बजट तय करें</string>
+    <string name="home_budget_details">देखें कि हर दिन कितना खर्च कर सकते हैं</string>
+    <string name="home_share">दोस्तों के साथ खर्च बाँटें</string>
+    <string name="home_share_details">ग्रुप बनाएँ और उन्हें बुलाएँ</string>
+    <string name="home_safe">अपने लेन-देन सुरक्षित रखें</string>
+    <string name="home_safe_details">साइन इन करें, ताकि वे नए फ़ोन पर वापस मिलें</string>
+    <string name="home_last_days">पिछले 7 दिन</string>
+    <string name="home_get_back">आपको मिलने हैं</string>
+    <string name="home_owe">आपको देने हैं</string>
 
     <string name="entries_title">लेन-देन</string>
     <string name="entries_empty_title">अभी कोई लेन-देन नहीं</string>

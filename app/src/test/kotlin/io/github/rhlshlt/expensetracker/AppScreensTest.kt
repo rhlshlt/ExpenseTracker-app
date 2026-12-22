@@ -45,7 +45,7 @@ class AppScreensTest {
     @Test
     fun `every tab opens its screen and Back returns to Home`() {
         start()
-        assertOn("Home")
+        button("Home").assertIsSelected()
 
         for (tab in listOf("Entries", "Groups", "Analytics")) {
             button(tab).performClick().assertIsSelected()
@@ -53,7 +53,7 @@ class AppScreensTest {
         }
 
         pressBack()
-        assertOn("Home")
+        button("Home").assertIsSelected()
 
         pressBack()
         assertTrue("Back on Home should leave the app", compose.activity.isFinishing)
@@ -83,9 +83,11 @@ class AppScreensTest {
         button("Food").performScrollTo().performClick().assertIsSelected()
         button("Save").performClick()
 
-        assertOn("Home")
-        compose.onNodeWithText("Dinner").performScrollTo().assertIsDisplayed()
+        button("Home").assertIsSelected()
+        compose.onNodeWithText("Spent this month").assertIsDisplayed()
         button("Cash").assertTextContains("−₹840.50")
+        button("Entries").performClick()
+        compose.onNodeWithText("Dinner").assertIsDisplayed()
         val saved = entries().single()
         assertEquals(840_50L, saved.amountPaise)
         assertEquals("system:food", saved.categoryId)
@@ -142,7 +144,8 @@ class AppScreensTest {
     fun `an entry can be edited`() {
         addEntry()
         start()
-        button("Lunch").performScrollTo().performClick()
+        button("Entries").performClick()
+        button("Lunch").performClick()
 
         field("Amount").performTextReplacement("250")
         button("Save").performClick()
@@ -154,7 +157,8 @@ class AppScreensTest {
     fun `deleting offers Undo`() {
         addEntry()
         start()
-        button("Lunch").performScrollTo().performClick()
+        button("Entries").performClick()
+        button("Lunch").performClick()
 
         compose.onNodeWithContentDescription("Delete entry").performClick()
         compose.waitForIdle()
@@ -168,7 +172,7 @@ class AppScreensTest {
     @Test
     fun `money owed on a new credit card starts as a negative balance`() {
         start()
-        button("Add account").performClick()
+        button("Add account").performScrollTo().performClick()
         button("Credit card").performClick()
         field("Name").performTextInput("My card")
         field("Amount you already owed (optional)").performTextInput("1500")
@@ -181,7 +185,7 @@ class AppScreensTest {
     @Test
     fun `a UPI account can be chosen to pay from`() {
         start()
-        button("Add account").performClick()
+        button("Add account").performScrollTo().performClick()
         button("UPI").performClick()
         field("Name").performTextInput("PhonePe")
         button("Save").performClick()

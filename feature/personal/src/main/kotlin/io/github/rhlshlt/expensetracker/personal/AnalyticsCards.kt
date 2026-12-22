@@ -18,7 +18,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardColors
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
@@ -97,11 +99,11 @@ internal fun SummaryCard(state: AnalyticsState) {
 
 /** Refunds can be more than the spending. "Came back" is clearer than a minus sign. */
 @Composable
-private fun spentText(paise: Long): String =
+internal fun spentText(paise: Long): String =
     if (paise < 0) stringResource(R.string.came_back, formatRupees(-paise)) else formatRupees(paise)
 
 @Composable
-private fun CompareText(comparison: Comparison, period: String) {
+internal fun CompareText(comparison: Comparison, period: String) {
     compareText(comparison, period)?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
 }
 
@@ -432,7 +434,7 @@ internal fun PlacesCard(insights: MonthInsights, onOpen: (String) -> Unit) {
 
 /** A row that opens something, which the arrow at its end shows. */
 @Composable
-private fun TappableRow(onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
+internal fun TappableRow(onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -454,14 +456,10 @@ private fun TappableRow(onClick: () -> Unit, content: @Composable RowScope.() ->
 
 /** Lighter than the screen behind it, in both themes. */
 @Composable
-private fun SectionCard(title: String?, content: @Composable ColumnScope.() -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    val isDark = colors.surface.luminance() < 0.5f
+internal fun SectionCard(title: String?, content: @Composable ColumnScope.() -> Unit) {
     OutlinedCard(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.outlinedCardColors(
-            containerColor = if (isDark) colors.surfaceContainer else colors.surfaceContainerLowest,
-        ),
+        colors = sectionCardColors(),
     ) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = if (title == null) 4.dp else 16.dp)) {
             if (title != null) {
@@ -477,3 +475,14 @@ private fun SectionCard(title: String?, content: @Composable ColumnScope.() -> U
         }
     }
 }
+
+/** White on a light page, and a little lighter than a dark one. */
+@Composable
+internal fun sectionCardColors(): CardColors {
+    val colors = MaterialTheme.colorScheme
+    return CardDefaults.outlinedCardColors(
+        containerColor = if (colors.isDark) colors.surfaceContainer else colors.surfaceContainerLowest,
+    )
+}
+
+internal val ColorScheme.isDark: Boolean get() = surface.luminance() < 0.5f

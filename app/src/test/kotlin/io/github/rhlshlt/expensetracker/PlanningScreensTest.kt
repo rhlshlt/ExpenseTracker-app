@@ -71,8 +71,8 @@ class PlanningScreensTest {
         saveRule()
         start()
 
-        compose.onNodeWithText("Rent is due").assertIsDisplayed()
-        button("Add").performClick()
+        compose.onNodeWithText("Rent is due").performScrollTo().assertIsDisplayed()
+        button("Add").performScrollTo().performClick()
 
         compose.onNodeWithText("Rent is due").assertDoesNotExist()
         assertEquals("Rent", entries().single().description)
@@ -83,7 +83,7 @@ class PlanningScreensTest {
         saveRule()
         start()
 
-        button("Skip").performClick()
+        button("Skip").performScrollTo().performClick()
 
         compose.onNodeWithText("Rent is due").assertDoesNotExist()
         assertTrue(entries().isEmpty())
@@ -119,7 +119,7 @@ class PlanningScreensTest {
 
         compose.onNodeWithText("Almost used up: ₹150 left").assertIsDisplayed()
         repeat(2) { compose.onNodeWithContentDescription("Close").performClick() }
-        compose.onNodeWithText("Almost used up: ₹150 left").assertIsDisplayed()
+        compose.onNodeWithText("Almost used up: ₹150 left").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -128,7 +128,7 @@ class PlanningScreensTest {
         runBlocking { storage.planning.saveBudget(YearMonth.now(), Budget("system:food", 500_00)) }
         start()
 
-        compose.onNodeWithText("Over budget by ₹350").assertIsDisplayed()
+        compose.onNodeWithText("Over budget by ₹350").performScrollTo().assertIsDisplayed()
     }
 
     @Test

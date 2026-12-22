@@ -351,11 +351,18 @@ private fun MainScreens(
         entryProvider = entryProvider {
             entry<HomeKey> {
                 HomeScreen(
-                    onOpenEntry = ::openEntry,
+                    onAddExpense = { scope.launch { openNewEntry() } },
+                    onOpenAnalytics = { backStack.showTab(AnalyticsKey) },
+                    onOpenGroups = { backStack.showTab(GroupsKey) },
+                    onOpenGroup = {
+                        backStack.showTab(GroupsKey)
+                        backStack.open(GroupKey(it))
+                    },
+                    onAddGroup = { backStack.open(GroupEditorKey()) },
                     onOpenAccount = { backStack.open(AccountEditorKey(it)) },
                     onAddAccount = { backStack.open(AccountEditorKey()) },
-                    onSeeAllEntries = { backStack.showTab(EntriesKey) },
                     onOpenSettings = { backStack.open(SettingsKey) },
+                    onSignIn = { backStack.open(AccountKey) },
                     onOpenRule = { backStack.open(RuleEditorKey(it)) },
                     onOpenBudgets = { backStack.open(BudgetsKey) },
                     notice = {

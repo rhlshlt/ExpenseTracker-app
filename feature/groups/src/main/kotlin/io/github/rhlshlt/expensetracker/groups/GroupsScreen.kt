@@ -42,6 +42,7 @@ import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import io.github.rhlshlt.expensetracker.data.GroupsRepository
+import io.github.rhlshlt.expensetracker.data.ledgers
 import io.github.rhlshlt.expensetracker.domain.GroupLedger
 import io.github.rhlshlt.expensetracker.domain.GroupMode
 import io.github.rhlshlt.expensetracker.domain.Member
@@ -52,23 +53,13 @@ import io.github.rhlshlt.expensetracker.ui.EmptyState
 import io.github.rhlshlt.expensetracker.ui.TitledScreen
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.abs
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import org.koin.compose.viewmodel.koinViewModel
 import io.github.rhlshlt.expensetracker.ui.R as UiR
-
-/** Every group with its money worked out. */
-internal fun GroupsRepository.ledgers(): Flow<List<GroupLedger>> =
-    combine(groups, expenses, settlements) { groups, expenses, settlements ->
-        val expensesByGroup = expenses.groupBy { it.groupId }
-        val settlementsByGroup = settlements.groupBy { it.groupId }
-        groups.map { GroupLedger(it, expensesByGroup[it.id].orEmpty(), settlementsByGroup[it.id].orEmpty()) }
-    }
 
 /** How long to keep working after the screen goes away, so rotating the phone does not reload. */
 internal val whileVisible = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000)

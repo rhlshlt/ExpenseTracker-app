@@ -156,6 +156,33 @@ class InsightsTest {
     }
 
     @Test
+    fun `Home compares the month so far with the same days`() {
+        val entries = listOf(
+            entry("2026-12-01", 200),
+            entry("2026-12-13", 500),
+            entry("2026-11-13", 300),
+            entry("2026-11-14", 9_000),
+        )
+
+        assertEquals(Comparison(700, 300), entries.monthSpending(today))
+    }
+
+    @Test
+    fun `the last days include those without spending`() {
+        val entries = listOf(
+            entry("2026-12-13", 500),
+            entry("2026-12-13", 100, type = EntryType.Refund),
+            entry("2026-12-11", 300),
+            entry("2026-12-10", 900),
+        )
+
+        assertEquals(
+            listOf("2026-12-11" to 300L, "2026-12-12" to 0L, "2026-12-13" to 400L),
+            entries.lastDays(today, 3).map { it.date.toString() to it.paise },
+        )
+    }
+
+    @Test
     fun `chart scales are round`() {
         assertEquals(1_00L, chartCeiling(0))
         assertEquals(1_000_00L, chartCeiling(994_50))
