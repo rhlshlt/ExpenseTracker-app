@@ -132,7 +132,7 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 | 3. Group modes | Done (21 December 2026); fixes from the phone test on `fix/v2-feedback` |
 | 4. New Entry selector | Done (21 December 2026) |
 | 5. Recovery | Done (21 December 2026); adding a phone end to end waits for a second phone |
-| 6. Reports | Written on `feat/v2-reports`; not built on GitHub yet |
+| 6. Reports | Built and tested on `feat/v2-reports` |
 | 7. Analytics | Not started |
 | 8. Quality | Not started |
 | 9. Release 0.10.0 | Not started |
@@ -208,7 +208,7 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] Group report saved as CSV or PDF
 - [ ] Sorting by amount (P2): not done; the list stays newest first
 - [x] Tests: group filters, totals and table; the personal/group filter; a screen test of the report
-- [ ] Build passes on GitHub
+- [x] Build passes on GitHub (`2b8b76c`)
 - [ ] Tried on the phone
 
 ### Version 1, later phases
