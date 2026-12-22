@@ -1,6 +1,6 @@
 # 11. Progress: what is done and what is left
 
-**As of 22 December 2026, EvenUp 0.10.2 is released.** Update this page whenever a step is finished. The plan behind it is in the [roadmap](06-roadmap.md) and the [groups plan](10-groups-plan.md).
+**As of 22 December 2026, EvenUp 0.10.3 is released.** Update this page whenever a step is finished. The plan behind it is in the [roadmap](06-roadmap.md) and the [groups plan](10-groups-plan.md).
 
 ## 11.1 At a glance
 
@@ -63,11 +63,12 @@
 | 0.9.2 | 20 December 2026 | Notice in the app when a newer version is on the website (checked at most once a day) | Installed over Wi-Fi; opens and works |
 | 0.10.0 | 22 December 2026 | Version 2: who may change what, personal invitations, tracking groups, choosing where an expense goes, adding a phone from a phone, group reports and summary, analytics by personal and groups | Installed over 0.9.2 by USB; all data kept |
 | 0.10.1 | 22 December 2026 | A ready-made UPI account next to Cash, and UPI as a kind of account | Installed over 0.10.0 by USB; data kept, UPI in "Paid from" |
-| 0.10.2 | 22 December 2026 | The key in Google Drive: the Google account is enough, the recovery code optional | Installed over 0.10.1 on the tablet; works. The phone still to update |
+| 0.10.2 | 22 December 2026 | The key in Google Drive: the Google account is enough, the recovery code optional | Installed over 0.10.1 on the tablet; works |
+| 0.10.3 | 22 December 2026 | Choose who an expense is for, faster and reordered entry page, new split starts with only the user, comments arrive reliably | Installed over 0.10.1 on the phone; the user confirmed the data. The tablet still to update |
 
 - Each release is built and signed on GitHub, then attached as `EvenUp.apk` to the public website repository. The steps are in the [release plan](13-release-plan.md)
 - Install page in English and Hindi: https://rhlshlt.github.io/install/ (tried on the phone, the download matched the published file)
-- `version.txt` on the website says 0.10.2; it is changed only after the new file is public
+- `version.txt` on the website says 0.10.3; it is changed only after the new file is public
 - Invitation links are verified for EvenUp and the test app
 
 **Server and security**
@@ -318,13 +319,16 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] Build and secrets check pass on GitHub (`0215486`, first try)
 - [x] Measured again (test build 1050, six openings after warming up): the top of the page after about 0.18 s instead of 0.35 s, the longest freeze about a third shorter, the whole page about 0.45 s instead of 0.35-0.4 s
 - [x] For comparison, the released EvenUp 0.10.1: about 0.2 s once warm, 0.4 s at first. Much of the lag comes from the test build
-- [ ] Measured in the released 0.10.3
+- [x] Measured in the released 0.10.3 on the phone (six openings): about 0.2 s, also the first time; the longest freeze about 0.03-0.05 s
 
 **A new split starts with only the user** (branch `feat/split-starts-with-me`)
 - [x] "Equally" ticks only You; the user ticks whoever shares it. Before, everyone was ticked. Saved expenses are not changed
 - [x] Tests adjusted
 - [x] Build and secrets check pass on GitHub (`25ce1f2`, first try)
 - [ ] Tried on the phone
+
+**Released as 0.10.3**
+- [x] Tag `v0.10.3` on `c2b93db`, signed (versionCode 1004), `EvenUp.apk` on the website (download checked), installed over 0.10.1 on the phone, `version.txt` published
 
 ### Version 1, later phases
 - [ ] **Phase 6, receipts:** postponed. Decide at the end whether the app gets pictures of bills at all (**you**). See the [plan](12-receipts-plan.md)
