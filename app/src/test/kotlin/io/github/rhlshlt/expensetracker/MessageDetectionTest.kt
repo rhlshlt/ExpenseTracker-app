@@ -57,6 +57,12 @@ class MessageDetectionTest {
     }
 
     @Test
+    fun `a card payment is offered even if the bank does not say which card`() {
+        check("Hi! Your txn of ₹450.00 at TEST SHOP on your Delta Bank Blue credit card was successful. Not you? Reply to us. - Delta Bank")
+        assertEquals("₹450 at TEST SHOP. Add it?", shown().single().title())
+    }
+
+    @Test
     fun `tapping the offer opens what was found`() {
         check(payment)
         val intent = shadowOf(shown().single().contentIntent).savedIntent
@@ -82,6 +88,7 @@ class MessageDetectionTest {
         check(
             "123456 is your OTP for a payment of Rs 500.00 at TESTSHOP on card XX789.",
             "I paid Rs 500 for dinner, you owe me half",
+            "I paid Rs 500 with your credit card",
             "Rs 499.00 will be debited from A/c XX789 on 20-12-26 for TESTFLIX",
             "Avl bal in A/c XX789 is Rs 9,000.00",
             "See you at the station",

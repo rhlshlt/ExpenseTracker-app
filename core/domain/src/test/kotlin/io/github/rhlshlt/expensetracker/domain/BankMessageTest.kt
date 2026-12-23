@@ -20,6 +20,9 @@ class BankMessageTest {
     private val account = "Gamma Bank Acct XX789 debited for Rs 854.00 on 08-Nov-26; TEST FILLING S credited. UPI:600000000002. " +
         "Call 18000000 for dispute. SMS BLOCK 789 to 9000000000."
 
+    private val withoutDigits = "Your txn of ₹1,250.00 at TEST SHOP MAIN ROAD on your Delta Bank Blue credit card earned you 10% back! " +
+        "Not you? Call 18000000000. - Delta Bank"
+
     private fun read(text: String, today: LocalDate = this.today) = readBankMessage(text, today).copy(id = "")
 
     @Test
@@ -39,6 +42,20 @@ class BankMessageTest {
         BankMessage("", EntryType.Expense, 854_00, "TEST FILLING S", "789", LocalDate.of(2026, 11, 8)),
         read(account),
     )
+
+    @Test
+    fun `reads a card payment that names neither the digits nor the date`() {
+        assertEquals(BankMessage("", EntryType.Expense, 1_250_00, "TEST SHOP MAIN ROAD"), read(withoutDigits))
+        assertTrue(isPaymentAlert(withoutDigits))
+        assertFalse(isPaymentAlert("I paid Rs 500 with your credit card"))
+    }
+
+    @Test
+    fun `the same words on another day are another payment, if nothing else tells them apart`() {
+        val id = readBankMessage(withoutDigits, today).id
+        assertEquals(id, readBankMessage(withoutDigits, today).id)
+        assertNotEquals(id, readBankMessage(withoutDigits, today.plusDays(1)).id)
+    }
 
     @Test
     fun `a date without a year is never in the future`() =

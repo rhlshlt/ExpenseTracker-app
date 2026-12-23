@@ -23,6 +23,7 @@ import io.github.rhlshlt.expensetracker.data.PersonalRepository
 import io.github.rhlshlt.expensetracker.domain.BankMessage
 import io.github.rhlshlt.expensetracker.domain.EntryType
 import io.github.rhlshlt.expensetracker.domain.formatRupees
+import io.github.rhlshlt.expensetracker.domain.isPaymentAlert
 import io.github.rhlshlt.expensetracker.domain.readBankMessage
 import io.github.rhlshlt.expensetracker.settings.AppLock
 import java.time.Duration
@@ -96,7 +97,8 @@ class MessageDetector(
         for (text in texts) {
             val message = readBankMessage(text, today())
             // Stricter than for a message the user picked: friends write about money as well.
-            if (message.amountPaise == null || message.type == null || message.lastDigits == null) continue
+            if (message.amountPaise == null || message.type == null) continue
+            if (message.lastDigits == null && !isPaymentAlert(text)) continue
             val known = seen.getString(SEEN, null).orEmpty().split(',').filter { it.isNotEmpty() }
             if (message.id in known || isAdded(message.id)) continue
             // The user may open it days later.

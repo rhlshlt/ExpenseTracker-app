@@ -328,6 +328,7 @@
     <string name="message_password">This message contains a one-time password, so nothing was taken from it.</string>
     <string name="message_added">You already added this message. Saving adds it a second time.</string>
     <string name="message_account">No account has the digits %s. Choose the right one, or add these digits to an account.</string>
+    <string name="message_which_account">The message does not say which card or account it was. Choose it below.</string>
     <string name="detection">Notice bank messages</string>
     <string name="detection_details">Offers to add a payment when its message arrives</string>
     <string name="destination_label">For</string>

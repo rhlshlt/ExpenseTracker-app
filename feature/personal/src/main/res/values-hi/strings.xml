@@ -328,6 +328,7 @@
     <string name="message_password">इस संदेश में वन-टाइम पासवर्ड है, इसलिए इससे कुछ नहीं लिया गया।</string>
     <string name="message_added">आप यह संदेश पहले ही जोड़ चुके हैं। सहेजने पर यह दोबारा जुड़ेगा।</string>
     <string name="message_account">किसी खाते में अंक %s नहीं हैं। सही खाता चुनें, या ये अंक किसी खाते में जोड़ें।</string>
+    <string name="message_which_account">मैसेज में नहीं लिखा है कि कौन-सा कार्ड या खाता था। उसे नीचे चुनें।</string>
     <string name="detection">बैंक संदेश पहचानें</string>
     <string name="detection_details">भुगतान का संदेश आने पर उसे जोड़ने के लिए पूछता है</string>
     <string name="destination_label">किसके लिए</string>

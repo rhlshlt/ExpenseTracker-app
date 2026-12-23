@@ -51,7 +51,10 @@ data class EntryEditorState(
     val showProblems: Boolean = false,
     /** Set once a bank message was used. */
     val notice: MessageNotice? = null,
-    /** The digits in a bank message, if no account has them and the user has not chosen one yet. */
+    /**
+     * The digits in a bank message, if no account has them and the user has not chosen one yet.
+     * Empty if the message has none.
+     */
     val unknownDigits: String? = null,
     val outcome: Outcome? = null,
 ) {
@@ -172,7 +175,7 @@ class EntryEditorViewModel(
         message.type?.let(::setType)
         mutableState.update { it.copy(amount = amountForEditing(amount), date = message.date ?: it.date) }
         setDescription(message.merchant)
-        val digits = message.lastDigits ?: return
+        val digits = message.lastDigits.orEmpty()
         mutableState.update { state ->
             val match = state.accounts.find { hasSameLastDigits(it.lastDigits, digits) }
             // The usual account would probably be wrong, so the user has to choose.
