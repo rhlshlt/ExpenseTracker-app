@@ -42,6 +42,11 @@ import io.github.rhlshlt.expensetracker.personal.CategoryEditorScreen
 import io.github.rhlshlt.expensetracker.personal.EntriesScreen
 import io.github.rhlshlt.expensetracker.personal.EntryEditorScreen
 import io.github.rhlshlt.expensetracker.personal.ExportScreen
+import io.github.rhlshlt.expensetracker.personal.LoanEditorScreen
+import io.github.rhlshlt.expensetracker.personal.LoanReturnScreen
+import io.github.rhlshlt.expensetracker.personal.LoanReturnTarget
+import io.github.rhlshlt.expensetracker.personal.LoanScreen
+import io.github.rhlshlt.expensetracker.personal.LoansScreen
 import io.github.rhlshlt.expensetracker.personal.RecurringScreen
 import io.github.rhlshlt.expensetracker.personal.RuleEditorScreen
 import io.github.rhlshlt.expensetracker.settings.LockScreen
@@ -81,6 +86,7 @@ class ScreenshotTest {
         storage.repository.addExamples()
         storage.planning.addExamples()
         storage.groups.addExamples()
+        storage.repository.loans.addExamples()
         storage.accounts.status.value = AccountStatus.SignedIn("asha@example.com", KeyStatus.Ready, name = "Asha Rao")
     }
 
@@ -169,6 +175,30 @@ class ScreenshotTest {
     fun ruleEditorHindiDark() = capture("rule-edit-hindi-dark", qualifiers = "+hi-night") {
         RuleEditorScreen("rent", {}, {}, {})
     }
+
+    @Test
+    fun loans() = capture("loans", qualifiers = "+w411dp-h1100dp") { LoansScreen({}, {}, {}) }
+
+    @Test
+    fun loansHindiDark() = capture("loans-hindi-dark", qualifiers = "+hi-w411dp-h1100dp-night") { LoansScreen({}, {}, {}) }
+
+    @Test
+    fun loansLargeText() = capture("loans-large-text", qualifiers = "+w411dp-h1900dp", fontScale = 2f) { LoansScreen({}, {}, {}) }
+
+    @Test
+    fun loan() = capture("loan") { LoanScreen("sam", {}, {}, {}) }
+
+    @Test
+    fun loanHindiDark() = capture("loan-hindi-dark", qualifiers = "+hi-night") { LoanScreen("sam", {}, {}, {}) }
+
+    @Test
+    fun addLoan() = capture("loan-add", qualifiers = "+w411dp-h1100dp") { LoanEditorScreen(null, {}, {}) }
+
+    @Test
+    fun editLoanHindiDark() = capture("loan-edit-hindi-dark", qualifiers = "+hi-w411dp-h1100dp-night") { LoanEditorScreen("sam", {}, {}) }
+
+    @Test
+    fun recordReturn() = capture("loan-return") { LoanReturnScreen(LoanReturnTarget("sam"), {}, {}) }
 
     @Test
     fun budgets() = capture("budgets") { BudgetsScreen({}) }

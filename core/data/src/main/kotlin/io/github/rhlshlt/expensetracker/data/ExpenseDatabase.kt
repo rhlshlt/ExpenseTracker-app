@@ -14,6 +14,7 @@ import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
         CategoryEntity::class,
         ExpenseEntity::class,
         GroupEntity::class,
+        LoanMoveEntity::class,
         MemberEntity::class,
         RecurringRuleEntity::class,
         SettlementEntity::class,
@@ -31,6 +32,7 @@ internal abstract class ExpenseDatabase : RoomDatabase() {
     abstract fun activities(): ActivityDao
     abstract fun categories(): CategoryDao
     abstract fun groups(): GroupDao
+    abstract fun loans(): LoanDao
     abstract fun planning(): PlanningDao
     abstract fun sync(): SyncDao
     abstract fun tags(): TagDao
@@ -38,7 +40,7 @@ internal abstract class ExpenseDatabase : RoomDatabase() {
 
     companion object {
         const val NAME = "expenses.db"
-        const val VERSION = 9
+        const val VERSION = 10
 
         /** Opens the encrypted database. Reads the key from disk, so never call it on the main thread. */
         fun open(context: Context, key: ByteArray, name: String = NAME): ExpenseDatabase {
@@ -47,6 +49,7 @@ internal abstract class ExpenseDatabase : RoomDatabase() {
                 .openHelperFactory(SupportOpenHelperFactory(key.toRawSqlCipherKey()))
                 .addMigrations(
                     addAccountsAndTransactions, addTags, addPlanning, addSync, addGroups, addHistory, addMemberKeys, addOwners,
+                    addLoans,
                 )
                 .build()
         }

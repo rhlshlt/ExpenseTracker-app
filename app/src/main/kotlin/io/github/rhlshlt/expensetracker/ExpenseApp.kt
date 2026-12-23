@@ -79,6 +79,12 @@ import io.github.rhlshlt.expensetracker.personal.EntryEditorScreen
 import io.github.rhlshlt.expensetracker.personal.EntryMemory
 import io.github.rhlshlt.expensetracker.personal.ExportScreen
 import io.github.rhlshlt.expensetracker.personal.HomeScreen
+import io.github.rhlshlt.expensetracker.personal.LOANS
+import io.github.rhlshlt.expensetracker.personal.LoanEditorScreen
+import io.github.rhlshlt.expensetracker.personal.LoanReturnScreen
+import io.github.rhlshlt.expensetracker.personal.LoanReturnTarget
+import io.github.rhlshlt.expensetracker.personal.LoanScreen
+import io.github.rhlshlt.expensetracker.personal.LoansScreen
 import io.github.rhlshlt.expensetracker.personal.RecentlyDeletedScreen
 import io.github.rhlshlt.expensetracker.personal.RecurringScreen
 import io.github.rhlshlt.expensetracker.personal.RuleEditorScreen
@@ -167,6 +173,20 @@ internal data class SettlementKey(
 /** [id] is null when adding. The draft is what was typed in a group's form before choosing Personal. */
 @Serializable
 internal data class EntryEditorKey(val id: String? = null, val draftAmount: String = "", val draftTitle: String = "") : NavKey
+
+@Serializable
+internal data object LoansKey : NavKey
+
+@Serializable
+internal data class LoanKey(val id: String) : NavKey
+
+/** [id] is null when adding. The draft is what was typed in another form before choosing Borrow / Lend. */
+@Serializable
+internal data class LoanEditorKey(val id: String? = null, val draftAmount: String = "", val draftNote: String = "") : NavKey
+
+/** [id] is null when adding. */
+@Serializable
+internal data class LoanReturnKey(val loanId: String, val id: String? = null) : NavKey
 
 /** A new entry with what was found in a bank message. The date is ISO text. */
 @Serializable
@@ -290,11 +310,8 @@ private fun MainScreens(
     LaunchedEffect(memory) { memory.keepReady() }
     val destinations = koinViewModel<DestinationsViewModel>()
 
-    /** Starts where the user asked for: Personal, or one of their groups. */
-    suspend fun openNewEntry() {
-        val groupId = destinations.startGroup()
-        backStack.open(if (groupId == null) EntryEditorKey() else SharedExpenseKey(groupId))
-    }
+    /** Starts where the user asked for: Personal, Borrow / Lend, or one of their groups. */
+    suspend fun openNewEntry() = backStack.open(newEntryKey(destinations.startPlace()))
 
     val shouldAddEntry by viewModel.shouldAddEntry.collectAsStateWithLifecycle()
     LaunchedEffect(shouldAddEntry) {
@@ -329,8 +346,12 @@ private fun MainScreens(
         }
     }
 
-    /** Something from a group is changed in its group. */
+    /** Something from a group is changed in its group, and borrowed money in its loan. */
     fun openEntry(entry: Entry) {
+        entry.loan?.let {
+            backStack.open(LoanKey(it.loanId))
+            return
+        }
         val group = entry.group
         backStack.open(
             when (group?.kind) {
@@ -365,6 +386,7 @@ private fun MainScreens(
                     onSignIn = { backStack.open(AccountKey) },
                     onOpenRule = { backStack.open(RuleEditorKey(it)) },
                     onOpenBudgets = { backStack.open(BudgetsKey) },
+                    onOpenLoans = { backStack.open(LoansKey) },
                     notice = {
                         val newVersion by viewModel.newVersion.collectAsStateWithLifecycle()
                         newVersion?.let { UpdateNotice(it, onLater = viewModel::updateLater) }
@@ -503,6 +525,7 @@ private fun MainScreens(
                     onOpenCategories = { backStack.open(CategoriesKey) },
                     onOpenRecurring = { backStack.open(RecurringKey) },
                     onOpenBudgets = { backStack.open(BudgetsKey) },
+                    onOpenLoans = { backStack.open(LoansKey) },
                     onOpenDeleted = { backStack.open(RecentlyDeletedKey) },
                     onOpenBackup = { backStack.open(BackupKey) },
                     onOpenExport = { backStack.open(ExportKey) },
@@ -526,6 +549,41 @@ private fun MainScreens(
                     onClose = backStack::close,
                     onAddAccount = { backStack.open(AccountEditorKey()) },
                     onAddCategory = { backStack.open(CategoryEditorKey(null, it)) },
+                )
+            }
+            entry<LoansKey> {
+                LoansScreen(
+                    onClose = backStack::close,
+                    onOpen = { backStack.open(LoanKey(it)) },
+                    onAdd = { backStack.open(LoanEditorKey()) },
+                )
+            }
+            entry<LoanKey> { key ->
+                LoanScreen(
+                    loanId = key.id,
+                    onClose = backStack::close,
+                    onEdit = { backStack.open(LoanEditorKey(key.id)) },
+                    onOpenReturn = { backStack.open(LoanReturnKey(key.id, it)) },
+                )
+            }
+            entry<LoanEditorKey> { key ->
+                LoanEditorScreen(
+                    loanId = key.id,
+                    onClose = backStack::close,
+                    onDeleted = { id ->
+                        // Its own page has nothing left to show.
+                        if (backStack.last() == LoanKey(id)) backStack.close()
+                        offerUndo { viewModel.restoreLoan(id) }
+                    },
+                    draft = EntryDraft(key.draftAmount, key.draftNote).takeIf { !it.isEmpty },
+                    onMoveTo = { place, draft -> backStack.switchEntry(place, draft) },
+                )
+            }
+            entry<LoanReturnKey> { key ->
+                LoanReturnScreen(
+                    target = LoanReturnTarget(key.loanId, key.id),
+                    onClose = backStack::close,
+                    onDeleted = { id -> offerUndo { viewModel.restoreLoan(id) } },
                 )
             }
             entry<BudgetsKey> { BudgetsScreen(onClose = backStack::close) }
@@ -613,16 +671,17 @@ internal fun MutableList<NavKey>.open(key: NavKey) {
     if (last() != key) add(key)
 }
 
-/** Replaces the open entry form with the one for [groupId], or Personal for null, keeping what was typed. */
-internal fun MutableList<NavKey>.switchEntry(groupId: String?, draft: EntryDraft) {
+/** Replaces the open entry form with the one for [place], keeping what was typed. */
+internal fun MutableList<NavKey>.switchEntry(place: String?, draft: EntryDraft) {
     close()
-    open(
-        if (groupId == null) {
-            EntryEditorKey(draftAmount = draft.amount, draftTitle = draft.title)
-        } else {
-            SharedExpenseKey(groupId, draftAmount = draft.amount, draftTitle = draft.title)
-        },
-    )
+    open(newEntryKey(place, draft))
+}
+
+/** The form for something new. [place] is null for Personal, [LOANS] for Borrow / Lend, or a group's ID. */
+private fun newEntryKey(place: String?, draft: EntryDraft = EntryDraft()): NavKey = when (place) {
+    null -> EntryEditorKey(draftAmount = draft.amount, draftTitle = draft.title)
+    LOANS -> LoanEditorKey(draftAmount = draft.amount, draftNote = draft.title)
+    else -> SharedExpenseKey(place, draftAmount = draft.amount, draftTitle = draft.title)
 }
 
 /** Never removes the last screen, even if a screen asks to close twice. */

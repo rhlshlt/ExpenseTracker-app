@@ -45,8 +45,8 @@ fun EntryEditorScreen(
     onAddCategory: (CategoryKind) -> Unit,
     message: BankMessage? = null,
     draft: EntryDraft? = null,
-    /** For a new entry: the user chose a group instead. What they typed goes along. */
-    onMoveTo: ((groupId: String, draft: EntryDraft) -> Unit)? = null,
+    /** For a new entry: the user chose a group or [LOANS] instead. What they typed goes along. */
+    onMoveTo: ((place: String, draft: EntryDraft) -> Unit)? = null,
 ) {
     val viewModel = koinViewModel<EntryEditorViewModel> {
         when {
@@ -74,14 +74,15 @@ fun EntryEditorScreen(
     }
 
     val destinations by koinViewModel<DestinationsViewModel>().destinations.collectAsStateWithLifecycle()
-    val canMove = state.isNew && onMoveTo != null && destinations.isNotEmpty()
+    // Without groups there is nothing to mix up, so the button stays short.
+    val namesPlace = state.isNew && onMoveTo != null && destinations.isNotEmpty()
     EditorScaffold(
         title = stringResource(if (state.isNew) R.string.entry_add else R.string.entry_edit),
         onClose = onClose,
         onSave = viewModel::save,
         deleteLabel = if (state.isNew) null else stringResource(R.string.entry_delete),
         onDelete = viewModel::delete,
-        saveLabel = if (canMove) stringResource(R.string.save_to, stringResource(R.string.destination_personal)) else null,
+        saveLabel = if (namesPlace) stringResource(R.string.save_to, stringResource(R.string.destination_personal)) else null,
     ) {
         if (state.isLoaded) {
             EntryForm(state, viewModel, onAddAccount, onAddCategory) {
@@ -90,7 +91,7 @@ fun EntryEditorScreen(
                         selected = null,
                         hasTyped = state.hasTyped,
                         kept = stringResource(R.string.destination_kept_personal),
-                        onMove = { groupId -> if (groupId != null) onMoveTo(groupId, EntryDraft(state.amount, state.description)) },
+                        onMove = { place -> if (place != null) onMoveTo(place, EntryDraft(state.amount, state.description)) },
                     )
                 }
             }

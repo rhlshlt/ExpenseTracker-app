@@ -36,6 +36,7 @@ fun SettingsScreen(
     onOpenCategories: () -> Unit,
     onOpenRecurring: () -> Unit,
     onOpenBudgets: () -> Unit,
+    onOpenLoans: () -> Unit,
     onOpenDeleted: () -> Unit,
     onOpenBackup: () -> Unit,
     onOpenExport: () -> Unit,
@@ -59,6 +60,7 @@ fun SettingsScreen(
         )
         SettingRow(stringResource(R.string.recurring), stringResource(R.string.recurring_details), onOpenRecurring)
         SettingRow(stringResource(R.string.budgets), stringResource(R.string.budgets_details), onOpenBudgets)
+        SettingRow(stringResource(R.string.loans), stringResource(R.string.loans_details), onOpenLoans)
         if (onOpenDetection != null) {
             SettingRow(stringResource(R.string.detection), stringResource(R.string.detection_details), onOpenDetection)
         }

@@ -69,4 +69,12 @@
     <string name="update_open">Get it</string>
     <string name="update_later">Later</string>
     <string name="update_page">https://rhlshlt.github.io/install/</string>
+
+    <!-- Reminders of money borrowed and lent -->
+    <string name="loan_channel">Borrow and lend</string>
+    <string name="loan_channel_details">When money you borrowed or lent is due</string>
+    <string name="loan_reminder_owe">Return %2$s to %1$s</string>
+    <string name="loan_reminder_get">%1$s should return %2$s to you</string>
+    <string name="loan_reminder_details">This is due. Tap to open the app.</string>
+    <string name="loan_reminder_hidden">Borrowed or lent money is due</string>
 </resources>

@@ -5,7 +5,7 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 val personalModule = module {
-    viewModel { HomeViewModel(get(), get(), get(), get()) }
+    viewModel { HomeViewModel(get(), get(), get(), get(), get()) }
     viewModel { parameters -> EntriesViewModel(get(), parameters.getOrNull()) }
     viewModel { AnalyticsViewModel(get(), get()) }
     viewModel { parameters ->
@@ -17,6 +17,12 @@ val personalModule = module {
             draft = parameters.getOrNull<EntryDraft>(),
         )
     }
+    viewModel { LoansViewModel(get()) }
+    viewModel { parameters -> LoanViewModel(parameters.get(), get(), get()) }
+    viewModel { parameters ->
+        LoanEditorViewModel(parameters.getOrNull<String>(), get(), get(), draft = parameters.getOrNull<EntryDraft>())
+    }
+    viewModel { parameters -> LoanReturnViewModel(parameters.get(), get(), get()) }
     viewModel { DestinationsViewModel(get(), get(), get()) }
     viewModel { parameters -> AccountEditorViewModel(parameters.getOrNull(), get()) }
     viewModel { CategoriesViewModel(get()) }

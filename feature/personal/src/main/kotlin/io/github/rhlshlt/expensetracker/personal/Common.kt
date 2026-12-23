@@ -30,6 +30,7 @@ import io.github.rhlshlt.expensetracker.domain.Category
 import io.github.rhlshlt.expensetracker.domain.Entry
 import io.github.rhlshlt.expensetracker.domain.EntryType
 import io.github.rhlshlt.expensetracker.domain.GroupPartKind
+import io.github.rhlshlt.expensetracker.domain.LoanPartKind
 import io.github.rhlshlt.expensetracker.domain.formatRupees
 import io.github.rhlshlt.expensetracker.ui.AmountText
 import java.time.LocalDate
@@ -62,7 +63,7 @@ internal fun EntryRow(item: EntryItem, onClick: () -> Unit, modifier: Modifier =
     val entry = item.entry
     val group = entry.group
     val kind = item.category?.let { categoryName(it) } ?: stringResource(entry.shownType.label)
-    val title = when (group?.kind) {
+    val title = loanEntryTitle(entry) ?: when (group?.kind) {
         GroupPartKind.Paid -> stringResource(R.string.entry_settled_out, entry.description)
         GroupPartKind.Received -> stringResource(R.string.entry_settled_in, entry.description)
         GroupPartKind.Expense, null -> entry.description.ifEmpty { kind }
@@ -70,7 +71,7 @@ internal fun EntryRow(item: EntryItem, onClick: () -> Unit, modifier: Modifier =
     val accounts = listOfNotNull(item.account?.name, item.toAccount?.name).joinToString(" → ")
     val details = listOfNotNull(
         stringResource(R.string.entry_type_refund).takeIf { entry.type == EntryType.Refund },
-        kind.takeIf { entry.description.isNotEmpty() },
+        if (entry.loan != null) stringResource(R.string.loans) else kind.takeIf { entry.description.isNotEmpty() },
         group?.groupName,
         accounts.ifEmpty { null },
         group?.takeIf { it.paidPaise > 0 }?.let { stringResource(R.string.entry_you_paid, formatRupees(it.paidPaise)) },
@@ -106,6 +107,21 @@ internal fun EntryRow(item: EntryItem, onClick: () -> Unit, modifier: Modifier =
             showPlus = isIncoming,
         )
     }
+}
+
+/** What happened with borrowed or lent money, such as "Borrowed from Sam". Null for other entries. */
+@Composable
+internal fun loanEntryTitle(entry: Entry): String? {
+    val text = when (entry.loan?.kind) {
+        null -> return null
+        LoanPartKind.Borrowed -> R.string.loan_borrowed_from
+        LoanPartKind.Lent -> R.string.loan_lent_to
+        LoanPartKind.Repaid -> R.string.loan_returned_to
+        LoanPartKind.Received -> R.string.loan_returned_by
+        LoanPartKind.Lost -> R.string.loan_not_returned_by
+        LoanPartKind.Kept -> R.string.loan_not_returned_to
+    }
+    return stringResource(text, entry.description)
 }
 
 /** Without a category it is a transfer. */

@@ -98,6 +98,7 @@ internal data class SyncDocument(
     val expense: ExpenseEntity? = null,
     val settlement: SettlementEntity? = null,
     val activity: ActivityEntity? = null,
+    val loan: LoanMoveEntity? = null,
 ) {
     val type: String
         get() = when {
@@ -110,17 +111,18 @@ internal data class SyncDocument(
             expense != null -> EXPENSE
             settlement != null -> SETTLEMENT
             activity != null -> ACTIVITY
+            loan != null -> LOAN
             else -> TRANSACTION
         }
 
     val updatedAt: Long
         get() = account?.updatedAt ?: category?.updatedAt ?: transaction?.updatedAt ?: rule?.updatedAt
             ?: budget?.updatedAt ?: group?.updatedAt ?: member?.updatedAt ?: expense?.updatedAt ?: settlement?.updatedAt
-            ?: activity?.at ?: 0
+            ?: activity?.at ?: loan?.updatedAt ?: 0
 
     val id: String?
         get() = account?.id ?: category?.id ?: transaction?.id ?: rule?.id ?: budget?.id ?: group?.id ?: member?.id
-            ?: expense?.id ?: settlement?.id ?: activity?.id
+            ?: expense?.id ?: settlement?.id ?: activity?.id ?: loan?.id
 
     /** The same, whoever saved it and whenever. */
     fun hasSameContent(other: SyncDocument) = withoutTimes() == other.withoutTimes()
@@ -130,11 +132,12 @@ internal data class SyncDocument(
         transaction = transaction?.copy(createdAt = 0, updatedAt = 0),
         expense = expense?.copy(createdAt = 0, updatedAt = 0),
         settlement = settlement?.copy(createdAt = 0, updatedAt = 0),
+        loan = loan?.copy(createdAt = 0, updatedAt = 0),
     )
 
     companion object {
         /** The newest format this app understands. */
-        const val FORMAT = 4
+        const val FORMAT = 5
         const val ACCOUNT = "account"
         const val CATEGORY = "category"
         const val TRANSACTION = "transaction"
@@ -145,12 +148,15 @@ internal data class SyncDocument(
         const val EXPENSE = "expense"
         const val SETTLEMENT = "settlement"
         const val ACTIVITY = "activity"
+        const val LOAN = "loan"
 
         // Apps from before groups would misunderstand these, so they have to be updated first.
         // Older apps would turn a group that only records spending back into one that splits.
         fun of(group: GroupEntity) = SyncDocument(v = if (group.mode == GroupEntity.SPLIT) 2 else 3, group = group)
         // Apps before 0.10.1 do not know UPI accounts.
         fun of(account: AccountEntity) = SyncDocument(v = if (account.type == "upi") 4 else 1, account = account)
+        // Apps before 0.11.0 do not know loans, and would show wrong balances.
+        fun of(loan: LoanMoveEntity) = SyncDocument(v = 5, loan = loan)
         fun of(member: MemberEntity) = SyncDocument(v = 2, member = member)
         fun of(expense: ExpenseEntity) = SyncDocument(v = 2, expense = expense)
         fun of(settlement: SettlementEntity) = SyncDocument(v = 2, settlement = settlement)
@@ -246,6 +252,12 @@ internal interface SyncDao {
             "WHERE s.record_id IS NULL OR s.synced_at <> b.updated_at LIMIT :limit",
     )
     suspend fun changedBudgets(limit: Int): List<BudgetEntity>
+
+    @Query(
+        "SELECT m.* FROM loan_moves m LEFT JOIN sync_records s ON s.record_id = m.id " +
+            "WHERE s.record_id IS NULL OR s.synced_at <> m.updated_at LIMIT :limit",
+    )
+    suspend fun changedLoans(limit: Int): List<LoanMoveEntity>
 
     /** Entries deleted more than 30 days ago, whose content must now disappear from the server too. */
     @Query(

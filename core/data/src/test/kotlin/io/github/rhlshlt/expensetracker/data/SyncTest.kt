@@ -15,6 +15,9 @@ import io.github.rhlshlt.expensetracker.domain.Frequency
 import io.github.rhlshlt.expensetracker.domain.Group
 import io.github.rhlshlt.expensetracker.domain.GroupLedger
 import io.github.rhlshlt.expensetracker.domain.GroupMode
+import io.github.rhlshlt.expensetracker.domain.Loan
+import io.github.rhlshlt.expensetracker.domain.LoanReturn
+import io.github.rhlshlt.expensetracker.domain.LoanSide
 import io.github.rhlshlt.expensetracker.domain.Member
 import io.github.rhlshlt.expensetracker.domain.Paid
 import io.github.rhlshlt.expensetracker.domain.RecurringRule
@@ -56,6 +59,7 @@ class SyncTest {
         val personal = RoomPersonalRepository(provider) { ++time }
         val planning = RoomPlanningRepository(provider) { ++time }
         val groups = RoomGroupsRepository(provider) { ++time }
+        val loans = RoomLoansRepository(provider) { ++time }
         var learned: Long? = null
         private val repository = EncryptedSyncRepository(provider, connection, { accountKey }, { learned = it }) { time }
 
@@ -88,6 +92,7 @@ class SyncTest {
             groups.settlements.first().toSet(),
             groups.activity.first().toSet(),
             personal.replacedEntries.first().toSet(),
+            loans.loans.first().toSet(),
         )
     }
 
@@ -120,6 +125,33 @@ class SyncTest {
 
         assertEquals(old.contents(), new.contents())
         assertEquals("Cash and UPI are not doubled", 3, new.personal.accounts.first().size)
+    }
+
+    @Test
+    fun `returns recorded on two phones are both kept`() = runBlocking {
+        val one = Phone()
+        val two = Phone()
+        one.loans.saveLoan(Loan(ID_A, LoanSide.Borrowed, "Sam", 3_000_00, LocalDate.of(2026, 12, 14), CASH, note = "Bike"))
+        one.sync()
+        two.sync()
+        one.loans.saveReturn(ID_A, LoanReturn(ID_B, 1_000_00, LocalDate.of(2026, 12, 15), CASH))
+        two.loans.saveReturn(ID_A, LoanReturn(ID_C, 500_00, LocalDate.of(2026, 12, 16), CASH))
+        repeat(2) {
+            assertEquals(SyncState.Synced, one.sync())
+            assertEquals(SyncState.Synced, two.sync())
+        }
+
+        assertEquals(one.contents(), two.contents())
+        assertEquals(1_500_00L, two.loans.loans.first().single().leftPaise)
+        assertEquals(1_500_00L, two.personal.accounts.first().first { it.id == CASH }.balancePaise)
+
+        two.loans.delete(ID_A)
+        two.sync()
+        one.sync()
+        assertTrue(one.loans.loans.first().isEmpty())
+        assertEquals(one.contents(), two.contents())
+        val saved = checkNotNull(one.database.loans().find(ID_A))
+        assertEquals("older apps ask for an update instead of leaving it out", 5, SyncDocument.of(saved).v)
     }
 
     @Test

@@ -35,6 +35,9 @@ val appModule = module {
         )
     }
     single {
+        LoanReminders(androidContext(), get(), get(), androidContext().getSharedPreferences("loan-reminders", Context.MODE_PRIVATE))
+    }
+    single {
         MessageDetector(
             androidContext(),
             get(),
@@ -52,6 +55,7 @@ val appModule = module {
     }
     viewModel {
         AppViewModel(
+            get(),
             get(),
             get(),
             get(),

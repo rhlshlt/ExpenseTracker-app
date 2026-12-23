@@ -127,6 +127,7 @@ class RecordCheckTest {
             SyncDocument(account = account.copy(id = FORGED, updatedAt = later)),
             SyncDocument(transaction = entry.copy(id = FORGED, updatedAt = later)),
             SyncDocument(budget = BudgetEntity(FORGED, "2026-12", null, 1, later)),
+            SyncDocument(v = 5, loan = LoanMoveEntity(FORGED, null, "borrowed", "Bilal", 1, "INR", CASH, "2026-12-21", null, "", later, later)),
             // Under another name than the server knows it by, or for another group.
             SyncDocument(v = 2, expense = expense.copy(id = DINNER, title = "Changed", updatedAt = later)),
             SyncDocument(v = 2, expense = expense.copy(groupId = OTHER)),

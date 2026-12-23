@@ -69,4 +69,12 @@
     <string name="update_open">डाउनलोड करें</string>
     <string name="update_later">बाद में</string>
     <string name="update_page">https://rhlshlt.github.io/install/hi/</string>
+
+    <!-- Reminders of money borrowed and lent -->
+    <string name="loan_channel">उधार लेना और देना</string>
+    <string name="loan_channel_details">जब लिया या दिया उधार लौटाने का समय हो</string>
+    <string name="loan_reminder_owe">%1$s को %2$s लौटाने हैं</string>
+    <string name="loan_reminder_get">%1$s को आपके %2$s लौटाने हैं</string>
+    <string name="loan_reminder_details">इसका समय हो गया है। ऐप खोलने के लिए टैप करें।</string>
+    <string name="loan_reminder_hidden">उधार लौटाने का समय हो गया है</string>
 </resources>

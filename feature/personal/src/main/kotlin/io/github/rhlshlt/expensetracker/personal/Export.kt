@@ -147,7 +147,8 @@ private fun Entry.isOnlyForOthers() = group?.kind == GroupPartKind.Expense && sp
 
 @Composable
 private fun exportRow(item: EntryItem) = ExportRow(
-    entry = item.entry,
+    // The name alone would not say who owes whom.
+    entry = loanEntryTitle(item.entry)?.let { item.entry.copy(description = it) } ?: item.entry,
     type = stringResource(item.entry.shownType.label),
     category = item.category?.takeIf { item.entry.type != EntryType.Transfer }?.let { categoryName(it) }.orEmpty(),
     account = item.account?.name.orEmpty(),

@@ -36,6 +36,7 @@ class DailyWorker(context: Context, parameters: WorkerParameters) :
     private val sync: SyncRepository by inject()
     private val drive: DriveBackupRepository by inject()
     private val budgets: BudgetAlerts by inject()
+    private val loans: LoanReminders by inject()
 
     override suspend fun doWork(): Result {
         try {
@@ -43,6 +44,7 @@ class DailyWorker(context: Context, parameters: WorkerParameters) :
             planning.addAutomaticEntries(today)
             val due = planning.rules.first().filter { !it.addAutomatically && it.isDue(today) }
             if (due.isNotEmpty()) remind(applicationContext, due)
+            loans.check(today)
             sync.syncNow() // also keeps the free server from being paused as unused
             drive.backUpIfDue()
             if (drive.shouldTellAboutPermission()) askForDrive(applicationContext)

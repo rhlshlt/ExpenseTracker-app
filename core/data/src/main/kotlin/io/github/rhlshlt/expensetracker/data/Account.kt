@@ -45,7 +45,13 @@ internal interface AccountDao {
                            WHERE t.account_id = a.id AND t.deleted_at IS NULL), 0)
                + COALESCE((SELECT SUM(t.amount_minor)
                            FROM transactions t
-                           WHERE t.to_account_id = a.id AND t.deleted_at IS NULL), 0) AS balance_minor
+                           WHERE t.to_account_id = a.id AND t.deleted_at IS NULL), 0)
+               + COALESCE((SELECT SUM(CASE WHEN m.type = 'borrowed' OR l.type = 'lent'
+                                           THEN m.amount_minor ELSE -m.amount_minor END)
+                           FROM loan_moves m LEFT JOIN loan_moves l ON l.id = m.loan_id
+                           WHERE m.account_id = a.id AND m.deleted_at IS NULL AND m.type <> 'written_off'
+                             AND (m.loan_id IS NULL OR (l.loan_id IS NULL AND l.id IS NOT NULL AND l.deleted_at IS NULL))), 0)
+               AS balance_minor
         FROM accounts a
         WHERE a.deleted_at IS NULL
         ORDER BY a.sort_order, a.name
