@@ -1,6 +1,6 @@
 # 11. Progress: what is done and what is left
 
-**As of 23 December 2026, EvenUp 0.10.5 is released.** Update this page whenever a step is finished. The plan behind it is in the [roadmap](06-roadmap.md) and the [groups plan](10-groups-plan.md).
+**As of 23 December 2026, EvenUp 0.11.0 is released.** Update this page whenever a step is finished. The plan behind it is in the [roadmap](06-roadmap.md) and the [groups plan](10-groups-plan.md).
 
 ## 11.1 At a glance
 
@@ -67,10 +67,11 @@
 | 0.10.3 | 22 December 2026 | Choose who an expense is for, faster and reordered entry page, new split starts with only the user, comments arrive reliably | Installed over 0.10.1 on the phone; the user confirmed the data |
 | 0.10.4 | 23 December 2026 | A new Home, a clearer Analytics page also for one group, a choice of theme, an easier start for new users | Installed over 0.10.3 on the phone; the user confirmed the data. The tablet still to update from 0.10.2 |
 | 0.10.5 | 23 December 2026 | Records from other phones are checked before saving, remove people and leave a group on the People page, no group notifications after signing out | Installed over 0.10.4 on the phone; the user confirmed the data |
+| 0.11.0 | 23 December 2026 | Borrow & Lend: money borrowed from or lent to one person, with part returns and reminders | Installed over 0.10.5 on the phone; the user confirmed the data. The tablet still to update from 0.10.2 |
 
 - Each release is built and signed on GitHub, then attached as `EvenUp.apk` to the public website repository. The steps are in the [release plan](13-release-plan.md)
 - Install page in English and Hindi: https://rhlshlt.github.io/install/ (tried on the phone, the download matched the published file)
-- `version.txt` on the website says 0.10.5; it is changed only after the new file is public
+- `version.txt` on the website says 0.11.0; it is changed only after the new file is public
 - Invitation links are verified for EvenUp and the test app
 
 **Server and security**
@@ -387,7 +388,7 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] Database version 10: one new table, `loan_moves`; nothing that exists is changed. No server change, no cost
 - [x] Checks pass on GitHub (pull request 36, main build 80). Tried on the phone (test app build 1080, 23 December 2026): works
 - [x] On Home, a loan that is already late says "was due on" instead of "returns by"
-- [ ] Release 0.11.0
+- [x] Tag `v0.11.0` on `0fa9957`, signed (versionCode 1007), `EvenUp.apk` on the website (download checked), installed over 0.10.5 on the phone, `version.txt` published
 - Several devices: all must be updated, because older versions stop syncing and ask for an update once a loan exists. Interest and instalments are not included
 
 ### Version 1, later phases
