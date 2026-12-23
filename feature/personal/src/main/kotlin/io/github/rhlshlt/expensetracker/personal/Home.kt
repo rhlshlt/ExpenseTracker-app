@@ -14,6 +14,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.rhlshlt.expensetracker.data.AccountRepository
 import io.github.rhlshlt.expensetracker.data.AccountStatus
 import io.github.rhlshlt.expensetracker.data.GroupsRepository
+import io.github.rhlshlt.expensetracker.data.LoansRepository
 import io.github.rhlshlt.expensetracker.data.PersonalRepository
 import io.github.rhlshlt.expensetracker.data.PlanningRepository
 import io.github.rhlshlt.expensetracker.data.ledgers
@@ -23,10 +24,12 @@ import io.github.rhlshlt.expensetracker.domain.BudgetProgress
 import io.github.rhlshlt.expensetracker.domain.Category
 import io.github.rhlshlt.expensetracker.domain.Comparison
 import io.github.rhlshlt.expensetracker.domain.DaySpending
+import io.github.rhlshlt.expensetracker.domain.LoanTotals
 import io.github.rhlshlt.expensetracker.domain.RecurringRule
 import io.github.rhlshlt.expensetracker.domain.lastDays
 import io.github.rhlshlt.expensetracker.domain.monthSpending
 import io.github.rhlshlt.expensetracker.domain.progress
+import io.github.rhlshlt.expensetracker.domain.totals
 import io.github.rhlshlt.expensetracker.ui.TitledScreen
 import java.time.LocalDate
 import java.time.LocalTime
@@ -63,6 +66,8 @@ data class HomeState(
     val hasGroups: Boolean = false,
     /** Only groups where something is still open. */
     val groups: List<GroupMoney> = emptyList(),
+    /** Money borrowed or lent that is still open. */
+    val loans: LoanTotals? = null,
     val firstName: String? = null,
     val isSignedOut: Boolean = false,
 ) {
@@ -78,6 +83,7 @@ class HomeViewModel(
     private val planning: PlanningRepository,
     groups: GroupsRepository,
     account: AccountRepository,
+    loans: LoansRepository,
     today: () -> LocalDate = LocalDate::now,
 ) : ViewModel() {
 
@@ -112,10 +118,16 @@ class HomeViewModel(
         .catch { emit(AccountStatus.Loading) }
 
     /** Null until the first data arrives. */
-    val state: StateFlow<HomeState?> = combine(money, groups.ledgers(), accountStatus) { money, ledgers, status ->
+    val state: StateFlow<HomeState?> = combine(
+        money,
+        groups.ledgers(),
+        accountStatus,
+        loans.loans,
+    ) { money, ledgers, status, allLoans ->
         money.copy(
             hasGroups = ledgers.isNotEmpty(),
             groups = ledgers.filter { it.myBalance != 0L }.map { GroupMoney(it.group.id, it.group.name, it.myBalance) },
+            loans = allLoans.totals().takeIf { !it.isEmpty },
             firstName = (status as? AccountStatus.SignedIn)?.name?.trim()?.substringBefore(' ')?.ifEmpty { null },
             isSignedOut = status == AccountStatus.SignedOut,
         )
@@ -148,6 +160,7 @@ fun HomeScreen(
     onSignIn: () -> Unit,
     onOpenRule: (String) -> Unit,
     onOpenBudgets: () -> Unit,
+    onOpenLoans: () -> Unit,
     /** Something about the app itself, shown above everything else. */
     notice: @Composable () -> Unit = {},
     viewModel: HomeViewModel = koinViewModel(),
@@ -173,6 +186,7 @@ fun HomeScreen(
             if (it.warnings.isNotEmpty()) WarningsCard(it.warnings, onOpenBudgets)
             if (it.lastDays.any { day -> day.paise > 0 }) LastDaysCard(it.lastDays, onOpenAnalytics)
             GroupCards(it.groups, onOpenGroup, onOpenGroups)
+            it.loans?.let { totals -> LoansCard(totals, onOpenLoans) }
             if (it.isNew) FirstSteps(it, onOpenBudgets, onAddGroup, onSignIn)
             AccountCards(it.accounts, onOpenAccount, onAddAccount)
             it.next?.let { item -> NextCard(item, onOpenRule) }

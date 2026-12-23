@@ -22,6 +22,7 @@ import io.github.rhlshlt.expensetracker.data.InvitePreview
 import io.github.rhlshlt.expensetracker.data.InviteProblem
 import io.github.rhlshlt.expensetracker.data.InviteRepository
 import io.github.rhlshlt.expensetracker.data.KeyStatus
+import io.github.rhlshlt.expensetracker.data.LoansRepository
 import io.github.rhlshlt.expensetracker.data.MembersRepository
 import io.github.rhlshlt.expensetracker.data.OpenInvite
 import io.github.rhlshlt.expensetracker.data.PersonalRepository
@@ -57,6 +58,7 @@ import io.github.rhlshlt.expensetracker.personal.EntryStart
 import io.github.rhlshlt.expensetracker.personal.personalModule
 import io.github.rhlshlt.expensetracker.settings.AppLock
 import io.github.rhlshlt.expensetracker.settings.ThemeSettings
+import io.github.rhlshlt.expensetracker.domain.entries
 import java.io.InputStream
 import java.io.OutputStream
 import java.time.Instant
@@ -78,9 +80,10 @@ class FakeRepository(var status: StorageStatus = StorageStatus.Ready) : Personal
     private val savedAccounts = MutableStateFlow(listOf(Account("cash", "Cash", AccountType.Cash, 0)))
     private val savedEntries = MutableStateFlow(emptyList<Entry>())
     private val deletedIds = MutableStateFlow(emptySet<String>())
+    val loans = FakeLoans()
 
-    override val entries = combine(savedEntries, deletedIds) { entries, deleted ->
-        entries.filter { it.id !in deleted }.sortedByDescending { it.date }
+    override val entries = combine(savedEntries, deletedIds, loans.loans) { entries, deleted, loans ->
+        (entries.filter { it.id !in deleted } + loans.flatMap { it.entries() }).sortedByDescending { it.date }
     }
     override val accounts = combine(savedAccounts, entries) { accounts, entries ->
         accounts.map { account ->
@@ -442,7 +445,7 @@ class FakeDriveBackups : DriveBackupRepository {
 }
 
 /** Like appModule, without the widget. */
-private val testAppModule = module { viewModel { AppViewModel(get(), get(), get(), get(), get(), onEntriesChanged = {}) } }
+private val testAppModule = module { viewModel { AppViewModel(get(), get(), get(), get(), get(), get(), onEntriesChanged = {}) } }
 
 class FakeRepositoryRule(val repository: FakeRepository = FakeRepository()) : ExternalResource() {
 
@@ -458,6 +461,7 @@ class FakeRepositoryRule(val repository: FakeRepository = FakeRepository()) : Ex
         val fakes = module {
             single<PersonalRepository> { repository }
             single<PlanningRepository> { planning }
+            single<LoansRepository> { repository.loans }
             single<GroupsRepository> { groups }
             single<InviteRepository> { invites }
             single<MembersRepository> { members }

@@ -200,6 +200,41 @@ class EncryptedDatabaseTest {
         }
     }
 
+    /** Version 9 is what 0.10.0 to 0.10.5 install. Everything stays, and loans start empty. */
+    @Test
+    fun aVersion9DatabaseFrom0105KeepsEverythingAndCanHoldLoans() = runBlocking {
+        val key = keyStore().getOrCreate()
+        System.loadLibrary("sqlcipher")
+        val configuration = SupportSQLiteOpenHelper.Configuration.builder(context).name(NAME).callback(Version9).build()
+        SupportOpenHelperFactory(key.toRawSqlCipherKey()).create(configuration).use { it.writableDatabase }
+
+        withDatabase(key) {
+            assertEquals("Dinner", it.transactions().observePersonal().first().single().transaction.merchant)
+            assertEquals("Goa Trip", it.groups().observeGroups().first().single().name)
+            assertEquals(84_050L, it.groups().observeExpenses().first().single().totalMinor)
+            assertEquals(7L, it.sync().spaces().single { space -> space.spaceId == "g" }.pulledSeq)
+            assertTrue(it.loans().observe().first().isEmpty())
+
+            it.accounts().save(
+                AccountEntity("a", "Bank", "bank", "INR", openingBalanceMinor = 100_000, sortOrder = 0, updatedAt = 0),
+            )
+            it.loans().save(
+                LoanMoveEntity("l", null, "borrowed", "Sam", 300_000, "INR", "a", "2026-12-23", "2027-01-23", "", 1, 1),
+            )
+            // 1,000 to start with, 840.50 for the dinner, and 3,000 from Sam.
+            assertEquals(315_950L, it.accounts().observeWithBalances().first().single { row -> row.account.id == "a" }.balanceMinor)
+        }
+    }
+
+    private object Version9 : SupportSQLiteOpenHelper.Callback(9) {
+        override fun onCreate(db: SupportSQLiteDatabase) {
+            Version8.onCreate(db)
+            addOwners.migrate(db)
+        }
+
+        override fun onUpgrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+    }
+
     private object Version8 : SupportSQLiteOpenHelper.Callback(8) {
         override fun onCreate(db: SupportSQLiteDatabase) {
             Version6.onCreate(db)

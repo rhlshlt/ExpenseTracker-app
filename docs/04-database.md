@@ -119,6 +119,10 @@ Measured without SQLCipher, which adds a small overhead.
 | 6 | `shared_groups`, `group_members`, `expenses`, `settlements` | Phase 5, step 1 |
 | 7 | `activities`, `sync_spaces` (was `sync_space`) | Phase 5, step 3 |
 | 8 | `group_members.public_key` | Phase 5, step 5 |
+| 9 | Columns for group kinds, roles and owners | Version 2 of the app (0.10.0) |
+| 10 | `loan_moves` | Borrow & Lend (0.11.0) |
+
+**Money borrowed and lent** is one table: a row for each loan, and a row for each time some of it came back, linked by `loan_id`. Returns are rows of their own so that two phones can each record one offline. They are not in `transactions`: the balance calculation reads both tables. Which way a return went follows from its loan.
 
 **Groups the user left** keep their row in `sync_spaces` with the kind `left`, so they stay on the phone as they were and are never uploaded again as if they were new. The row's `key_bytes` holds every key the group ever had, 32 bytes each, oldest first.
 

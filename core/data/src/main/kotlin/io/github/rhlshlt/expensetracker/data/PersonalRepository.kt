@@ -8,6 +8,7 @@ import io.github.rhlshlt.expensetracker.domain.CategoryKind
 import io.github.rhlshlt.expensetracker.domain.Entry
 import io.github.rhlshlt.expensetracker.domain.EntryType
 import io.github.rhlshlt.expensetracker.domain.ReplacedEntry
+import io.github.rhlshlt.expensetracker.domain.entries
 import java.time.LocalDate
 import java.util.UUID
 import java.util.concurrent.TimeUnit
@@ -32,7 +33,10 @@ interface PersonalRepository {
     /** Tags in use, most used first. */
     val tags: Flow<List<String>>
 
-    /** Newest first. Includes the user's part of group expenses, which are changed in their group. */
+    /**
+     * Newest first. Includes the user's part of group expenses, and money borrowed or lent. Those are
+     * changed in their group or loan.
+     */
     val entries: Flow<List<Entry>>
 
     /** Entries deleted in the last [RESTORE_DAYS] days, latest first. */
@@ -84,8 +88,11 @@ internal class RoomPersonalRepository(
     override val tags: Flow<List<String>> = observe { it.tags().observeNames() }
 
     override val entries: Flow<List<Entry>> = observe { database ->
-        combine(database.transactions().observePersonal(), database.groups().observeEntries()) { own, fromGroups ->
-            (own.map { TimedEntry(it.toEntry(), it.transaction.createdAt) } + fromGroups)
+        val loans = database.loans().observe().map { rows ->
+            rows.toLoans().flatMap { timed -> timed.loan.entries().map { TimedEntry(it, timed.createdAt[it.id] ?: 0) } }
+        }
+        combine(database.transactions().observePersonal(), database.groups().observeEntries(), loans) { own, fromGroups, fromLoans ->
+            (own.map { TimedEntry(it.toEntry(), it.transaction.createdAt) } + fromGroups + fromLoans)
                 .sortedWith(compareByDescending<TimedEntry> { it.entry.date }.thenByDescending { it.createdAt })
                 .map { it.entry }
         }
@@ -195,7 +202,7 @@ internal class RoomPersonalRepository(
             val account = database.accounts().find(id) ?: return@withTransaction
             val time = now()
             database.accounts().save(
-                if (database.transactions().existsForAccount(id)) {
+                if (database.transactions().existsForAccount(id) || database.loans().existsForAccount(id)) {
                     account.copy(archivedAt = time, updatedAt = time)
                 } else {
                     account.copy(deletedAt = time, updatedAt = time)

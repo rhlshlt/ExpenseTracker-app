@@ -105,6 +105,19 @@ class HomeTest {
         compose.onNodeWithText("Flat").assertExists()
     }
 
+    @Test
+    fun `borrowed and lent money is shown while something is open`() {
+        addLunch()
+        runBlocking { storage.repository.loans.addExamples(today) }
+        start()
+
+        val card = button("Borrow & Lend").performScrollTo()
+        card.assertTextContains("You owe ₹2,000")
+        card.assertTextContains("You’ll get ₹2,750")
+        card.performClick()
+        compose.onNodeWithText("Settled").assertExists()
+    }
+
     private fun addLunch() = runBlocking {
         storage.repository.saveEntry(
             Entry("1", EntryType.Expense, "cash", null, 200_00, "system:food", "Lunch", today),

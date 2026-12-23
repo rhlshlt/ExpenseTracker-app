@@ -59,12 +59,15 @@ import io.github.rhlshlt.expensetracker.ui.R as UiR
 /** A group a new expense can be added to. */
 data class Destination(val id: String, val name: String)
 
+/** Stands for "Borrow / Lend" where a group's ID would be. Those are random, so it can never be one. */
+const val LOANS = "loans"
+
 /** What was typed, carried to the other form when the user picks another destination. */
 data class EntryDraft(val amount: String = "", val title: String = "") {
     val isEmpty: Boolean get() = amount.isBlank() && title.isBlank()
 }
 
-/** Where new entries start: the group the user asked for on this phone, or null for Personal. */
+/** Where new entries start: the group the user asked for on this phone, [LOANS], or null for Personal. */
 class EntryStart(private val preferences: SharedPreferences) {
     private val mutableGroupId = MutableStateFlow(preferences.getString(KEY, null))
     val groupId: StateFlow<String?> = mutableGroupId.asStateFlow()
@@ -93,9 +96,10 @@ class DestinationsViewModel(
 
     fun startWith(groupId: String?) = start.set(groupId)
 
-    /** The group to open a new entry for. Null for Personal, also if the user is no longer in the group. */
-    suspend fun startGroup(): String? {
+    /** The group to open a new entry for, or [LOANS]. Null for Personal, also if the user is no longer in the group. */
+    suspend fun startPlace(): String? {
         val id = start.groupId.value ?: return null
+        if (id == LOANS) return id
         return id.takeIf { groups.groups.first().any { it.id == id && it.canAdd } }
     }
 
@@ -105,19 +109,20 @@ class DestinationsViewModel(
 }
 
 /**
- * Says where a new expense goes, and lets the user change it: Personal, or one of their groups.
- * [selected] is null for Personal. With [hasTyped] it asks before moving; [kept] says what stays behind.
+ * Says where a new expense goes, and lets the user change it: Personal, money borrowed or lent, or
+ * one of their groups. [selected] is null for Personal and [LOANS] for borrowed or lent. With
+ * [hasTyped] it asks before moving; [kept] says what stays behind.
  */
 @Composable
 fun DestinationPicker(selected: String?, hasTyped: Boolean, kept: String, onMove: (String?) -> Unit) {
     val viewModel = koinViewModel<DestinationsViewModel>()
-    val destinations by viewModel.destinations.collectAsStateWithLifecycle()
+    val groups by viewModel.destinations.collectAsStateWithLifecycle()
+    val destinations = listOf(Destination(LOANS, stringResource(R.string.destination_loans))) + groups
     val startId by viewModel.startId.collectAsStateWithLifecycle()
     var isOpen by rememberSaveable { mutableStateOf(false) }
     var isStart by rememberSaveable { mutableStateOf(false) }
     // Null: not moving. Empty: to Personal.
     var moving by rememberSaveable { mutableStateOf<String?>(null) }
-    if (destinations.isEmpty()) return
 
     fun move(to: String?) {
         if (isStart) viewModel.startWith(to)
@@ -165,7 +170,11 @@ private fun List<Destination>.nameOf(id: String?): String =
     if (id == null) stringResource(R.string.destination_personal) else find { it.id == id }?.name.orEmpty()
 
 @DrawableRes
-private fun destinationIcon(id: String?): Int = if (id == null) UiR.drawable.ic_account_wallet else UiR.drawable.ic_groups
+private fun destinationIcon(id: String?): Int = when (id) {
+    null -> UiR.drawable.ic_account_wallet
+    LOANS -> UiR.drawable.ic_transfer
+    else -> UiR.drawable.ic_groups
+}
 
 @Composable
 private fun DestinationButton(name: String, @DrawableRes icon: Int, onClick: () -> Unit) {

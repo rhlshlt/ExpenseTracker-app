@@ -99,7 +99,7 @@ class PdfReport(rows: List<ExportRow>, private val labels: ReportLabels) {
         val small = text(8f, GREY)
         canvas.drawText(entry.date.format(dates), MARGIN, y + 13, main)
 
-        val kind = if (isTransfer || entry.type == EntryType.Expense) row.category.ifEmpty { row.type } else "${row.type}: ${row.category}"
+        val kind = if (entry.type == EntryType.Expense || row.category.isEmpty()) row.category.ifEmpty { row.type } else "${row.type}: ${row.category}"
         val extra = (listOf(kind).filter { entry.description.isNotEmpty() } + entry.tags.map { "#$it" }).joinToString("  ")
         fitted(canvas, entry.description.ifEmpty { kind }, DETAILS, y + 13, ACCOUNT - DETAILS - GAP, main)
         fitted(canvas, extra, DETAILS, y + 24, ACCOUNT - DETAILS - GAP, small)

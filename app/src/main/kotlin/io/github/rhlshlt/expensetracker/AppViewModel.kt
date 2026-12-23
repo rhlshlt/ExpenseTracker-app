@@ -3,6 +3,7 @@ package io.github.rhlshlt.expensetracker
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.rhlshlt.expensetracker.data.GroupsRepository
+import io.github.rhlshlt.expensetracker.data.LoansRepository
 import io.github.rhlshlt.expensetracker.data.PersonalRepository
 import io.github.rhlshlt.expensetracker.data.PlanningRepository
 import io.github.rhlshlt.expensetracker.data.StorageStatus
@@ -22,6 +23,7 @@ class AppViewModel(
     private val groups: GroupsRepository,
     private val sync: SyncRepository,
     private val updates: AppUpdates,
+    private val loans: LoansRepository,
     private val onEntriesChanged: suspend () -> Unit,
 ) : ViewModel() {
 
@@ -107,6 +109,11 @@ class AppViewModel(
     /** An expense or settlement of a group. */
     fun restoreGroupRecord(id: String) {
         viewModelScope.launch { groups.restoreRecord(id) }
+    }
+
+    /** Money borrowed or lent, or some of it coming back. */
+    fun restoreLoan(id: String) {
+        viewModelScope.launch { loans.restore(id) }
     }
 
     private companion object {

@@ -20,6 +20,7 @@ val dataModule = module {
     single { CorrectedClock(androidContext().getSharedPreferences("clock", Context.MODE_PRIVATE)) }
     single<PersonalRepository> { RoomPersonalRepository(get(), now = get<CorrectedClock>()::now) }
     single<GroupsRepository> { RoomGroupsRepository(get(), now = get<CorrectedClock>()::now) }
+    single<LoansRepository> { RoomLoansRepository(get(), now = get<CorrectedClock>()::now) }
     single<PlanningRepository> { RoomPlanningRepository(get(), now = get<CorrectedClock>()::now) }
     single { SupabaseConnection(androidContext()) }
     single<AccountRepository> {

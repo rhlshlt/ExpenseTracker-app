@@ -64,6 +64,8 @@ data class Entry(
     val tags: List<String> = emptyList(),
     /** Set if this is the user's part of something in a group, which is changed there and not here. */
     val group: GroupPart? = null,
+    /** Set if this is money borrowed or lent, or some of it coming back. Changed in its loan. */
+    val loan: LoanPart? = null,
 ) {
     init {
         require(amountPaise > 0) { "An amount must be more than zero" }
@@ -71,20 +73,25 @@ data class Entry(
         require(accountId != toAccountId) { "A transfer needs two different accounts" }
     }
 
+    /** Borrowed or lent money still belongs to someone else, or still to the user. */
+    private val isOnlyMoved: Boolean get() = loan != null && !loan.kind.counts
+
     /** How much this adds to spending. Negative for a refund, zero for income and transfers. */
     val spendingPaise: Long
-        get() = if (group != null) group.sharePaise else when (type) {
-            EntryType.Expense -> amountPaise
-            EntryType.Refund -> -amountPaise
-            EntryType.Income, EntryType.Transfer -> 0
+        get() = when {
+            group != null -> group.sharePaise
+            isOnlyMoved -> 0
+            type == EntryType.Expense -> amountPaise
+            type == EntryType.Refund -> -amountPaise
+            else -> 0
         }
 
     /** Being paid back by a friend is not income. */
-    val incomePaise: Long get() = if (type == EntryType.Income && group == null) amountPaise else 0
+    val incomePaise: Long get() = if (type == EntryType.Income && group == null && !isOnlyMoved) amountPaise else 0
 
     /** Settling up moves money without spending or earning any, so it is shown like a transfer. */
     val shownType: EntryType
-        get() = if (group != null && group.kind != GroupPartKind.Expense) EntryType.Transfer else type
+        get() = if (isOnlyMoved || (group != null && group.kind != GroupPartKind.Expense)) EntryType.Transfer else type
 }
 
 enum class GroupPartKind { Expense, Paid, Received }

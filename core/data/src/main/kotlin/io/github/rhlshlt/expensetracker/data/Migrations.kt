@@ -273,3 +273,30 @@ internal val addOwners = object : Migration(8, 9) {
         db.execSQL("ALTER TABLE sync_spaces ADD COLUMN owners_filled INTEGER NOT NULL DEFAULT 0")
     }
 }
+
+/** Money borrowed and lent. A new table only: nothing that exists is touched. */
+internal val addLoans = object : Migration(9, 10) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE loan_moves (
+                id TEXT NOT NULL PRIMARY KEY,
+                loan_id TEXT,
+                type TEXT NOT NULL,
+                person TEXT NOT NULL,
+                amount_minor INTEGER NOT NULL,
+                currency TEXT NOT NULL,
+                account_id TEXT,
+                occurred_on TEXT NOT NULL,
+                due_on TEXT,
+                note TEXT NOT NULL,
+                created_at INTEGER NOT NULL,
+                updated_at INTEGER NOT NULL,
+                deleted_at INTEGER
+            )
+            """,
+        )
+        db.execSQL("CREATE INDEX idx_loan_moves_loan ON loan_moves (loan_id)")
+        db.execSQL("CREATE INDEX idx_loan_moves_account ON loan_moves (account_id)")
+    }
+}

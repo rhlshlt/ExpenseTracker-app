@@ -161,7 +161,7 @@ internal class SqlCipherBackupRepository(
 
     private suspend fun info(database: ExpenseDatabase): BackupInfo {
         val entries = database.transactions().observePersonal().first()
-        val count = entries.size + database.groups().countExpenses()
+        val count = entries.size + database.groups().countExpenses() + database.loans().count()
         return BackupInfo(count, entries.firstOrNull()?.let { LocalDate.parse(it.transaction.occurredOn) })
     }
 

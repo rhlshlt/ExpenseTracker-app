@@ -9,6 +9,7 @@ import java.util.UUID
 
 private val personalTypes = setOf(
     SyncDocument.ACCOUNT, SyncDocument.CATEGORY, SyncDocument.TRANSACTION, SyncDocument.RULE, SyncDocument.BUDGET, SyncDocument.ACTIVITY,
+    SyncDocument.LOAN,
 )
 private val groupTypes = setOf(
     SyncDocument.GROUP, SyncDocument.MEMBER, SyncDocument.EXPENSE, SyncDocument.SETTLEMENT, SyncDocument.ACTIVITY,
@@ -16,7 +17,7 @@ private val groupTypes = setOf(
 
 /** Whether this is one readable record that is called [recordId] and belongs in [space]. */
 internal fun SyncDocument.fits(space: SyncSpaceEntity, recordId: String): Boolean {
-    val count = listOfNotNull(account, category, transaction, rule, budget, group, member, expense, settlement, activity).size
+    val count = listOfNotNull(account, category, transaction, rule, budget, group, member, expense, settlement, activity, loan).size
     // Only the user's own entries and their history are ever removed for good.
     if (gone) return space.isPersonal && count == 0
     if (count != 1 || id != recordId) return false
@@ -43,6 +44,7 @@ private fun SyncDocument.isReadable(): Boolean = when {
     settlement != null -> settlement.toSettlement() != null
     member != null -> member.publicKey == null || readable { AccountKey.isPublicKey(member.publicKey.fromHex()) } == true
     transaction != null -> !transaction.isOwnEntry || readable { transaction.toEntry(tags) } != null
+    loan != null -> loan.toLoan() != null || loan.toReturn() != null
     rule != null -> readable { rule.toRule() } != null
     else -> true
 }

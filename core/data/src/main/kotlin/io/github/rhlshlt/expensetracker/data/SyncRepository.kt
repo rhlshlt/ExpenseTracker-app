@@ -158,7 +158,7 @@ internal class EncryptedSyncRepository(
     override suspend fun keepSynced() {
         provider.get().invalidationTracker
             .createFlow(
-                "accounts", "categories", "transactions", "recurring_rules", "budgets",
+                "accounts", "categories", "transactions", "recurring_rules", "budgets", "loan_moves",
                 "shared_groups", "group_members", "expenses", "settlements", "activities",
             )
             .debounce(2.seconds) // several quick changes become one upload
@@ -449,6 +449,7 @@ internal class EncryptedSyncRepository(
         document.category?.let { database.categories().save(it) }
         document.rule?.let { database.planning().saveRule(it) }
         document.budget?.let { database.planning().saveBudget(it) }
+        document.loan?.let { database.loans().save(it) }
         document.transaction?.let { database.saveTransaction(it, document.tags) }
         document.group?.let {
             // Which member this phone belongs to is only known here.
@@ -623,6 +624,7 @@ internal class EncryptedSyncRepository(
             sync.changedCategories(BATCH).map { SyncDocument(category = it) } +
             sync.changedRules(BATCH).map { SyncDocument(rule = it) } +
             sync.changedBudgets(BATCH).map { SyncDocument(budget = it) } +
+            sync.changedLoans(BATCH).map { SyncDocument.of(it) } +
             sync.changedTransactions(BATCH).map { SyncDocument.of(it) } +
             sync.newActivities(groupId = "", BATCH).map { SyncDocument.of(it) }
 
@@ -639,6 +641,7 @@ internal class EncryptedSyncRepository(
             SyncDocument.CATEGORY -> database.sync().categoryUpdatedAt(id)
             SyncDocument.RULE -> database.sync().ruleUpdatedAt(id)
             SyncDocument.BUDGET -> database.sync().budgetUpdatedAt(id)
+            SyncDocument.LOAN -> database.loans().find(id)?.updatedAt
             SyncDocument.GROUP -> database.sync().groupUpdatedAt(id)
             SyncDocument.MEMBER -> database.sync().memberUpdatedAt(id)
             SyncDocument.EXPENSE -> database.groups().expense(id)?.updatedAt

@@ -382,7 +382,11 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] Tag `v0.10.5` on `5a63383`, signed (versionCode 1006), `EvenUp.apk` on the website (download checked), installed over 0.10.4 on the phone, `version.txt` published
 
 **Borrow & Lend** (agreed 23 December 2026, for 0.11.0)
-- [ ] Its own records and page, a third choice under "For", a card on Home, part returns, reminders. Account balances change; spending and income do not
+- [x] Written: its own table and page, a third choice under "For", a card on Home, a row in Settings, part returns, "Close without paying", reminders on the date and 3 days later. English and Hindi
+- [x] Account balances change; spending and income do not. Only money that is never paid back counts: as an expense if it was lent, as income if it was borrowed
+- [x] Database version 10: one new table, `loan_moves`; nothing that exists is changed. No server change, no cost
+- [ ] Checks on GitHub, and trying it on the phone in EvenUp test
+- Several devices: all must be updated, because older versions stop syncing and ask for an update once a loan exists. Interest and instalments are not included
 
 ### Version 1, later phases
 - [ ] **Phase 6, receipts:** postponed. Decide at the end whether the app gets pictures of bills at all (**you**). See the [plan](12-receipts-plan.md)

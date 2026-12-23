@@ -51,6 +51,8 @@ import io.github.rhlshlt.expensetracker.domain.Account
 import io.github.rhlshlt.expensetracker.domain.BudgetProgress
 import io.github.rhlshlt.expensetracker.domain.Category
 import io.github.rhlshlt.expensetracker.domain.DaySpending
+import io.github.rhlshlt.expensetracker.domain.LoanSide
+import io.github.rhlshlt.expensetracker.domain.LoanTotals
 import io.github.rhlshlt.expensetracker.domain.formatRupees
 import io.github.rhlshlt.expensetracker.ui.AmountText
 import io.github.rhlshlt.expensetracker.ui.ChartColors
@@ -131,7 +133,7 @@ internal fun MonthCard(state: HomeState, onOpenBudgets: () -> Unit) = MainCard {
 }
 
 /** Above this text size, things that stand side by side go below each other. */
-private const val LARGE_TEXT = 1.3f
+internal const val LARGE_TEXT = 1.3f
 
 @Composable
 private fun BudgetRing(progress: BudgetProgress) {
@@ -233,6 +235,27 @@ private fun GroupCard(
                 overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.bodyMedium,
             )
+        }
+    }
+}
+
+/** What is open with single people. The whole card opens the page. */
+@Composable
+internal fun LoansCard(totals: LoanTotals, onOpen: () -> Unit) = SectionCard(title = null) {
+    TappableRow(onOpen) {
+        Column(Modifier.weight(1f).padding(vertical = 4.dp)) {
+            Text(stringResource(R.string.loans), style = MaterialTheme.typography.titleMedium)
+            if (totals.owePaise > 0) Text(stringResource(R.string.home_loans_owe, formatRupees(totals.owePaise)))
+            if (totals.getPaise > 0) Text(stringResource(R.string.home_loans_get, formatRupees(totals.getPaise)))
+            totals.next?.let { loan ->
+                val due = loan.dueOn ?: return@let
+                val text = if (loan.side == LoanSide.Borrowed) R.string.home_loans_next_owe else R.string.home_loans_next_get
+                Text(
+                    text = stringResource(text, loan.person, shortDate(due)),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
         }
     }
 }
