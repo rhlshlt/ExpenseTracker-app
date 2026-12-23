@@ -273,7 +273,7 @@ private fun CategoryEntity.toCategory() = Category(
 
 private fun TransactionWithTags.toEntry() = transaction.toEntry(tags.map { it.name }.sorted())
 
-private fun TransactionEntity.toEntry(tags: List<String>) = Entry(
+internal fun TransactionEntity.toEntry(tags: List<String>) = Entry(
     id = id,
     type = EntryType.entries.first { it.key == type },
     accountId = accountId,

@@ -11,7 +11,6 @@ import io.github.rhlshlt.expensetracker.domain.Entry
 import io.github.rhlshlt.expensetracker.domain.EntryType
 import io.github.rhlshlt.expensetracker.domain.GroupPart
 import io.github.rhlshlt.expensetracker.domain.GroupPartKind
-import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.serialization.Serializable
@@ -105,7 +104,8 @@ internal data class ExpenseParts(val paid: List<Part>, val shares: List<Part>, v
     companion object {
         private val json = Json { ignoreUnknownKeys = true }
 
-        fun of(text: String) = json.decodeFromString(serializer(), text)
+        /** Empty if it cannot be read. Such an expense is not shown, because its parts do not add up. */
+        fun of(text: String): ExpenseParts = readable { json.decodeFromString(serializer(), text) } ?: ExpenseParts(emptyList(), emptyList())
     }
 }
 
@@ -159,6 +159,9 @@ internal interface GroupDao {
 
     @Query("SELECT * FROM group_members WHERE group_id = :groupId")
     suspend fun members(groupId: String): List<MemberEntity>
+
+    @Query("SELECT group_id FROM group_members WHERE id = :id")
+    suspend fun groupOfMember(id: String): String?
 
     @Query("SELECT * FROM expenses WHERE id = :id")
     suspend fun expense(id: String): ExpenseEntity?
@@ -248,11 +251,11 @@ internal fun GroupDao.observeEntries(): Flow<List<TimedEntry>> {
     }
 }
 
-/** Null if the user has nothing to do with it. */
+/** Null if the user has nothing to do with it, or if it cannot be read. */
 private fun expenseEntry(expense: ExpenseEntity, group: GroupEntity, accountId: String?): TimedEntry? {
-    val parts = ExpenseParts.of(expense.parts)
-    val share = parts.shares.find { it.member == group.myMemberId }?.amount ?: 0
-    val paid = parts.paid.find { it.member == group.myMemberId }?.amount ?: 0
+    val shown = expense.toExpense() ?: return null
+    val share = shown.shareOf(group.myMemberId)
+    val paid = shown.paidBy(group.myMemberId)
     if (share == 0L && paid == 0L) return null
     return TimedEntry(
         Entry(
@@ -262,7 +265,7 @@ private fun expenseEntry(expense: ExpenseEntity, group: GroupEntity, accountId: 
             amountPaise = if (share > 0) share else paid,
             categoryId = expense.categoryId,
             description = expense.title,
-            date = LocalDate.parse(expense.spentOn),
+            date = shown.date,
             group = GroupPart(group.id, group.name, GroupPartKind.Expense, share, paid),
         ),
         expense.createdAt,
@@ -277,6 +280,7 @@ private fun settlementEntry(
 ): TimedEntry? {
     val isPaid = settlement.fromMemberId == group.myMemberId
     if (!isPaid && settlement.toMemberId != group.myMemberId) return null
+    val shown = settlement.toSettlement() ?: return null
     val other = if (isPaid) settlement.toMemberId else settlement.fromMemberId
     return TimedEntry(
         Entry(
@@ -285,7 +289,7 @@ private fun settlementEntry(
             accountId = accountId.orEmpty(),
             amountPaise = settlement.amountMinor,
             description = names[other].orEmpty(),
-            date = LocalDate.parse(settlement.settledOn),
+            date = shown.date,
             group = GroupPart(group.id, group.name, if (isPaid) GroupPartKind.Paid else GroupPartKind.Received),
         ),
         settlement.createdAt,
