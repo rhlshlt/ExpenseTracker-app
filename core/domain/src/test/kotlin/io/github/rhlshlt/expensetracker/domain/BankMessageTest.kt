@@ -51,6 +51,12 @@ class BankMessageTest {
     }
 
     @Test
+    fun `reads a UPI AutoPay payment`() = assertEquals(
+        BankMessage("", EntryType.Expense, 1_499_00, "TESTFLIX MEDIA", "789", LocalDate.of(2026, 11, 8)),
+        read("Rs 1499.00 successfully debited from Gamma Bank XX789 on 08-Nov-26 towards TESTFLIX MEDIA via UPI AutoPay mandate . RRN: 600000000004"),
+    )
+
+    @Test
     fun `the same words on another day are another payment, if nothing else tells them apart`() {
         val id = readBankMessage(withoutDigits, today).id
         assertEquals(id, readBankMessage(withoutDigits, today).id)

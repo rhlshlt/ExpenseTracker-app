@@ -93,6 +93,8 @@ private val merchants = listOf(
     Regex("""; ?([^;]{2,60}?) credited\b""", ignoreCase),
     // A credit card: "at SHOP. Avl limit". A card by UPI: "At shop@bank by UPI 123 On 13-12".
     Regex("""\bat ([^ ].{0,60}?)(?= (?:on|by|via|ref|avl|not you)\b|\.(?: |$)|;|$)""", ignoreCase),
+    // A mandate: "debited from Bank XX789 on 08-Nov-26 towards SHOP via UPI AutoPay".
+    Regex("""\btowards ([^ ].{0,60}?)(?= (?:on|by|via|ref|rrn)\b|\.(?: |$)|;|$)""", ignoreCase),
 )
 
 private fun findMerchant(text: String): String = merchants
@@ -101,7 +103,7 @@ private fun findMerchant(text: String): String = merchants
     .orEmpty()
 
 private val lastDigits =
-    Regex("""\b(?:card|acct|a/c|account)\b[ .:]*(?:(?:no|number|ending|with|in)\b[ .:]*)*[x*]*(\d{3,6})\b""", ignoreCase)
+    Regex("""\b(?:(?:card|acct|a/c|account)\b[ .:]*(?:(?:no|number|ending|with|in)\b[ .:]*)*[x*]*|bank [x*]+)(\d{3,6})\b""", ignoreCase)
 
 private val cardOrAccount = Regex("""\b(?:card|acct|a/c|account)\b""", ignoreCase)
 private val warning = Regex("""\bnot (?:done by )?you\b ?\?|\bif not (?:done )?(?:by )?you\b""", ignoreCase)
