@@ -47,6 +47,17 @@ class GroupNotificationsTest {
     }
 
     @Test
+    fun `signing out takes away what was shown about groups, and nothing else`() = runBlocking {
+        val notifications = GroupNotifications(context, AppLock(preferences))
+        notifications.show(news)
+        val other = Notification.Builder(context, "other").setSmallIcon(android.R.drawable.ic_dialog_info).build()
+        manager.notify("other", 99, other)
+        notifications.clear()
+
+        assertEquals(setOf("other"), shown().keys)
+    }
+
+    @Test
     fun `with the app lock on, the details wait until the app is opened`() = runBlocking {
         preferences.edit().putString("hash", "x").commit()
         val lock = AppLock(preferences)

@@ -478,6 +478,15 @@ internal fun String.fromHex(): ByteArray =
 interface PushRepository {
     /** Does nothing when signed out, or when the server already has [token] for this account. */
     suspend fun register(token: String)
+
+    /** The server, or Firebase, may still know where to reach this phone. */
+    val isRegistered: Boolean
+
+    /** Tells the server not to reach this phone any more. Only works while still signed in. */
+    suspend fun unregister()
+
+    /** After Firebase itself stopped delivering to this phone. */
+    fun onStopped()
 }
 
 internal class SupabasePushRepository(
@@ -496,6 +505,20 @@ internal class SupabasePushRepository(
             // Tried again the next time the app starts.
         }
     }
+
+    override val isRegistered: Boolean get() = preferences.contains(KEY)
+
+    override suspend fun unregister() {
+        val token = preferences.getString(KEY, null)?.substringAfter('|') ?: return
+        try {
+            connection.online { connection.client.postgrest.rpc("forget_push_token", buildJsonObject { put("p_token", token) }) }
+            onStopped()
+        } catch (_: AccountException) {
+            // The app asks Firebase to stop instead, which needs no account.
+        }
+    }
+
+    override fun onStopped() = preferences.edit { remove(KEY) }
 
     private companion object {
         const val KEY = "registered"

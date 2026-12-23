@@ -22,7 +22,8 @@ val appModule = module {
     single { EntryMemory(get(), get()) }
     single { EntryStart(androidContext().getSharedPreferences("entry-start", Context.MODE_PRIVATE)) }
     viewModel { AccountViewModel(get(), get()) }
-    single<NewsListener> { GroupNotifications(androidContext(), get()) }
+    single { GroupNotifications(androidContext(), get()) }
+    single<NewsListener> { get<GroupNotifications>() }
     single<SyncLater> { BackgroundSync(androidContext()) }
     single {
         BudgetAlerts(

@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -113,6 +114,34 @@ class PeopleTest {
         assertEquals(InviteProblem.NotValid, problem { dev.invites.preview(anyone) })
         assertEquals(CHEN, dev.invites.preview(forChen).forMemberId)
         assertEquals("only admins see them", InviteProblem.NotAdmin, problem { dev.invites.open(goa.id) })
+    }
+
+    @Test
+    fun `a name taken off the group stays in its history only if it was used`() = runBlocking {
+        val asha = Phone("asha")
+        asha.groups.saveGroup(goa)
+        val tea = SharedExpense(
+            TAXI, goa.id, "Tea", "system:food", 100_00, LocalDate.of(2026, 12, 18), SplitType.Equal,
+            listOf(Paid(ME, 100_00)), listOf(Share(ME, 50_00), Share(CHEN, 50_00)),
+        )
+        asha.groups.saveExpense(tea, null)
+        for (id in listOf(PRIYA, CHEN, ME)) asha.groups.removeGuest(goa.id, id)
+
+        val members = asha.group().members
+        assertTrue("never used, so gone", members.none { it.id == PRIYA })
+        assertFalse("used, so shown as someone who left", members.first { it.id == CHEN }.isActive)
+        assertTrue("the user stays", members.first { it.id == ME }.isActive)
+        assertEquals(1, asha.groups.expenses.first().size)
+    }
+
+    @Test
+    fun `someone who joined with the app is not taken off like a name`() = runBlocking {
+        val asha = Phone("asha")
+        asha.groups.saveGroup(goa)
+        Phone("priya").joinWith(asha.invites.create(goa.id, PRIYA))
+        asha.sync.syncNow()
+        asha.groups.removeGuest(goa.id, PRIYA)
+        assertTrue(asha.group().members.first { it.id == PRIYA }.isActive)
     }
 
     @Test

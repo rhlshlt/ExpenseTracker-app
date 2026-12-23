@@ -40,6 +40,12 @@ interface GroupsRepository {
     /** Adds or changes a group. Members missing from the list are removed for good. */
     suspend fun saveGroup(group: Group)
 
+    /**
+     * Takes out someone who was only added by name. They stay in the history if any expense or payment
+     * refers to them. Does nothing for people with the app: see [MembersRepository.remove].
+     */
+    suspend fun removeGuest(groupId: String, memberId: String)
+
     /** Also undoes what the group did to the user's accounts and spending. */
     suspend fun deleteGroup(id: String)
 
@@ -155,6 +161,22 @@ internal class RoomGroupsRepository(
             }
             val removed = (known - current.map { it.id }.toSet()).values.map { it.copy(deletedAt = time, updatedAt = time) }
             database.groups().saveMembers(current + removed)
+        }
+    }
+
+    override suspend fun removeGuest(groupId: String, memberId: String) {
+        val database = provider.get()
+        database.withTransaction {
+            val guest = database.groups().members(groupId).find { it.id == memberId } ?: return@withTransaction
+            // They may have joined with the app a moment ago.
+            if (guest.userId != null || guest.deletedAt != null || memberId == database.myMemberId(groupId)) return@withTransaction
+            val time = now()
+            val isUsed = database.groups().settlementsOf(groupId).any { it.fromMemberId == memberId || it.toMemberId == memberId } ||
+                database.groups().expensesOf(groupId).map { ExpenseParts.of(it.parts) }
+                    .any { parts -> (parts.paid + parts.shares).any { it.member == memberId } }
+            database.groups().saveMembers(
+                listOf(guest.copy(status = "removed", updatedAt = time, deletedAt = if (isUsed) null else time)),
+            )
         }
     }
 
