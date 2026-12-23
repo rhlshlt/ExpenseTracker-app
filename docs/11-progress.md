@@ -385,7 +385,9 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] Written: its own table and page, a third choice under "For", a card on Home, a row in Settings, part returns, "Close without paying", reminders on the date and 3 days later. English and Hindi
 - [x] Account balances change; spending and income do not. Only money that is never paid back counts: as an expense if it was lent, as income if it was borrowed
 - [x] Database version 10: one new table, `loan_moves`; nothing that exists is changed. No server change, no cost
-- [ ] Checks on GitHub, and trying it on the phone in EvenUp test
+- [x] Checks pass on GitHub (pull request 36, main build 80). Tried on the phone (test app build 1080, 23 December 2026): works
+- [x] On Home, a loan that is already late says "was due on" instead of "returns by"
+- [ ] Release 0.11.0
 - Several devices: all must be updated, because older versions stop syncing and ask for an update once a loan exists. Interest and instalments are not included
 
 ### Version 1, later phases

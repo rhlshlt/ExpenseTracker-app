@@ -407,5 +407,6 @@
     <string name="home_loans_get">You’ll get %s</string>
     <string name="home_loans_next_owe">Next: return to %1$s by %2$s</string>
     <string name="home_loans_next_get">Next: %1$s returns by %2$s</string>
+    <string name="home_loans_late">%1$s: was due on %2$s</string>
     <string name="destination_loans">Borrow / Lend</string>
 </resources>

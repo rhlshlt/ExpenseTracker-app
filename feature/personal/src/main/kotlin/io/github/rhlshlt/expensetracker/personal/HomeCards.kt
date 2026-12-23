@@ -58,6 +58,7 @@ import io.github.rhlshlt.expensetracker.ui.AmountText
 import io.github.rhlshlt.expensetracker.ui.ChartColors
 import io.github.rhlshlt.expensetracker.ui.ChartColumn
 import io.github.rhlshlt.expensetracker.ui.ColumnChart
+import java.time.LocalDate
 import java.time.format.TextStyle
 import kotlin.math.absoluteValue
 import io.github.rhlshlt.expensetracker.ui.R as UiR
@@ -249,10 +250,15 @@ internal fun LoansCard(totals: LoanTotals, onOpen: () -> Unit) = SectionCard(tit
             if (totals.getPaise > 0) Text(stringResource(R.string.home_loans_get, formatRupees(totals.getPaise)))
             totals.next?.let { loan ->
                 val due = loan.dueOn ?: return@let
-                val text = if (loan.side == LoanSide.Borrowed) R.string.home_loans_next_owe else R.string.home_loans_next_get
+                val isOverdue = loan.isOverdue(LocalDate.now())
+                val text = when {
+                    isOverdue -> R.string.home_loans_late
+                    loan.side == LoanSide.Borrowed -> R.string.home_loans_next_owe
+                    else -> R.string.home_loans_next_get
+                }
                 Text(
                     text = stringResource(text, loan.person, shortDate(due)),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (isOverdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
