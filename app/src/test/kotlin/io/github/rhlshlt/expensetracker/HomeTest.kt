@@ -114,6 +114,7 @@ class HomeTest {
         val card = button("Borrow & Lend").performScrollTo()
         card.assertTextContains("You owe ₹2,000")
         card.assertTextContains("You’ll get ₹2,750")
+        card.assertTextContains("Tara: was due on", substring = true)
         card.performClick()
         compose.onNodeWithText("Settled").assertExists()
     }

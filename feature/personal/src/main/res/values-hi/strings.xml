@@ -407,5 +407,6 @@
     <string name="home_loans_get">आपको %s मिलेंगे</string>
     <string name="home_loans_next_owe">अगला: %2$s तक %1$s को लौटाना है</string>
     <string name="home_loans_next_get">अगला: %1$s %2$s तक लौटाएँगे</string>
+    <string name="home_loans_late">%1$s: %2$s तक लौटाना था</string>
     <string name="destination_loans">उधार लिया / दिया</string>
 </resources>
