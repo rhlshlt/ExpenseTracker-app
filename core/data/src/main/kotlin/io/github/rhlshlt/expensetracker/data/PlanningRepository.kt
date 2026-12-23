@@ -162,7 +162,7 @@ private val Frequency.key: String
         Frequency.Yearly -> "yearly"
     }
 
-private fun RecurringRuleEntity.toRule() = RecurringRule(
+internal fun RecurringRuleEntity.toRule() = RecurringRule(
     id = id,
     title = title,
     type = EntryType.entries.first { it.key == type },

@@ -72,6 +72,14 @@ internal class AccountKey private constructor(private val handle: KeysetHandle) 
             throw AccountException(AccountProblem.Rejected, e)
         }
 
+        /** Whether something can be locked with it. */
+        fun isPublicKey(bytes: ByteArray): Boolean = try {
+            TinkProtoKeysetFormat.parseKeysetWithoutSecret(bytes).getPrimitive(RegistryConfiguration.get(), HybridEncrypt::class.java)
+            true
+        } catch (_: GeneralSecurityException) {
+            false
+        }
+
         fun fromBytes(bytes: ByteArray) =
             AccountKey(TinkProtoKeysetFormat.parseKeyset(bytes, InsecureSecretKeyAccess.get()))
 
