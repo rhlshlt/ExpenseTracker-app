@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -18,9 +20,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -32,17 +37,21 @@ import io.github.rhlshlt.expensetracker.data.InviteProblem
 import io.github.rhlshlt.expensetracker.data.InviteRepository
 import io.github.rhlshlt.expensetracker.data.MembersRepository
 import io.github.rhlshlt.expensetracker.data.OpenInvite
+import io.github.rhlshlt.expensetracker.data.ledgers
 import io.github.rhlshlt.expensetracker.domain.Group
 import io.github.rhlshlt.expensetracker.domain.Member
+import io.github.rhlshlt.expensetracker.personal.RemoveDialog
 import io.github.rhlshlt.expensetracker.ui.ListScaffold
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import io.github.rhlshlt.expensetracker.ui.R as UiR
 
 /** What is known from the server, which needs a connection. Null until it answered. */
 data class PeopleExtras(
@@ -51,6 +60,14 @@ data class PeopleExtras(
     val invites: List<OpenInvite>? = null,
     val isWorking: Boolean = false,
     val problem: InviteProblem? = null,
+    /** Someone the user wants to remove, asked about first. */
+    val removing: Member? = null,
+    /** Someone who cannot be removed before they settled up. */
+    val unsettled: String? = null,
+    val isLeaving: Boolean = false,
+    /** The user tried to leave before they settled up. */
+    val isMeUnsettled: Boolean = false,
+    val hasLeft: Boolean = false,
 )
 
 data class PeopleState(val group: Group, val extras: PeopleExtras) {
@@ -61,7 +78,7 @@ data class PeopleState(val group: Group, val extras: PeopleExtras) {
 /** Who is in a group, and the invitations that are open. */
 class PeopleViewModel(
     private val groupId: String,
-    groups: GroupsRepository,
+    private val groups: GroupsRepository,
     private val invites: InviteRepository,
     private val members: MembersRepository,
 ) : ViewModel() {
@@ -92,6 +109,47 @@ class PeopleViewModel(
         refreshInvites(true)
     }
 
+    /** Nobody goes while they owe something or are owed: the debt would be lost. */
+    fun askToRemove(member: Member) = work {
+        extras.update { if (isSettled(member.id)) it.copy(removing = member) else it.copy(unsettled = member.name) }
+    }
+
+    fun cancelRemove() = extras.update { it.copy(removing = null) }
+
+    fun remove(member: Member) = work {
+        if (!isSettled(member.id)) {
+            extras.update { it.copy(unsettled = member.name) }
+            return@work
+        }
+        if (member.hasAccount) {
+            members.remove(groupId, member.id)
+            extras.update { it.copy(admins = it.admins?.minus(member.id)) }
+            refreshInvites(true)
+        } else {
+            // A link made for them must not bring them back. Without one, this needs no connection.
+            for (invite in extras.value.invites.orEmpty().filter { it.forMemberId == member.id }) {
+                invites.stop(groupId, invite.id)
+                extras.update { it.copy(invites = it.invites?.minus(invite)) }
+            }
+            groups.removeGuest(groupId, member.id)
+        }
+    }
+
+    fun askToLeave() = work {
+        val me = groups.groups.first().find { it.id == groupId }?.me ?: return@work
+        extras.update { if (isSettled(me.id)) it.copy(isLeaving = true) else it.copy(isMeUnsettled = true) }
+    }
+
+    fun cancelLeave() = extras.update { it.copy(isLeaving = false) }
+
+    fun leave() = work {
+        members.leave(groupId)
+        extras.update { it.copy(hasLeft = true) }
+    }
+
+    private suspend fun isSettled(memberId: String): Boolean =
+        (groups.ledgers().first().find { it.group.id == groupId }?.balances?.get(memberId) ?: 0L) == 0L
+
     private suspend fun refreshInvites(isAdmin: Boolean) {
         val open = if (isAdmin) invites.open(groupId) else null
         extras.update { it.copy(invites = open) }
@@ -99,7 +157,9 @@ class PeopleViewModel(
 
     private fun work(block: suspend () -> Unit) {
         if (extras.value.isWorking) return
-        extras.update { it.copy(isWorking = true, problem = null) }
+        extras.update {
+            it.copy(isWorking = true, problem = null, removing = null, unsettled = null, isLeaving = false, isMeUnsettled = false)
+        }
         viewModelScope.launch {
             try {
                 block()
@@ -124,12 +184,31 @@ fun PeopleScreen(
     // The group's own role decides what to ask for. Also again after coming back from inviting.
     val isAdmin = loaded?.group?.isAdmin == true
     LaunchedEffect(loaded != null, isAdmin) { if (loaded != null) viewModel.refresh(isAdmin) }
+    // Back to the group, which now says that the user left.
+    LaunchedEffect(loaded?.extras?.hasLeft) { if (loaded?.extras?.hasLeft == true) onClose() }
+
+    loaded?.extras?.removing?.let { member ->
+        RemoveDialog(
+            name = member.name,
+            message = stringResource(if (member.hasAccount) R.string.member_remove_message else R.string.people_remove_guest, member.name),
+            onRemove = { viewModel.remove(member) },
+            onDismiss = viewModel::cancelRemove,
+        )
+    }
+    if (loaded?.extras?.isLeaving == true) LeaveDialog(loaded.group.name, viewModel::leave, viewModel::cancelLeave)
 
     ListScaffold(stringResource(R.string.people_title), onClose) {
         if (loaded == null) return@ListScaffold
         val group = loaded.group
         Column(Modifier.padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            loaded.extras.problem?.let { ProblemText(it) }
+            loaded.extras.problem?.let { ProblemText(it, notAdmin = R.string.people_not_admin) }
+            loaded.extras.unsettled?.let { name ->
+                Text(
+                    text = stringResource(R.string.member_unsettled, name),
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
             if (!isAdmin) Text(stringResource(R.string.people_not_admin), color = MaterialTheme.colorScheme.onSurfaceVariant)
             for (member in group.members.filter { it.isActive }) {
                 PersonRow(member, loaded, isAdmin, onInvite, viewModel)
@@ -144,6 +223,7 @@ fun PeopleScreen(
                 Button(onClick = { onInvite(null, null) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.people_invite_new)) }
                 OpenInvites(loaded, viewModel)
             }
+            if (group.canLeave) LeaveOption(loaded.extras.isMeUnsettled, isEnabled = !loaded.extras.isWorking, viewModel::askToLeave)
         }
     }
 }
@@ -188,6 +268,11 @@ private fun PersonRow(
                 modifier = Modifier.semantics { contentDescription = actionFor() },
             ) {
                 Text(stringResource(if (isMemberAdmin) R.string.people_not_admin_button else R.string.people_make_admin))
+            }
+        }
+        if (!member.isMe) {
+            IconButton(onClick = { viewModel.askToRemove(member) }) {
+                Icon(painterResource(UiR.drawable.ic_close), stringResource(R.string.member_remove, member.name))
             }
         }
     }

@@ -65,6 +65,20 @@ internal object Firebase {
             // No Google Play services, or no connection. Changes still arrive when the app opens.
         }
     }
+
+    /**
+     * For a phone that was signed out without a connection, so that the server does not know. Firebase
+     * then drops its address, which needs no account. Tried again at every start until it works.
+     */
+    suspend fun stop(push: PushRepository) {
+        if (!push.isRegistered) return
+        try {
+            FirebaseMessaging.getInstance().deleteToken().await()
+            push.onStopped()
+        } catch (_: Exception) {
+            // Still offline. Nothing is shown meanwhile: a signed-out phone does not sync.
+        }
+    }
 }
 
 /** Receives Firebase's messages. They say only which group changed, so the phone syncs to see what. */
@@ -183,6 +197,12 @@ class GroupNotifications(private val context: Context, private val lock: AppLock
             val shown = if (lock.settings.value.isOn) builder().setContentTitle(changed) else details
             manager.notify(groupId, NOTIFICATION, shown.build())
         }
+    }
+
+    /** After signing out: what was already shown goes too. */
+    fun clear() {
+        val manager = NotificationManagerCompat.from(context)
+        manager.activeNotifications.filter { it.id == NOTIFICATION }.forEach { manager.cancel(it.tag, it.id) }
     }
 
     private fun line(news: GroupNews): String {

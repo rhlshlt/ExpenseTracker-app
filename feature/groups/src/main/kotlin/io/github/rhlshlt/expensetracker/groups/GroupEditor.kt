@@ -157,8 +157,7 @@ class GroupEditorViewModel(
                         members = found.group.members,
                         hasFewestPayments = found.group.hasFewestPayments,
                         mode = found.group.mode,
-                        canLeave = !found.group.isLeft && found.group.me?.hasAccount == true &&
-                            found.group.members.any { !it.isMe && it.isActive && it.hasAccount },
+                        canLeave = found.group.canLeave,
                     )
                 }
             }
@@ -327,16 +326,17 @@ fun GroupEditorScreen(groupId: String?, onClose: () -> Unit, onSaved: (String) -
             onDismiss = viewModel::cancelRemove,
         )
     }
-    if (state.isLeaving) {
-        AlertDialog(
-            onDismissRequest = viewModel::cancelLeave,
-            title = { Text(stringResource(R.string.leave_title, state.name)) },
-            text = { Text(stringResource(R.string.leave_message)) },
-            confirmButton = { TextButton(onClick = viewModel::leave) { Text(stringResource(R.string.leave)) } },
-            dismissButton = { TextButton(onClick = viewModel::cancelLeave) { Text(stringResource(PersonalR.string.cancel)) } },
-        )
-    }
+    if (state.isLeaving) LeaveDialog(state.name, viewModel::leave, viewModel::cancelLeave)
 }
+
+@Composable
+internal fun LeaveDialog(groupName: String, onLeave: () -> Unit, onDismiss: () -> Unit) = AlertDialog(
+    onDismissRequest = onDismiss,
+    title = { Text(stringResource(R.string.leave_title, groupName)) },
+    text = { Text(stringResource(R.string.leave_message)) },
+    confirmButton = { TextButton(onClick = onLeave) { Text(stringResource(R.string.leave)) } },
+    dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(PersonalR.string.cancel)) } },
+)
 
 @Composable
 private fun GroupForm(state: GroupEditorState, viewModel: GroupEditorViewModel) {
@@ -431,17 +431,20 @@ private fun FewestPayments(state: GroupEditorState, viewModel: GroupEditorViewMo
 @Composable
 private fun LeaveButton(state: GroupEditorState, viewModel: GroupEditorViewModel) {
     state.problem?.let { ProblemText(it, notAdmin = R.string.member_not_admin) }
-    if (state.canLeave) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            OutlinedButton(onClick = viewModel::askToLeave, enabled = !state.isWorking, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.leave))
-            }
-            Text(
-                text = stringResource(if (state.isMeUnsettled) R.string.leave_unsettled else R.string.leave_details),
-                color = if (state.isMeUnsettled) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
-            )
+    if (state.canLeave) LeaveOption(state.isMeUnsettled, isEnabled = !state.isWorking, viewModel::askToLeave)
+}
+
+@Composable
+internal fun LeaveOption(isUnsettled: Boolean, isEnabled: Boolean, onLeave: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        OutlinedButton(onClick = onLeave, enabled = isEnabled, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.leave))
         }
+        Text(
+            text = stringResource(if (isUnsettled) R.string.leave_unsettled else R.string.leave_details),
+            color = if (isUnsettled) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall,
+        )
     }
 }
 

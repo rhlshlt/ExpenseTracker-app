@@ -28,6 +28,7 @@ val dataModule = module {
             drive = GoogleDrive(androidContext()),
             preferences = androidContext().getSharedPreferences("account", Context.MODE_PRIVATE),
             forgetSync = { get<DatabaseProvider>().get().sync().clear() },
+            stopPush = { get<PushRepository>().unregister() },
         )
     }
     single<SyncRepository> {

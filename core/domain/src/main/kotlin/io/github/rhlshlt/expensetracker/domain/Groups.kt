@@ -40,6 +40,10 @@ data class Group(
 ) {
     val me: Member? get() = members.find { it.isMe }
 
+    /** The user and at least one other person share this group through the app. */
+    val canLeave: Boolean
+        get() = !isLeft && me?.hasAccount == true && members.any { !it.isMe && it.isActive && it.hasAccount }
+
     /**
      * Whether the user may change or delete a record that [creatorId] added and that concerns [people],
      * such as whoever paid. The server applies the same rule.

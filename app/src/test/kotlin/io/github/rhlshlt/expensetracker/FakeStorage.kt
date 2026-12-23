@@ -251,6 +251,12 @@ class FakeGroups : GroupsRepository {
         groups.value = groups.value.filter { it.id != group.id } + group.copy(isAdmin = !group.isLeft)
     }
 
+    override suspend fun removeGuest(groupId: String, memberId: String) {
+        groups.value = groups.value.map { group ->
+            if (group.id == groupId) group.copy(members = group.members.map { if (it.id == memberId) it.copy(isActive = false) else it }) else group
+        }
+    }
+
     override suspend fun deleteGroup(id: String) {
         groups.value = groups.value.filter { it.id != id }
     }

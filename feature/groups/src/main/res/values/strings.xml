@@ -174,7 +174,7 @@
 
     <!-- Leaving and removing -->
     <string name="member_remove_message">%s will no longer see this group, or anything added to it later. What they paid and owe stays in its history.</string>
-    <string name="member_not_admin">Only the person who created this group can remove people who use the app.</string>
+    <string name="member_not_admin">Only an admin can remove people who use the app.</string>
     <string name="leave">Leave group</string>
     <string name="leave_title">Leave %s?</string>
     <string name="leave_message">You will no longer see what the others add. What is here now stays on this phone. To come back, someone has to invite you again.</string>
@@ -198,7 +198,8 @@
     <string name="member_last_admin">A group needs at least one admin. Make someone else an admin first.</string>
     <string name="member_suggestions">From your other groups</string>
     <string name="people_title">People</string>
-    <string name="people_not_admin">Only admins can invite people and make others admins.</string>
+    <string name="people_not_admin">Only admins can invite or remove people, and make others admins.</string>
+    <string name="people_remove_guest">%s is taken off this group. What they paid and owe stays in its history.</string>
     <string name="people_left">Left</string>
     <string name="people_invite_new">Invite someone new</string>
     <string name="people_admin">Admin</string>

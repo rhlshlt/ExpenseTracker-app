@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
@@ -120,6 +121,8 @@ internal class SupabaseAccountRepository(
     private val preferences: SharedPreferences,
     /** Lets this phone sync with a new account after the old one is deleted. */
     private val forgetSync: suspend () -> Unit,
+    /** Stops messages about this account's groups. */
+    private val stopPush: suspend () -> Unit,
 ) : AccountRepository {
 
     private val client get() = connection.client
@@ -240,6 +243,8 @@ internal class SupabaseAccountRepository(
     }
 
     override suspend fun signOut(removeKeys: Boolean) = withContext(Dispatchers.IO) {
+        // Before the session is gone, but a slow connection must not keep anyone signed in.
+        withTimeoutOrNull(STOP_PUSH_MILLIS) { stopPush() }
         try {
             client.auth.signOut()
         } catch (_: Exception) {
@@ -349,6 +354,7 @@ internal class SupabaseAccountRepository(
 
     private companion object {
         const val KEY_IN_DRIVE = "key-in-drive"
+        const val STOP_PUSH_MILLIS = 5_000L
     }
 }
 

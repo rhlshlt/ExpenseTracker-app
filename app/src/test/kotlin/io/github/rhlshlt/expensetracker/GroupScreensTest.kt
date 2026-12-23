@@ -48,6 +48,7 @@ import io.github.rhlshlt.expensetracker.groups.WhoScreen
 import io.github.rhlshlt.expensetracker.ui.ExpenseTheme
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -643,8 +644,66 @@ class GroupScreensTest {
         button("Remove").performClick()
         button("Save").performClick()
 
-        compose.onNodeWithText("Only the person who created this group can remove people who use the app.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Only an admin can remove people who use the app.").performScrollTo().assertIsDisplayed()
         assertEquals(3, groups.groups.value.single().members.size)
+    }
+
+    private fun openPeople(group: String) {
+        start()
+        button(group).performClick()
+        compose.onNodeWithContentDescription("People").performClick()
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun `an admin removes someone from the list of people, after being asked`() {
+        sharedTrip()
+        openPeople("Trip")
+        compose.onNodeWithContentDescription("Remove Ravi").performScrollTo().performClick()
+        compose.onNodeWithText("Remove Ravi?").assertIsDisplayed()
+        assertTrue("nothing happens before agreeing", storage.members.removed.isEmpty())
+        button("Remove").performClick()
+        compose.waitForIdle()
+
+        assertEquals(listOf("r"), storage.members.removed)
+    }
+
+    @Test
+    fun `removing a name that was only added also stops the link made for them`() {
+        sharedTrip()
+        runBlocking { storage.invites.create("trip", "c") }
+        openPeople("Trip")
+        compose.onNodeWithContentDescription("Remove Chen").performScrollTo().performClick()
+        button("Remove").performClick()
+        compose.waitForIdle()
+
+        assertTrue("Chen does not have the app, so nobody loses access", storage.members.removed.isEmpty())
+        assertTrue(storage.invites.open.isEmpty())
+        assertFalse(groups.groups.value.single().members.first { it.id == "c" }.isActive)
+    }
+
+    @Test
+    fun `someone who still owes money cannot be removed from the list of people`() {
+        runBlocking { groups.addExamples() }
+        openPeople("Goa trip")
+        compose.onNodeWithContentDescription("Remove Bilal").performScrollTo().performClick()
+
+        compose.onNodeWithText("Bilal has to settle up first.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Remove Bilal?").assertDoesNotExist()
+    }
+
+    @Test
+    fun `a member who is not an admin can leave, but not remove anyone`() {
+        sharedTrip()
+        groups.groups.value = groups.groups.value.map { it.copy(isAdmin = false) }
+        openPeople("Trip")
+        compose.onNodeWithContentDescription("Remove Ravi").assertDoesNotExist()
+        button("Leave group").performScrollTo().performClick()
+        compose.onNodeWithText("Leave Trip?").assertIsDisplayed()
+        compose.onAllNodes(hasText("Leave group") and hasClickAction()).onLast().performClick()
+        compose.waitForIdle()
+
+        compose.onNodeWithText("You are no longer in this group", substring = true).assertIsDisplayed()
     }
 
     @Test
