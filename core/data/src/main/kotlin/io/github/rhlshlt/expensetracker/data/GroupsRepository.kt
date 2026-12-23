@@ -102,14 +102,14 @@ internal class RoomGroupsRepository(
     override val expenses: Flow<List<SharedExpense>> = observe { database ->
         combine(database.groups().observeExpenses(), database.activities().observeCreators()) { rows, creators ->
             val byRecord = creators.associate { it.recordId to it.memberId }
-            rows.map { it.toExpense(byRecord[it.id]) }
+            rows.mapNotNull { it.toExpense(byRecord[it.id]) }
         }
     }
 
     override val settlements: Flow<List<Settlement>> = observe { database ->
         combine(database.groups().observeSettlements(), database.activities().observeCreators()) { rows, creators ->
             val byRecord = creators.associate { it.recordId to it.memberId }
-            rows.map { it.toSettlement(byRecord[it.id]) }
+            rows.mapNotNull { it.toSettlement(byRecord[it.id]) }
         }
     }
 
@@ -433,8 +433,11 @@ private fun ActivityEntity.toActivity(): Activity? {
         ActivityEntity.REFUSED -> ActivityAction.Refused
         else -> return null // from a newer version of the app
     }
-    if (document.expense == null && document.settlement == null) return null
-    return Activity(id, groupId, recordId, action, memberId, at, document.expense?.toExpense(), document.settlement?.toSettlement())
+    // Using an old version again saves it, so it has to be a version of this very record.
+    val expense = document.expense?.takeIf { it.id == recordId && it.groupId == groupId }?.toExpense()
+    val settlement = document.settlement?.takeIf { it.id == recordId && it.groupId == groupId }?.toSettlement()
+    if ((expense == null) == (settlement == null)) return null
+    return Activity(id, groupId, recordId, action, memberId, at, expense, settlement)
 }
 
 private fun moneyId(recordId: String) = stableId("group-money:$recordId")
@@ -474,16 +477,20 @@ private fun GroupEntity.toGroup(members: List<MemberEntity>, isLeft: Boolean, is
     isAdmin = isAdmin && !isLeft,
 )
 
-/** [creator] from the history, for records that do not say who added them. */
-private fun ExpenseEntity.toExpense(creator: String? = null): SharedExpense {
+/** Null if it cannot be read. [creator] from the history, for records that do not say who added them. */
+internal fun ExpenseEntity.toExpense(creator: String? = null): SharedExpense? = readable {
     val saved = ExpenseParts.of(parts)
-    return SharedExpense(
+    val everyone = saved.paid + saved.shares
+    require(everyone.size <= MAX_PARTS && saved.items.size <= MAX_PARTS) { "Too many parts" }
+    require(everyone.all { it.amount in 0..MAX_PAISE && (it.input ?: 0) in 0..MAX_PAISE }) { "Not a real amount" }
+    require(saved.items.all { it.amount in 0..MAX_PAISE }) { "Not a real price" }
+    SharedExpense(
         id = id,
         groupId = groupId,
         title = title,
         categoryId = categoryId,
         totalPaise = totalMinor,
-        date = LocalDate.parse(spentOn),
+        date = savedDate(spentOn),
         splitType = SplitType.entries.first { it.key == splitType },
         paid = saved.paid.map { Paid(it.member, it.amount) },
         shares = saved.shares.map { Share(it.member, it.amount, it.input) },
@@ -494,8 +501,11 @@ private fun ExpenseEntity.toExpense(creator: String? = null): SharedExpense {
     )
 }
 
-private fun SettlementEntity.toSettlement(creator: String? = null) =
-    Settlement(id, groupId, fromMemberId, toMemberId, amountMinor, LocalDate.parse(settledOn), createdBy ?: creator)
+/** Null if it cannot be read. */
+internal fun SettlementEntity.toSettlement(creator: String? = null): Settlement? = readable {
+    require(amountMinor <= MAX_PAISE) { "Not a real amount" }
+    Settlement(id, groupId, fromMemberId, toMemberId, amountMinor, savedDate(settledOn), createdBy ?: creator)
+}
 
 /** Every group with its money worked out. */
 fun GroupsRepository.ledgers(): Flow<List<GroupLedger>> =

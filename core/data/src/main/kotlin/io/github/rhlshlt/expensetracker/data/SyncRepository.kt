@@ -406,14 +406,18 @@ internal class EncryptedSyncRepository(
     }
 
     private suspend fun apply(database: ExpenseDatabase, space: SyncSpaceEntity, record: ServerRecord) {
-        val known = database.sync().record(record.id)
-        if (known != null && known.rev >= record.rev) return // our own upload coming back
         // Saved with a key that this phone does not have yet: fetched next time, nothing is skipped.
         if (record.keyVersion > space.keyVersion) throw AccountException(AccountProblem.Rejected)
         // A damaged record is left out rather than stopping everything else.
         val document = open(space, record) ?: return
         if (document.v > SyncDocument.FORMAT) throw NewerFormatException()
-        if (!belongsTo(space, document)) return
+        if (!document.fits(space, record.id) || document.isTakenElsewhere(database, space)) return
+
+        val saved = database.sync().record(record.id)
+        val known = saved?.takeIf { it.isAbout(document) }
+        // Something else already has this ID. Only the user's own data does not give way to a group's.
+        if (saved != null && known == null && !space.isPersonal) return
+        if (known != null && known.rev >= record.rev) return // our own upload coming back
 
         val type = if (document.gone) known?.type ?: document.type else document.type
         val synced = SyncRecordEntity(record.id, type, record.rev, document.updatedAt, document.gone)
@@ -432,12 +436,9 @@ internal class EncryptedSyncRepository(
         database.sync().saveRecord(synced)
     }
 
-    /** Someone with access to a group must not be able to change anything outside of it. */
-    private fun belongsTo(space: SyncSpaceEntity, document: SyncDocument): Boolean {
-        val groupId = document.group?.id ?: document.member?.groupId ?: document.expense?.groupId
-            ?: document.settlement?.groupId ?: document.activity?.groupId?.ifEmpty { null }
-        return if (space.isPersonal) groupId == null else groupId == space.spaceId
-    }
+    /** False if another kind of record happens to have, or was given, the same ID. */
+    private fun SyncRecordEntity.isAbout(document: SyncDocument) =
+        if (document.gone) type == SyncDocument.TRANSACTION || type == SyncDocument.ACTIVITY else type == document.type
 
     private suspend fun save(database: ExpenseDatabase, id: String, document: SyncDocument) {
         if (document.gone) {
@@ -547,7 +548,7 @@ internal class EncryptedSyncRepository(
                     ),
                 )
             }
-            if (record == null || document == null || !belongsTo(space, document)) {
+            if (record == null || document == null || document.type != change.type || !document.fits(space, change.id)) {
                 // Nothing to go back to: keep it here, but stop offering it to the server.
                 database.sync().saveRecord(SyncRecordEntity(change.id, change.type, record?.rev ?: 0, change.document.updatedAt))
             } else {
@@ -610,7 +611,7 @@ internal class EncryptedSyncRepository(
         val documents = if (space.isPersonal) personalChanges(sync) else groupChanges(sync, space.spaceId)
         val changed = documents.take(BATCH).map {
             val id = checkNotNull(it.id)
-            Change(id, it.type, sync.record(id)?.rev ?: 0, it)
+            Change(id, it.type, sync.record(id)?.takeIf { saved -> saved.isAbout(it) }?.rev ?: 0, it)
         }
         if (changed.isNotEmpty() || !space.isPersonal) return changed
         return (sync.purgedTransactions(BATCH) + sync.purgedActivities(BATCH)).take(BATCH)
