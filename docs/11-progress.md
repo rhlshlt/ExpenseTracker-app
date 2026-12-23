@@ -1,6 +1,6 @@
 # 11. Progress: what is done and what is left
 
-**As of 23 December 2026, EvenUp 0.10.4 is released.** Update this page whenever a step is finished. The plan behind it is in the [roadmap](06-roadmap.md) and the [groups plan](10-groups-plan.md).
+**As of 23 December 2026, EvenUp 0.10.5 is released.** Update this page whenever a step is finished. The plan behind it is in the [roadmap](06-roadmap.md) and the [groups plan](10-groups-plan.md).
 
 ## 11.1 At a glance
 
@@ -66,10 +66,11 @@
 | 0.10.2 | 22 December 2026 | The key in Google Drive: the Google account is enough, the recovery code optional | Installed over 0.10.1 on the tablet; works |
 | 0.10.3 | 22 December 2026 | Choose who an expense is for, faster and reordered entry page, new split starts with only the user, comments arrive reliably | Installed over 0.10.1 on the phone; the user confirmed the data |
 | 0.10.4 | 23 December 2026 | A new Home, a clearer Analytics page also for one group, a choice of theme, an easier start for new users | Installed over 0.10.3 on the phone; the user confirmed the data. The tablet still to update from 0.10.2 |
+| 0.10.5 | 23 December 2026 | Records from other phones are checked before saving, remove people and leave a group on the People page, no group notifications after signing out | Installed over 0.10.4 on the phone; the user confirmed the data |
 
 - Each release is built and signed on GitHub, then attached as `EvenUp.apk` to the public website repository. The steps are in the [release plan](13-release-plan.md)
 - Install page in English and Hindi: https://rhlshlt.github.io/install/ (tried on the phone, the download matched the published file)
-- `version.txt` on the website says 0.10.4; it is changed only after the new file is public
+- `version.txt` on the website says 0.10.5; it is changed only after the new file is public
 - Invitation links are verified for EvenUp and the test app
 
 **Server and security**
@@ -103,7 +104,7 @@
 - [x] Noticing messages: tests pass on GitHub (build 54)
 - [x] Card messages without digits, date or payment number are noticed too, if they warn like a bank ("Not you?"). The form then asks which account it was. Found 23 December 2026 with two real payments that were skipped (branch `fix/payments-without-digits`)
 - [x] UPI AutoPay messages, which give the digits right after the bank's name (branch `fix/autopay-messages`)
-- [ ] Messages without digits and AutoPay: checks on GitHub, and tried on the phone
+- [ ] Messages without digits and AutoPay: checks on GitHub passed; in the test app since build 1074, still to be seen with a real payment
 - [ ] Noticing messages: tried on the phone with the app closed
 - [ ] Decide whether the version for friends gets it. In India, Play Protect [can refuse to install](https://developers.google.com/android/play-protect/warning-dev-guidance) an app that declares this access when it comes from a browser, chat or file manager. Until then only the test version declares it, in `app/src/debug/AndroidManifest.xml`. The privacy policy must describe it first
 
@@ -373,6 +374,15 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 
 **Released as 0.10.4** (Analytics, themes and Home together)
 - [x] Tag `v0.10.4` on `e5ee57a`, signed (versionCode 1005), `EvenUp.apk` on the website (download checked), installed over 0.10.3 on the phone, `version.txt` published
+
+**Released as 0.10.5** (safer groups, People page, signing out)
+- [x] Records that arrive in a group are checked completely before they are saved (pull request 32)
+- [x] Admins remove people and members leave on the People page; signing out stops group notifications (pull request 33). Tried on the phone (test app build 1074)
+- [x] `main` on GitHub changes only by pull request, needs the secrets check, and cannot be overwritten or deleted
+- [x] Tag `v0.10.5` on `5a63383`, signed (versionCode 1006), `EvenUp.apk` on the website (download checked), installed over 0.10.4 on the phone, `version.txt` published
+
+**Borrow & Lend** (agreed 23 December 2026, for 0.11.0)
+- [ ] Its own records and page, a third choice under "For", a card on Home, part returns, reminders. Account balances change; spending and income do not
 
 ### Version 1, later phases
 - [ ] **Phase 6, receipts:** postponed. Decide at the end whether the app gets pictures of bills at all (**you**). See the [plan](12-receipts-plan.md)
