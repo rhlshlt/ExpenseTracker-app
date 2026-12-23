@@ -102,7 +102,8 @@
 - [x] Written: noticing new bank messages by themselves, through Android's notification access. Off by default, new messages only, only from the messages app, and always asking before anything is saved
 - [x] Noticing messages: tests pass on GitHub (build 54)
 - [x] Card messages without digits, date or payment number are noticed too, if they warn like a bank ("Not you?"). The form then asks which account it was. Found 23 December 2026 with two real payments that were skipped (branch `fix/payments-without-digits`)
-- [ ] Messages without digits: checks on GitHub, and tried on the phone
+- [x] UPI AutoPay messages, which give the digits right after the bank's name (branch `fix/autopay-messages`)
+- [ ] Messages without digits and AutoPay: checks on GitHub, and tried on the phone
 - [ ] Noticing messages: tried on the phone with the app closed
 - [ ] Decide whether the version for friends gets it. In India, Play Protect [can refuse to install](https://developers.google.com/android/play-protect/warning-dev-guidance) an app that declares this access when it comes from a browser, chat or file manager. Until then only the test version declares it, in `app/src/debug/AndroidManifest.xml`. The privacy policy must describe it first
 

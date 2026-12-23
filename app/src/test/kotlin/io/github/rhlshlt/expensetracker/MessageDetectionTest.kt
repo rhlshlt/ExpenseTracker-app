@@ -63,6 +63,12 @@ class MessageDetectionTest {
     }
 
     @Test
+    fun `a UPI AutoPay payment is offered`() {
+        check("Rs 1499.00 successfully debited from Gamma Bank XX789 on 08-Nov-26 towards TESTFLIX via UPI AutoPay mandate . RRN: 600000000004")
+        assertEquals("₹1,499 at TESTFLIX. Add it?", shown().single().title())
+    }
+
+    @Test
     fun `tapping the offer opens what was found`() {
         check(payment)
         val intent = shadowOf(shown().single().contentIntent).savedIntent
