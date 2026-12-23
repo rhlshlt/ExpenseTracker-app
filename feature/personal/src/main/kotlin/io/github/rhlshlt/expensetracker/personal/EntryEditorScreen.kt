@@ -187,7 +187,11 @@ private fun MessageCard(notice: MessageNotice, unknownDigits: String?) {
                     },
                 ),
             )
-            if (unknownDigits != null) Text(stringResource(R.string.message_account, unknownDigits))
+            when (unknownDigits) {
+                null -> Unit
+                "" -> Text(stringResource(R.string.message_which_account))
+                else -> Text(stringResource(R.string.message_account, unknownDigits))
+            }
         }
     }
 }

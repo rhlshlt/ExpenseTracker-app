@@ -82,6 +82,22 @@ class BankMessageScreenTest {
     }
 
     @Test
+    fun `the account has to be chosen if the message does not name it`() {
+        addBank(lastDigits = "789")
+        open(readBankMessage("Your txn of ₹450.00 at TEST SHOP on your Delta Bank credit card was successful. Not you?", LocalDate.now()))
+        compose.onNodeWithText("The message does not say which card or account it was. Choose it below.").assertIsDisplayed()
+
+        button("Save").performClick()
+        compose.waitForIdle()
+        assertTrue(entries().isEmpty())
+
+        button("My bank").performScrollTo().performClick()
+        button("Save").performClick()
+        compose.waitForIdle()
+        assertEquals("bank", entries().single().accountId)
+    }
+
+    @Test
     fun `the same message again gives a warning, and can still be added`() {
         addBank(lastDigits = "789")
         saveEntry(message.id, "TEST SHOP", "system:other")

@@ -30,14 +30,26 @@ fun readBankMessage(message: String, today: LocalDate): BankMessage {
     if (passwords.any { it.containsMatchIn(text) }) return BankMessage(id, isOneTimePassword = true)
     // Without an amount it is probably not from a bank, and the rest would be guesswork.
     val amount = findAmount(text) ?: return BankMessage(id)
+    val date = findDate(text, today)
+    // Some banks give neither a date nor a payment number. Then the same words on another day are another payment.
+    val isUnique = date != null || paymentNumber.containsMatchIn(text)
     return BankMessage(
-        id = id,
+        id = if (isUnique) id else fingerprint("$today:$text"),
         type = findType(text),
         amountPaise = amount,
         merchant = findMerchant(text),
         lastDigits = lastDigits.find(text)?.groupValues?.get(1)?.takeLast(4),
-        date = findDate(text, today),
+        date = date,
     )
+}
+
+/**
+ * True if the text warns the way banks do about a payment by card or account. Some banks never say
+ * which card it was, so this tells their messages from those of friends.
+ */
+fun isPaymentAlert(message: String): Boolean {
+    val text = message.take(MAX_LENGTH)
+    return cardOrAccount.containsMatchIn(text) && warning.containsMatchIn(text)
 }
 
 /** True if both belong to the same account. Banks show three, four or more digits. */
@@ -90,6 +102,12 @@ private fun findMerchant(text: String): String = merchants
 
 private val lastDigits =
     Regex("""\b(?:card|acct|a/c|account)\b[ .:]*(?:(?:no|number|ending|with|in)\b[ .:]*)*[x*]*(\d{3,6})\b""", ignoreCase)
+
+private val cardOrAccount = Regex("""\b(?:card|acct|a/c|account)\b""", ignoreCase)
+private val warning = Regex("""\bnot (?:done by )?you\b ?\?|\bif not (?:done )?(?:by )?you\b""", ignoreCase)
+
+// UPI and card networks use twelve digits. So does a phone number with +91, which says nothing about the payment.
+private val paymentNumber = Regex("""(?<!\+)\b\d{12}\b""")
 
 private val months = listOf("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
 private val fullDate = Regex("""\b(\d{1,2})(?:[-/ ]?([a-z]{3})[-/ ]?|[-/](\d{1,2})[-/])(\d{4}|\d{2})\b""", ignoreCase)
