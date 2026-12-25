@@ -1,6 +1,6 @@
 # 11. Progress: what is done and what is left
 
-**As of 23 December 2026, EvenUp 0.11.0 is released.** Update this page whenever a step is finished. The plan behind it is in the [roadmap](06-roadmap.md) and the [groups plan](10-groups-plan.md).
+**As of 25 December 2026, EvenUp 0.11.1 is released.** Update this page whenever a step is finished. The plan behind it is in the [roadmap](06-roadmap.md) and the [groups plan](10-groups-plan.md).
 
 ## 11.1 At a glance
 
@@ -68,10 +68,11 @@
 | 0.10.4 | 23 December 2026 | A new Home, a clearer Analytics page also for one group, a choice of theme, an easier start for new users | Installed over 0.10.3 on the phone; the user confirmed the data. The tablet still to update from 0.10.2 |
 | 0.10.5 | 23 December 2026 | Records from other phones are checked before saving, remove people and leave a group on the People page, no group notifications after signing out | Installed over 0.10.4 on the phone; the user confirmed the data |
 | 0.11.0 | 23 December 2026 | Borrow & Lend: money borrowed from or lent to one person, with part returns and reminders | Installed over 0.10.5 on the phone; the user confirmed the data. The tablet still to update from 0.10.2 |
+| 0.11.1 | 25 December 2026 | Limited places for sync, with places kept for invited people, and clear messages when sync is full | Installed over 0.11.0 on the phone; the user confirmed the data. The tablet still to update |
 
 - Each release is built and signed on GitHub, then attached as `EvenUp.apk` to the public website repository. The steps are in the [release plan](13-release-plan.md)
 - Install page in English and Hindi: https://rhlshlt.github.io/install/ (tried on the phone, the download matched the published file)
-- `version.txt` on the website says 0.11.0; it is changed only after the new file is public
+- `version.txt` on the website says 0.11.1; it is changed only after the new file is public
 - Invitation links are verified for EvenUp and the test app
 
 **Server and security**
@@ -401,7 +402,7 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] `0012` run on Supabase on 25 December 2026; seen from outside: the new functions answer, and people who are not signed in are refused
 - [ ] Live check run again after `0012`: all 9 OK
 - [x] Tried on the phone (test app build 1088, 25 December 2026): sync works
-- [ ] Released
+- [x] Released as 0.11.1: tag `v0.11.1` on `251bd11`, signed (versionCode 1008), `EvenUp.apk` on the website (download checked), installed over 0.11.0 on the phone, `version.txt` published
 
 ### Kept for later
 - The unfinished bill-photo work is in a git stash on this PC only (`stash@{0}`). Keep it until phase 6 is decided
