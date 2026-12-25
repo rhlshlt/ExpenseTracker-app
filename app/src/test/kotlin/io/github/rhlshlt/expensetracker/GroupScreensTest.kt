@@ -578,6 +578,7 @@ class GroupScreensTest {
         compose.setContent { ExpenseTheme { JoinScreen("https://rhlshlt.github.io/join/#good", {}, onSignIn = { signIn = true }, {}, {}) } }
         button("Sign in").performClick()
         assertTrue(signIn)
+        assertEquals("a place is kept for them", "https://rhlshlt.github.io/join/#good", storage.accounts.invitation)
     }
 
     private var joined: String? = null

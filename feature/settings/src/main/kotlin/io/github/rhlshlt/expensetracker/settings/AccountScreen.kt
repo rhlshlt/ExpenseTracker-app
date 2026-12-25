@@ -86,6 +86,8 @@ enum class AccountMessage(internal val text: Int) {
     KeyInDrive(R.string.drive_key_saved),
     NoDriveKey(R.string.drive_key_missing),
     NeedsDrive(R.string.drive_key_needs_permission),
+    SyncFull(R.string.account_sync_full),
+    SpaceFull(R.string.sync_space_full),
     ;
 
     internal val isGood: Boolean get() = this in setOf(CodeSaved, PhoneAdded, KeySent, SavedToPasswords, KeyInDrive)
@@ -238,6 +240,8 @@ class AccountViewModel(private val repository: AccountRepository, private val sy
                     AccountProblem.Rejected -> AccountMessage.Rejected
                     AccountProblem.NotATransfer -> AccountMessage.NotATransfer
                     AccountProblem.NeedsDrive -> AccountMessage.NeedsDrive
+                    AccountProblem.SyncFull -> AccountMessage.SyncFull
+                    AccountProblem.SpaceFull -> AccountMessage.SpaceFull
                 }
                 mutableState.update { it.copy(message = message) }
             } finally {
@@ -312,6 +316,7 @@ private fun SyncCard(status: SyncStatus?, isBusy: Boolean, onSync: () -> Unit) {
                         SyncState.Synced -> R.string.sync_done
                         SyncState.OtherAccount -> R.string.sync_other_account
                         SyncState.NeedsUpdate -> R.string.sync_needs_update
+                        SyncState.Full -> R.string.sync_space_full
                     },
                 ),
                 style = MaterialTheme.typography.titleMedium,

@@ -1,6 +1,6 @@
 # V2-20. Plan: room for everyone, with personal sync in Google Drive
 
-**25 December 2026. Status: plan only. Nothing is approved or built, and it is decided later whether to do it.** It describes EvenUp 0.11.0.
+**25 December 2026. Status: part A is approved and written, but not released. Part B is only a plan, and it is decided later whether to do it.** It describes EvenUp 0.11.0.
 
 ## 1. Why
 
@@ -54,6 +54,15 @@ Everything stays encrypted before it leaves the phone. **Cost: ₹0.** The Drive
    - the space for each account is read from the table. Before lowering it, check that no account is above it
 2. **App:** the message, in English and Hindi, and passing on the invitation at sign-in. An app without this change shows its general error instead.
 3. **Warning for the owner:** a scheduled check on GitHub asks the server once a day whether it is above 70%, and fails if so, which makes GitHub send an email. The server answers only yes or no. GitHub may switch off scheduled checks in a public repository after a long time without changes, so also look at the size in the Supabase dashboard now and then.
+
+### As built
+- `0012_limits.sql`, its rollback, `limits_test.sql`, and a test with two people taking the last place at the same moment. `checks/usage.sql` shows how full the server is
+- The limits are one row in `private.limits`, changed in the Supabase SQL editor without a new app
+- `0012` refuses to run if an account is already above 10 MB, and then changes nothing
+- An invited person's app remembers the invitation until it is closed. After that they open the link again
+- When the space of an account or group is used up, the app now says so. Before, it only said that it was waiting
+- A group's records count towards the account that created the group, so a large and busy group can reach 10 MB sooner than one person
+- `has_room` is the first server function that works without signing in. It answers only true or false
 
 ## 4. Part B: how sync through Drive works
 

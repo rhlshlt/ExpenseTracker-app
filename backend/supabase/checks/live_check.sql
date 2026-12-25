@@ -18,14 +18,16 @@ with tables as (
     union all select 3, 'Without signing in, no function can be called',
         (select string_agg(proname, ', ') from functions
          where prorettype not in ('trigger'::regtype, 'event_trigger'::regtype)
-           and has_function_privilege('anon', oid, 'execute') and has_schema_privilege('anon', nspname, 'usage'))
+           and has_function_privilege('anon', oid, 'execute') and has_schema_privilege('anon', nspname, 'usage')
+           -- Says only yes or no, to the daily check on GitHub.
+           and not (nspname = 'public' and proname = 'has_room'))
     union all select 4, 'Signed-in users change tables only through functions',
         (select string_agg(relname, ', ') from tables where has_table_privilege('authenticated', oid, 'insert, update, delete, truncate'))
     union all select 5, 'Nobody reads invitations or push addresses',
         (select string_agg(relname, ', ') from tables where relname in ('invites', 'push_tokens') and has_table_privilege('authenticated', oid, 'select'))
     union all select 6, 'Internal functions stay internal',
         (select string_agg(proname, ', ') from functions
-         where proname in ('count_call', 'lock_out', 'push_targets', 'drop_push_tokens') and has_function_privilege('authenticated', oid, 'execute'))
+         where proname in ('count_call', 'lock_out', 'push_targets', 'drop_push_tokens', 'has_place') and has_function_privilege('authenticated', oid, 'execute'))
     union all select 7, 'Functions with extra rights have a fixed search path',
         (select string_agg(proname, ', ') from functions where prosecdef and not coalesce(array_to_string(proconfig, ',') like '%search_path=%', false))
     union all select 8, 'Stored records are not readable, and small ones count towards the limit',
@@ -36,5 +38,8 @@ with tables as (
             union all
             select '0007_storage.sql was not run' where not exists (select 1 from functions where proname = 'push_records' and prosrc like '%c_row%')
         ) found)
+    union all select 9, 'Accounts and their space are limited',
+        (select '0012_limits.sql was not run' where not exists (select 1 from functions where proname = 'has_place')
+            or not exists (select 1 from functions where proname = 'push_records' and prosrc like '%account_bytes%'))
 )
 select nr, case when problems is null then 'OK' else 'PROBLEM' end as result, what, problems from checks order by nr;

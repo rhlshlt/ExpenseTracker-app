@@ -8,6 +8,7 @@ import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.Google
 import io.github.jan.supabase.auth.providers.builtin.IDToken
 import io.github.jan.supabase.auth.status.SessionStatus
+import io.github.jan.supabase.exceptions.RestException
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.rhlshlt.expensetracker.domain.RecoveryCode
 import java.util.UUID
@@ -63,6 +64,12 @@ enum class AccountProblem {
 
     /** Google has to be asked for the Drive permission first: see [AccountRepository.drivePermission]. */
     NeedsDrive,
+
+    /** Every place for an account with sync is taken. The app still works on this phone. */
+    SyncFull,
+
+    /** What an account may store on the server is used up. */
+    SpaceFull,
 }
 
 class AccountException(val problem: AccountProblem, cause: Throwable? = null) : Exception(problem.name, cause)
@@ -74,6 +81,12 @@ interface AccountRepository {
     /** [idToken] comes from Google. [nonce] proves it was made for this one attempt. */
     suspend fun signIn(idToken: String, nonce: String)
     suspend fun checkKeys()
+
+    /**
+     * An invitation the user opened before having an account. Places are kept for invited people, so it
+     * is shown to the server when the account is set up. Forgotten when the app is closed.
+     */
+    fun rememberInvitation(link: String)
 
     /** Sets up a new account, or replaces the recovery code of one that is ready. */
     suspend fun useNewCode(code: RecoveryCode)
@@ -133,6 +146,8 @@ internal class SupabaseAccountRepository(
     /** The transfer this phone started, with its one-time key. Kept in memory only. */
     private var transfer: Pair<String, AccountKey>? = null
 
+    private var invitation: InviteCode? = null
+
     override val status: Flow<AccountStatus> = flow {
         emitAll(
             combine(client.auth.sessionStatus, keys, keyInDrive) { session, keys, inDrive ->
@@ -171,6 +186,10 @@ internal class SupabaseAccountRepository(
         }
     }
 
+    override fun rememberInvitation(link: String) {
+        invitation = InviteCode.parse(link)
+    }
+
     override suspend fun useNewCode(code: RecoveryCode) = connection.online {
         val key = if (keys.value == KeyStatus.Ready) {
             connection.accountKey() ?: throw AccountException(AccountProblem.Rejected)
@@ -178,13 +197,7 @@ internal class SupabaseAccountRepository(
             AccountKey.create()
         }
         // The server first: a key that exists only on this phone could never be recovered.
-        client.postgrest.rpc(
-            "save_account_keys",
-            buildJsonObject {
-                put("p_public_key", key.publicKey.toHex())
-                put("p_wrapped_private_key", key.lockedWith(code, connection.userId()).toHex())
-            },
-        )
+        sendKeys(key, code, connection.userId())
         connection.saveAccountKey(key)
         keys.value = KeyStatus.Ready
         // The hidden code in Drive no longer opens anything; it goes so nobody wonders about it.
@@ -219,16 +232,30 @@ internal class SupabaseAccountRepository(
         val hidden = RecoveryCode.create()
         // Drive first: the server must never hold a key locked with a code that is nowhere.
         driveCall { driveKey.save(token(), userId, hidden) }
+        try {
+            sendKeys(key, hidden, userId)
+        } catch (e: RestException) {
+            // There is no account, so a code for it would only be left lying in Drive.
+            if (accountProblem(e) == AccountProblem.SyncFull) removeDriveFile()
+            throw e
+        }
+        connection.saveAccountKey(key)
+        keys.value = KeyStatus.Ready
+        setKeyInDrive(true)
+    }
+
+    private suspend fun sendKeys(key: AccountKey, code: RecoveryCode, userId: String) {
         client.postgrest.rpc(
             "save_account_keys",
             buildJsonObject {
                 put("p_public_key", key.publicKey.toHex())
-                put("p_wrapped_private_key", key.lockedWith(hidden, userId).toHex())
+                put("p_wrapped_private_key", key.lockedWith(code, userId).toHex())
+                invitation?.takeIf { keys.value == KeyStatus.NeedsNewCode }?.let {
+                    put("p_invite", it.id)
+                    put("p_token", it.token.toHex())
+                }
             },
         )
-        connection.saveAccountKey(key)
-        keys.value = KeyStatus.Ready
-        setKeyInDrive(true)
     }
 
     override suspend fun unlockFromDrive(): Boolean = connection.online {

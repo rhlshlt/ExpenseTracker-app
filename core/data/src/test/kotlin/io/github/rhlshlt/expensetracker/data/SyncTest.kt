@@ -208,6 +208,24 @@ class SyncTest {
     }
 
     @Test
+    fun `a full server is named, loses nothing and goes on once there is space`() = runBlocking {
+        val one = Phone()
+        val two = Phone()
+        one.save(ID_A, "Before")
+        assertEquals(SyncState.Synced, one.sync())
+
+        server.fullKind = "personal"
+        one.save(ID_A, "While full")
+        assertEquals(SyncState.Full, one.sync())
+        assertEquals("While full", one.texts()[ID_A])
+
+        server.fullKind = null
+        assertEquals(SyncState.Synced, one.sync())
+        assertEquals(SyncState.Synced, two.sync())
+        assertEquals("While full", two.texts()[ID_A])
+    }
+
+    @Test
     fun `losing the connection at any point loses nothing`() = runBlocking {
         val one = Phone()
         val two = Phone()
@@ -657,6 +675,9 @@ internal class FakeServer {
     /** A space the server refuses to change. */
     var brokenSpace: String? = null
 
+    /** The space limit of this kind of space is reached: "personal" or "group". */
+    var fullKind: String? = null
+
     /** A dishonest server, which hands out the right key but says it is for another group. */
     var swapKeyrings = false
     var time = 0L
@@ -712,6 +733,7 @@ internal class FakeServer {
             if (spaceId == brokenSpace || user !in spaces[spaceId]?.members.orEmpty()) throw AccountException(AccountProblem.Rejected)
             if (keyVersion != spaces.getValue(spaceId).keyVersion) throw AccountException(AccountProblem.Rejected)
             val space = spaces.getValue(spaceId)
+            if (space.kind == fullKind) throw AccountException(AccountProblem.SpaceFull)
             records.map { new ->
                 val key = spaceId to new.id
                 val exists = key in stored

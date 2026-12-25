@@ -395,9 +395,16 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [ ] **Phase 6, receipts:** postponed. Decide at the end whether the app gets pictures of bills at all (**you**). See the [plan](12-receipts-plan.md)
 - [ ] **Phase 8, release:** accessibility pass, slow-phone test, free developer account (Google's limited distribution). Done already: [security checklist](08-security.md), install page
 
+### Account and space limits ([v2/20](v2/20-drive-sync-plan.md), part A)
+- [x] Written: server update `0012` (100 accounts, 150 with invited people, 10 MB each, no new accounts above 350 MB), messages in the app, daily check on GitHub
+- [ ] Checks on GitHub
+- [ ] `0012` run on Supabase; live check: all 9 OK
+- [ ] Tried on the phone in EvenUp test
+- [ ] Released
+
 ### Kept for later
 - The unfinished bill-photo work is in a git stash on this PC only (`stash@{0}`). Keep it until phase 6 is decided
-- Limits on accounts, and personal sync in Google Drive, so the free database has room for a public app: planned, not approved ([v2/20](v2/20-drive-sync-plan.md)). The limits come before any public release
+- Personal sync in Google Drive, so the free database has room for a public app: planned, not approved ([v2/20](v2/20-drive-sync-plan.md), part B)
 
 ### Smaller gaps against the requirements
 

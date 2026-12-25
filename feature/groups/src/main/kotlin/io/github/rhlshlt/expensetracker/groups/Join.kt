@@ -69,8 +69,11 @@ class JoinViewModel(private val link: String, private val invites: InviteReposit
                     (status.keys == KeyStatus.NeedsNewCode || status.keys == KeyStatus.NeedsExistingCode)
                 when {
                     status == AccountStatus.Loading -> Unit
-                    status == AccountStatus.SignedOut || needsCode ->
+                    status == AccountStatus.SignedOut || needsCode -> {
+                        // Invited people get an account even when the ordinary places are taken.
+                        accounts.rememberInvitation(link)
                         mutableState.update { it.copy(isWorking = false, needsAccount = true) }
+                    }
                     // Whether the key is on this phone is checked by trying.
                     mutableState.value.preview == null && !isLooking -> look()
                 }

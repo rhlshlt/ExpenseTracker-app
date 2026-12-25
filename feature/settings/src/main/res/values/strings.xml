@@ -64,6 +64,8 @@
     <string name="sync_running">Syncing…</string>
     <string name="sync_waiting">Waiting for a connection. Your changes are safe on this phone.</string>
     <string name="sync_other_account">The entries on this phone belong to another account, so nothing is synced.</string>
+    <string name="account_sync_full">Sync is full right now. You can keep using EvenUp on this phone, and nothing you entered is lost. If someone invited you to a group, open their link again.</string>
+    <string name="sync_space_full">The space for syncing is used up. New changes are safe on this phone, but they do not reach your other phones or your groups.</string>
     <string name="sync_needs_update">Another phone uses a newer version of the app. Update this one to continue syncing.</string>
     <string name="sync_last">Last synced: %s</string>
     <string name="sync_now">Sync now</string>

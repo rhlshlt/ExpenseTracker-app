@@ -127,7 +127,7 @@ internal class SupabaseConnection(context: Context) : BackupAccount, InviteAccou
         try {
             block()
         } catch (e: RestException) {
-            throw AccountException(AccountProblem.Rejected, e)
+            throw AccountException(accountProblem(e), e)
         } catch (e: SerializationException) {
             throw AccountException(AccountProblem.Rejected, e)
         } catch (e: HttpRequestException) {
@@ -135,6 +135,16 @@ internal class SupabaseConnection(context: Context) : BackupAccount, InviteAccou
         } catch (e: IOException) {
             throw AccountException(AccountProblem.Offline, e)
         }
+    }
+}
+
+/** The server's reasons are words in its error messages, see backend/supabase/migrations/0012_limits.sql. */
+internal fun accountProblem(e: RestException): AccountProblem {
+    val reason = e.message.orEmpty()
+    return when {
+        "sync_full" in reason -> AccountProblem.SyncFull
+        "space_full" in reason -> AccountProblem.SpaceFull
+        else -> AccountProblem.Rejected
     }
 }
 
