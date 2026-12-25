@@ -1,6 +1,6 @@
 # V2-20. Plan: room for everyone, with personal sync in Google Drive
 
-**25 December 2026. Status: part A is approved and written, but not released. Part B is only a plan, and it is decided later whether to do it.** It describes EvenUp 0.11.0.
+**25 December 2026. Status: part A is built and runs on the server; the app part is not released yet. Part B is only a plan, and it is decided later whether to do it.** It describes EvenUp 0.11.0.
 
 ## 1. Why
 
