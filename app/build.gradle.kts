@@ -5,6 +5,12 @@ plugins {
     alias(libs.plugins.roborazzi)
 }
 
+// Every build on GitHub gets a higher number, so phones accept it as an update. The public
+// repository started counting again from 1 on 22 December 2026; the private one had reached less
+// than 1000, so this keeps every new build above every older one. Doubled, because the Play Store
+// version takes the number after it.
+val buildNumber = (providers.environmentVariable("GITHUB_RUN_NUMBER").orNull?.toInt()?.plus(1000) ?: 1) * 2
+
 android {
     namespace = "io.github.rhlshlt.expensetracker"
     compileSdk {
@@ -17,10 +23,7 @@ android {
         applicationId = "io.github.rhlshlt.expensetracker"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        // Every build on GitHub gets a higher number, so phones accept it as an update. The public
-        // repository started counting again from 1 on 22 December 2026; the private one had reached
-        // less than 1000, so this keeps every new build above every older one.
-        versionCode = providers.environmentVariable("GITHUB_RUN_NUMBER").orNull?.toInt()?.plus(1000) ?: 1
+        versionCode = buildNumber
         // Set from the version tag when a release is built.
         versionName = providers.environmentVariable("VERSION_NAME").orNull ?: "0.9.0"
     }
@@ -91,6 +94,14 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
+    }
+}
+
+androidComponents {
+    // One higher than the website version of the same release. With the same number, the Play Store
+    // would not replace the website version on a phone.
+    onVariants(selector().withBuildType("play")) { variant ->
+        variant.outputs.forEach { it.versionCode.set(buildNumber + 1) }
     }
 }
 

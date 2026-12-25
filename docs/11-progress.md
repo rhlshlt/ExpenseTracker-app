@@ -1,6 +1,6 @@
 # 11. Progress: what is done and what is left
 
-**As of 25 December 2026, EvenUp 0.11.1 is released. The next version has a new name: HisaabSaathi.** Update this page whenever a step is finished. The plan behind it is in the [roadmap](06-roadmap.md) and the [groups plan](10-groups-plan.md).
+**As of 25 December 2026, HisaabSaathi 0.12.0 is released (called EvenUp before).** Update this page whenever a step is finished. The plan behind it is in the [roadmap](06-roadmap.md) and the [groups plan](10-groups-plan.md).
 
 ## 11.1 At a glance
 
@@ -54,7 +54,7 @@
 | 5. Leaving and removing | A new group key for those who remain | In use |
 | 6. Comments and notifications | Comments, push messages, the server's sending function | In use; notifications work between two accounts on one phone |
 
-**Release (EvenUp)**
+**Release (EvenUp, from 0.12.0 HisaabSaathi)**
 
 | Version | Date | What changed | Status |
 |---|---|---|---|
@@ -69,10 +69,11 @@
 | 0.10.5 | 23 December 2026 | Records from other phones are checked before saving, remove people and leave a group on the People page, no group notifications after signing out | Installed over 0.10.4 on the phone; the user confirmed the data |
 | 0.11.0 | 23 December 2026 | Borrow & Lend: money borrowed from or lent to one person, with part returns and reminders | Installed over 0.10.5 on the phone; the user confirmed the data. The tablet still to update from 0.10.2 |
 | 0.11.1 | 25 December 2026 | Limited places for sync, with places kept for invited people, and clear messages when sync is full | Installed over 0.11.0 on the phone; the user confirmed the data. The tablet still to update |
+| 0.12.0 | 25 December 2026 | New name HisaabSaathi, and a separate Play Store file that can notice bank messages | Installed over 0.11.1 on the phone; the user confirmed the data. The tablet still to update |
 
-- Each release is built and signed on GitHub, then attached as `EvenUp.apk` to the public website repository. The steps are in the [release plan](13-release-plan.md)
+- Each release is built and signed on GitHub, then attached as `HisaabSaathi.apk` (`EvenUp.apk` before 0.12.0) to the public website repository. The steps are in the [release plan](13-release-plan.md)
 - Install page in English and Hindi: https://rhlshlt.github.io/install/ (tried on the phone, the download matched the published file)
-- `version.txt` on the website says 0.11.1; it is changed only after the new file is public
+- `version.txt` on the website says 0.12.0; it is changed only after the new file is public
 - Invitation links are verified for EvenUp and the test app
 
 **Server and security**
@@ -408,9 +409,10 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] Written: a Play version with bank messages and without the website's update notice, checks in the Release workflow, new text for the privacy policy
 - [x] Checks pass on GitHub (pull request 43, main build 94). A signed trial build of both versions passed before the rename
 - [x] New name tried on the phone (Test HisaabSaathi, build 1094, 25 December 2026): works, data kept
-- [ ] Released as 0.12.0
-- [ ] Offline copy of the signing key (**you**)
-- [ ] Privacy policy published
+- [x] Released as 0.12.0: tag `v0.12.0` on `198bd7f`, signed (versionCode 1010), `HisaabSaathi.apk` on the website (download checked), installed over 0.11.1 on the phone, pages with the new name and `version.txt` published. `HisaabSaathi-0.12.0-play.aab` is attached to the release of this repository, but must not be uploaded: it has the same number as the website file
+- [x] Backup copy of the signing key, made by the user on 25 December 2026
+- [ ] Release 0.12.1: the Play file gets a higher number than the website file, so the Play Store can replace the website version
+- [x] Privacy policy published on 25 December 2026
 - [ ] First release uploaded (**you**), and installed from the Play Store on the phone
 
 ### Kept for later
