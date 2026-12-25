@@ -406,7 +406,9 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 
 ### Play Store, internal testing ([v2/22](v2/22-play-internal-testing.md))
 - [x] Written: a Play version with bank messages and without the website's update notice, checks in the Release workflow, new text for the privacy policy
-- [ ] Checks and a trial build pass on GitHub
+- [x] Checks pass on GitHub (pull request 43, main build 94). A signed trial build of both versions passed before the rename
+- [x] New name tried on the phone (Test HisaabSaathi, build 1094, 25 December 2026): works, data kept
+- [ ] Released as 0.12.0
 - [ ] Offline copy of the signing key (**you**)
 - [ ] Privacy policy published
 - [ ] First release uploaded (**you**), and installed from the Play Store on the phone
