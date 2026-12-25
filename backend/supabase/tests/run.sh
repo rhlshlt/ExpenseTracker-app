@@ -15,7 +15,7 @@ for file in *_test.sql; do
 done
 
 echo "test: two people taking the last place at once"
-as() { echo "set test.user = '00000000-0000-4000-8000-00000000000$1';"; }
+as() { echo "select set_config('test.user', '00000000-0000-4000-8000-00000000000$1', false);"; }
 save="select public.save_account_keys(decode(repeat('11', 40), 'hex'), decode(repeat('aa', 60), 'hex'));"
 psql -v ON_ERROR_STOP=1 -q -c "insert into auth.users (id) values ('00000000-0000-4000-8000-00000000000a'), ('00000000-0000-4000-8000-00000000000b'); update private.limits set accounts = 1, invited_accounts = 1;"
 psql -v ON_ERROR_STOP=1 -q -c "$(as a) begin; $save select pg_sleep(3); commit;" > /dev/null &
