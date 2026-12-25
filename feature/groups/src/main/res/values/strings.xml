@@ -141,7 +141,7 @@
     <string name="invite_share">Send link</string>
     <string name="invite_copy">Copy link</string>
     <string name="invite_qr">QR code of the invitation</string>
-    <string name="invite_message">Join my group “%1$s” in EvenUp: %2$s</string>
+    <string name="invite_message">Join my group “%1$s” in HisaabSaathi: %2$s</string>
     <string name="invite_rules">This link lets up to 10 people join within 7 days. Send it only to the people you want in the group.</string>
     <string name="invite_stop">Stop all invitation links</string>
     <string name="invite_stopped">All invitation links of this group have stopped working.</string>
@@ -219,7 +219,7 @@
     <string name="invite_person_title">Invite %s</string>
     <string name="invite_person_rules">This link is only for %s. It works once, within 7 days, and they join as that person.</string>
     <string name="invite_email">Send by email</string>
-    <string name="invite_email_subject">Join %s in EvenUp</string>
+    <string name="invite_email_subject">Join %s in HisaabSaathi</string>
     <string name="join_as_question">Join %1$s as %2$s?</string>
     <string name="join_as_button">Join as %s</string>
     <string name="join_not_me">This isn\'t me</string>
@@ -244,7 +244,7 @@
     <string name="history_to_tracking">%s changed the group to only record spending</string>
     <string name="history_to_split">%s changed the group to split expenses</string>
     <string name="group_missing_title">This group is not on this phone yet</string>
-    <string name="group_missing_message">It appears as soon as it has synced. If it does not, the group may need a newer version of EvenUp: update it from the install page.</string>
+    <string name="group_missing_message">It appears as soon as it has synced. If it does not, the group may need a newer version of HisaabSaathi: update it from the install page.</string>
     <string name="destination_kept_group">The amount and the title go along. Who paid and the split stay here.</string>
     <string name="group_report">Summary and report</string>
     <string name="report_title">Report: %s</string>

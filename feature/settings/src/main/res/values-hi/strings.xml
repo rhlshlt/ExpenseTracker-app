@@ -64,7 +64,7 @@
     <string name="sync_running">सिंक हो रहा है…</string>
     <string name="sync_waiting">कनेक्शन का इंतज़ार है। आपके बदलाव इस फ़ोन पर सुरक्षित हैं।</string>
     <string name="sync_other_account">इस फ़ोन के लेन-देन किसी दूसरे अकाउंट के हैं, इसलिए कुछ सिंक नहीं होता।</string>
-    <string name="account_sync_full">अभी सिंक में जगह नहीं है। आप इस फ़ोन पर EvenUp चलाते रह सकते हैं, और आपका लिखा कुछ नहीं खोया है। अगर किसी ने आपको समूह में बुलाया है, तो उनका लिंक फिर से खोलें।</string>
+    <string name="account_sync_full">अभी सिंक में जगह नहीं है। आप इस फ़ोन पर HisaabSaathi चलाते रह सकते हैं, और आपका लिखा कुछ नहीं खोया है। अगर किसी ने आपको समूह में बुलाया है, तो उनका लिंक फिर से खोलें।</string>
     <string name="sync_space_full">सिंक की जगह भर गई है। नए बदलाव इस फ़ोन पर सुरक्षित हैं, पर आपके दूसरे फ़ोन या समूहों तक नहीं पहुँचते।</string>
     <string name="sync_needs_update">दूसरे फ़ोन पर ऐप का नया संस्करण है। सिंक जारी रखने के लिए इसे अपडेट करें।</string>
     <string name="sync_last">पिछली बार सिंक: %s</string>
@@ -91,7 +91,7 @@
     <string name="key_remove">हटाएँ</string>
     <string name="transfer_use_other_phone">इसके बजाय अपने दूसरे फ़ोन का इस्तेमाल करें</string>
     <string name="transfer_title">इसे अपने दूसरे फ़ोन से स्कैन करें</string>
-    <string name="transfer_steps">जिस फ़ोन पर इसी Google खाते से EvenUp खुला है, वहाँ सेटिंग, खाता, फ़ोन जोड़ें खोलें और यह कोड स्कैन करें। यह एक बार, 10 मिनट तक काम करता है।</string>
+    <string name="transfer_steps">जिस फ़ोन पर इसी Google खाते से HisaabSaathi खुला है, वहाँ सेटिंग, खाता, फ़ोन जोड़ें खोलें और यह कोड स्कैन करें। यह एक बार, 10 मिनट तक काम करता है।</string>
     <string name="transfer_qr">यह फ़ोन जोड़ने का कोड</string>
     <string name="transfer_code_instead">इसके बजाय रिकवरी कोड इस्तेमाल करें</string>
     <string name="transfer_expired">यह कोड पुराना हो गया या इस्तेमाल हो चुका है। नया कोड दिखाएँ।</string>
@@ -101,7 +101,7 @@
     <string name="transfer_send_message">सिर्फ़ अपने फ़ोन के लिए, जिसमें यही Google खाता हो। वह फिर आपका सारा डेटा खोल सकेगा।</string>
     <string name="transfer_send">भेजें</string>
     <string name="transfer_sent">भेज दिया। नया फ़ोन थोड़ी देर में खुल जाएगा।</string>
-    <string name="transfer_not_a_code">यह EvenUp की "दूसरे फ़ोन का इस्तेमाल करें" स्क्रीन का कोड नहीं है।</string>
+    <string name="transfer_not_a_code">यह HisaabSaathi की "दूसरे फ़ोन का इस्तेमाल करें" स्क्रीन का कोड नहीं है।</string>
     <string name="recovery_save_password">Google Password Manager में सहेजें</string>
     <string name="recovery_saved_password">Google Password Manager में सहेजा गया। इसे लिख भी लें।</string>
     <string name="drive_key_title">अपना डेटा सुरक्षित रखें</string>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">EvenUp</string>
+    <string name="app_name">HisaabSaathi</string>
     <string name="tab_home">Home</string>
     <string name="tab_entries">Entries</string>
     <string name="tab_groups">Groups</string>
@@ -54,7 +54,7 @@
     <string name="budget_alert_over_hidden">A budget is exceeded</string>
 
     <!-- Bank messages noticed by the app -->
-    <string name="detection_service">EvenUp: bank messages</string>
+    <string name="detection_service">HisaabSaathi: bank messages</string>
     <string name="detection_channel">Bank messages</string>
     <string name="detection_channel_details">When a new message tells about a payment</string>
     <string name="detection_spent_at">%1$s at %2$s. Add it?</string>
@@ -64,7 +64,7 @@
     <string name="detection_tap">Tap to check and save</string>
 
     <!-- A newer version on the website -->
-    <string name="update_title">New version: EvenUp %s</string>
+    <string name="update_title">New version: HisaabSaathi %s</string>
     <string name="update_details">Install it over this one. Your entries stay.</string>
     <string name="update_open">Get it</string>
     <string name="update_later">Later</string>

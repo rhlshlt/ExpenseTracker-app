@@ -1,4 +1,4 @@
-# EvenUp
+# HisaabSaathi
 
 An Android app for personal and shared expenses. It works offline, encrypts everything before it leaves the phone, and costs nothing to run for a small group.
 

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">EvenUp</string>
+    <string name="app_name">HisaabSaathi</string>
     <string name="tab_home">होम</string>
     <string name="tab_entries">लेन-देन</string>
     <string name="tab_groups">समूह</string>
@@ -54,7 +54,7 @@
     <string name="budget_alert_over_hidden">एक बजट से ज़्यादा खर्च हुआ</string>
 
     <!-- Bank messages noticed by the app -->
-    <string name="detection_service">EvenUp: बैंक संदेश</string>
+    <string name="detection_service">HisaabSaathi: बैंक संदेश</string>
     <string name="detection_channel">बैंक संदेश</string>
     <string name="detection_channel_details">जब किसी नए संदेश में भुगतान की जानकारी हो</string>
     <string name="detection_spent_at">%2$s पर %1$s। जोड़ें?</string>
@@ -64,7 +64,7 @@
     <string name="detection_tap">जाँचने और सहेजने के लिए टैप करें</string>
 
     <!-- A newer version on the website -->
-    <string name="update_title">नया वर्शन: EvenUp %s</string>
+    <string name="update_title">नया वर्शन: HisaabSaathi %s</string>
     <string name="update_details">इसे मौजूदा ऐप के ऊपर इंस्टॉल करें। आपके लेन-देन बने रहेंगे।</string>
     <string name="update_open">डाउनलोड करें</string>
     <string name="update_later">बाद में</string>

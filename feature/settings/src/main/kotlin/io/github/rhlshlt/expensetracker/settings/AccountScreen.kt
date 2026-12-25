@@ -496,7 +496,7 @@ private fun SaveToPasswords(code: RecoveryCode, email: String, onSaved: () -> Un
                 try {
                     CredentialManager.create(activity).createCredential(
                         activity,
-                        CreatePasswordRequest(id = "EvenUp recovery code ($email)", password = code.groups.joinToString("-")),
+                        CreatePasswordRequest(id = "HisaabSaathi recovery code ($email)", password = code.groups.joinToString("-")),
                     )
                     onSaved()
                 } catch (_: CreateCredentialException) {

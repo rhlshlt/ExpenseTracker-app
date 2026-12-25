@@ -64,7 +64,7 @@ class AppScreensTest {
         storage.latestVersion = "0.9.2"
         start()
 
-        compose.onNodeWithText("New version: EvenUp 0.9.2").assertIsDisplayed()
+        compose.onNodeWithText("New version: HisaabSaathi 0.9.2").assertIsDisplayed()
         button("Get it").performClick()
         val opened = shadowOf(compose.activity).nextStartedActivity
         assertEquals("https://rhlshlt.github.io/install/", opened.dataString)

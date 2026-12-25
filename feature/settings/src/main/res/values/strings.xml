@@ -64,7 +64,7 @@
     <string name="sync_running">Syncing…</string>
     <string name="sync_waiting">Waiting for a connection. Your changes are safe on this phone.</string>
     <string name="sync_other_account">The entries on this phone belong to another account, so nothing is synced.</string>
-    <string name="account_sync_full">Sync is full right now. You can keep using EvenUp on this phone, and nothing you entered is lost. If someone invited you to a group, open their link again.</string>
+    <string name="account_sync_full">Sync is full right now. You can keep using HisaabSaathi on this phone, and nothing you entered is lost. If someone invited you to a group, open their link again.</string>
     <string name="sync_space_full">The space for syncing is used up. New changes are safe on this phone, but they do not reach your other phones or your groups.</string>
     <string name="sync_needs_update">Another phone uses a newer version of the app. Update this one to continue syncing.</string>
     <string name="sync_last">Last synced: %s</string>
@@ -91,7 +91,7 @@
     <string name="key_remove">Remove</string>
     <string name="transfer_use_other_phone">Use your other phone instead</string>
     <string name="transfer_title">Scan this with your other phone</string>
-    <string name="transfer_steps">On a phone where EvenUp is unlocked with this Google account, open Settings, Account, Add a phone, and scan this code. It works once, for 10 minutes.</string>
+    <string name="transfer_steps">On a phone where HisaabSaathi is unlocked with this Google account, open Settings, Account, Add a phone, and scan this code. It works once, for 10 minutes.</string>
     <string name="transfer_qr">Code for adding this phone</string>
     <string name="transfer_code_instead">Use the recovery code instead</string>
     <string name="transfer_expired">That code has expired or was used. Show a new one.</string>
@@ -101,7 +101,7 @@
     <string name="transfer_send_message">Only for your own phone, signed in with this Google account. It can then open all your data.</string>
     <string name="transfer_send">Send</string>
     <string name="transfer_sent">Sent. The new phone unlocks in a moment.</string>
-    <string name="transfer_not_a_code">This is not a code from EvenUp\'s "Use your other phone" screen.</string>
+    <string name="transfer_not_a_code">This is not a code from HisaabSaathi\'s "Use your other phone" screen.</string>
     <string name="recovery_save_password">Save to Google Password Manager</string>
     <string name="recovery_saved_password">Saved in Google Password Manager. Write it down as well.</string>
     <string name="drive_key_title">Keep your data safe</string>

@@ -50,7 +50,9 @@ val appModule = module {
         val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName
         AppUpdates(
             context.getSharedPreferences("updates", Context.MODE_PRIVATE),
-            installed = version.takeIf { context.packageName == FINAL_APP },
+            installed = version.takeIf {
+                context.packageName == FINAL_APP && context.resources.getBoolean(R.bool.updates_from_website)
+            },
         )
     }
     viewModel {

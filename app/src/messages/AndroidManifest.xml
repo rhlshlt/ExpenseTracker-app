@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Only in the test version. In India, Play Protect can refuse to install an app from outside the
-    Play Store if it merely declares notification access, so the version for friends leaves it out.
-    Without this service the app hides the setting.
+    Only in the test version and the Play Store version. In India, Play Protect can refuse to install
+    an app from outside the Play Store if it merely declares notification access, so the version on
+    the website leaves it out. Without this service the app hides the setting.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 

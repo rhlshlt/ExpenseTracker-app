@@ -52,6 +52,23 @@ android {
             // Without the key, for example on a PC, the app is built but not signed.
             signingConfig = signingConfigs.findByName("release")
         }
+        // The same app with the same key, for the Play Store: it can notice bank messages, and leaves
+        // updates to the Play Store.
+        create("play") {
+            initWith(getByName("release"))
+            matchingFallbacks += "release"
+        }
+    }
+
+    sourceSets {
+        // Noticing bank messages is only in these two.
+        getByName("debug").manifest.srcFile("src/messages/AndroidManifest.xml")
+        getByName("play").manifest.srcFile("src/messages/AndroidManifest.xml")
+    }
+
+    bundle {
+        // Both languages stay in the app, so that switching works without a download.
+        language { enableSplit = false }
     }
 
     androidResources {

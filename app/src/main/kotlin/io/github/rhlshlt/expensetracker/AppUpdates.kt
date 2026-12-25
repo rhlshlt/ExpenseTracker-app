@@ -41,7 +41,7 @@ import kotlinx.coroutines.withContext
  */
 class AppUpdates(
     private val preferences: SharedPreferences,
-    /** Null turns this off: the test version is not on the website. */
+    /** Null turns this off: the test version is not on the website, and the Play Store updates its own. */
     private val installed: String?,
     private val fetch: suspend () -> String? = ::latestVersion,
     private val now: () -> Long = System::currentTimeMillis,
@@ -100,7 +100,7 @@ private suspend fun latestVersion(): String? = withContext(Dispatchers.IO) {
         connection.readTimeout = TIMEOUT
         connection.instanceFollowRedirects = false
         // Android would otherwise send the model of the phone.
-        connection.setRequestProperty("User-Agent", "EvenUp")
+        connection.setRequestProperty("User-Agent", "HisaabSaathi")
         if (connection.responseCode != HttpURLConnection.HTTP_OK) return@withContext null
         val text = CharArray(MAX_LENGTH)
         val length = connection.inputStream.bufferedReader().use { it.read(text) }

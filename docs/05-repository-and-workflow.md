@@ -107,7 +107,7 @@ Version numbers follow `major.minor.patch`. An in-app notice tells people when a
 To release a version, after the build of that commit passed:
 
 1. Push the tag, such as `v0.9.2`. GitHub builds, signs and checks the app.
-2. Attach that file as `EvenUp.apk` to a release of the public repository rhlshlt/rhlshlt.github.io, and test the download.
+2. Attach that file as `HisaabSaathi.apk` to a release of the public repository rhlshlt/rhlshlt.github.io, and test the download.
 3. Only then put the new number into `website/version.txt` and publish it. Every app reads it once a day and shows the notice.
 
 > **Protect the signing key.** Android only accepts updates signed with the same key. If it is lost, everyone must uninstall and start again from backup. Keep one copy in GitHub's secrets and one offline, and never in the repository.
