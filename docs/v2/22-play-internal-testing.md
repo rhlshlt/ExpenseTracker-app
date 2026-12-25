@@ -1,6 +1,6 @@
 # Play Store: internal testing for the family
 
-**25 December 2026. Status: being prepared. Nothing is uploaded to the Play Store yet.** The user decided to use internal testing, so that only invited family members get the app from the Play Store, with noticing of bank messages included.
+**25 December 2026. Status: steps 1 to 3 are done, the Play Console is next. Nothing is uploaded to the Play Store yet.** The user decided to use internal testing, so that only invited family members get the app from the Play Store, with noticing of bank messages included.
 
 ## 1. What internal testing gives
 
@@ -52,9 +52,9 @@ The owner encrypts the key on their own PC with Google's tool and uploads it. Th
 
 | Step | Who |
 |---|---|
-| 1. Build the Play version and check it on GitHub | Claude |
-| 2. Publish the new privacy policy, which describes bank messages | Claude, after the owner's OK |
-| 3. Release the next version (0.12.0): website file and Play file | Claude, after the owner's OK |
+| 1. Build the Play version and check it on GitHub | Claude. Done |
+| 2. Publish the new privacy policy, which describes bank messages | Claude. Done on 25 December 2026 |
+| 3. Release the next version (0.12.0): website file and Play file | Claude. Done on 25 December 2026 |
 | 4. Play Console: finish the checks of the developer account, if any are open | Owner |
 | 5. Play Console: **Create app**. Name HisaabSaathi, English, App, Free. Accept the declarations | Owner |
 | 6. **Test and release, Testing, Internal testing**: make an email list with the family's Google accounts | Owner |
