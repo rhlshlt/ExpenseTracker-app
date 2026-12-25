@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Play Store updates this version by itself. -->
+    <bool name="updates_from_website">false</bool>
+</resources>

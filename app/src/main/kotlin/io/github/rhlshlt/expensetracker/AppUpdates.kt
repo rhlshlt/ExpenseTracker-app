@@ -41,7 +41,7 @@ import kotlinx.coroutines.withContext
  */
 class AppUpdates(
     private val preferences: SharedPreferences,
-    /** Null turns this off: the test version is not on the website. */
+    /** Null turns this off: the test version is not on the website, and the Play Store updates its own. */
     private val installed: String?,
     private val fetch: suspend () -> String? = ::latestVersion,
     private val now: () -> Long = System::currentTimeMillis,
