@@ -108,7 +108,7 @@
 - [x] UPI AutoPay messages, which give the digits right after the bank's name (branch `fix/autopay-messages`)
 - [ ] Messages without digits and AutoPay: checks on GitHub passed; in the test app since build 1074, still to be seen with a real payment
 - [ ] Noticing messages: tried on the phone with the app closed
-- [ ] Decide whether the version for friends gets it. In India, Play Protect [can refuse to install](https://developers.google.com/android/play-protect/warning-dev-guidance) an app that declares this access when it comes from a browser, chat or file manager. Until then only the test version declares it, in `app/src/debug/AndroidManifest.xml`. The privacy policy must describe it first
+- [x] Decided on 25 December 2026: the Play Store version gets it, the website version does not ([v2/22](v2/22-play-internal-testing.md)). In India, Play Protect [can refuse to install](https://developers.google.com/android/play-protect/warning-dev-guidance) an app that declares this access when it comes from a browser, chat or file manager. It is declared in `app/src/messages/AndroidManifest.xml`, used by the test and Play versions. The privacy policy must describe it before the first upload
 
 ### Next: step 7, trial with friends
 - [x] Name for now: EvenUp. It can change later. See the [release plan](13-release-plan.md)
@@ -403,6 +403,13 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [ ] Live check run again after `0012`: all 9 OK
 - [x] Tried on the phone (test app build 1088, 25 December 2026): sync works
 - [x] Released as 0.11.1: tag `v0.11.1` on `251bd11`, signed (versionCode 1008), `EvenUp.apk` on the website (download checked), installed over 0.11.0 on the phone, `version.txt` published
+
+### Play Store, internal testing ([v2/22](v2/22-play-internal-testing.md))
+- [x] Written: a Play version with bank messages and without the website's update notice, checks in the Release workflow, new text for the privacy policy
+- [ ] Checks and a trial build pass on GitHub
+- [ ] Offline copy of the signing key (**you**)
+- [ ] Privacy policy published
+- [ ] First release uploaded (**you**), and installed from the Play Store on the phone
 
 ### Kept for later
 - The unfinished bill-photo work is in a git stash on this PC only (`stash@{0}`). Keep it until phase 6 is decided

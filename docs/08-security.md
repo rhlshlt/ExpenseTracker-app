@@ -74,7 +74,7 @@ Level = how serious it would be, taking both likelihood and harm into account, *
 | Threat | Level | Protection |
 |---|---|---|
 | App reads private messages | High | The app has **no SMS permission**. It sees only what you share, unless you turn on noticing messages (next row). |
-| Noticing bank messages needs access to all notifications | High | Off until you allow it in Android. Anything that is not from the messages app is dropped unread, nothing leaves the phone, and only a fingerprint of a message is kept. Only the test version has it. |
+| Noticing bank messages needs access to all notifications | High | Off until you allow it in Android. Anything that is not from the messages app is dropped unread, nothing leaves the phone, and only a fingerprint of a message is kept. Only the test version and the Play Store version have it. |
 | Message text is leaked | Medium | Processed on the phone; only detected fields are kept |
 | Shared one-time password | Medium | Recognised and ignored |
 | Fake bank message creates an entry | Low | Always needs confirmation |
