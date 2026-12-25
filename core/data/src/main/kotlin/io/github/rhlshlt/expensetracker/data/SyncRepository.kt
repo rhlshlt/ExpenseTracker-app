@@ -35,6 +35,9 @@ enum class SyncState {
 
     /** Another phone uses a newer version of the app, whose data this one cannot keep intact. */
     NeedsUpdate,
+
+    /** The server has no more space for this account, or for a group. Changes are safe on this phone. */
+    Full,
 }
 
 data class SyncStatus(val state: SyncState, val lastSyncedAt: Long?)
@@ -182,11 +185,14 @@ internal class EncryptedSyncRepository(
                 val userId = server.userId()
                 val key = if (userId == null) null else accountKey()
                 if (userId == null || key == null) SyncState.Off else sync(provider.get(), userId, key)
-            } catch (_: AccountException) {
-                SyncState.Waiting
+            } catch (e: AccountException) {
+                stateAfter(e)
             }
         }
     }
+
+    private fun stateAfter(e: AccountException) =
+        if (e.problem == AccountProblem.SpaceFull) SyncState.Full else SyncState.Waiting
 
     private suspend fun sync(database: ExpenseDatabase, userId: String, key: AccountKey): SyncState {
         if (database.sync().spaces().any { !it.isLeft && it.userId != userId }) return SyncState.OtherAccount
@@ -253,7 +259,7 @@ internal class EncryptedSyncRepository(
                 }
             } catch (e: AccountException) {
                 if (e.problem == AccountProblem.Offline) throw e
-                result = SyncState.Waiting
+                result = stateAfter(e)
             } catch (_: NewerFormatException) {
                 result = SyncState.NeedsUpdate
             }

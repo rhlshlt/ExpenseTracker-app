@@ -79,6 +79,22 @@ class AccountScreenTest {
     }
 
     @Test
+    fun `when every place is taken, a new user is told that the app still works`() {
+        accounts.isFull = true
+        show(GoogleResult.Token("token", "nonce"))
+        button("Continue with Google").performClick()
+        button("Keep my key in Google Drive").performClick()
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Sync is full right now. You can keep using EvenUp on this phone", substring = true).assertExists()
+        assertNull("no account was made", accounts.code)
+
+        accounts.rememberInvitation("https://rhlshlt.github.io/join/#good")
+        button("Keep my key in Google Drive").performScrollTo().performClick()
+        compose.onNodeWithText("Your account is ready.").assertExists()
+    }
+
+    @Test
     fun `a new phone opens with Google Drive by itself`() {
         val hidden = RecoveryCode.create()
         accounts.code = hidden
@@ -243,6 +259,18 @@ class FakeAccounts : AccountRepository {
     var isDriveAllowed = true
     private var keyInDrive = false
 
+    /** Every place is taken; only an invitation still opens one. */
+    var isFull = false
+    var invitation: String? = null
+
+    override fun rememberInvitation(link: String) {
+        invitation = link
+    }
+
+    private fun takePlace() {
+        if (isFull && code == null && invitation == null) throw AccountException(AccountProblem.SyncFull)
+    }
+
     override suspend fun signIn(idToken: String, nonce: String) {
         if (isOffline) throw AccountException(AccountProblem.Offline)
         checkKeys()
@@ -252,6 +280,7 @@ class FakeAccounts : AccountRepository {
         set(if (code == null) KeyStatus.NeedsNewCode else KeyStatus.NeedsExistingCode)
 
     override suspend fun useNewCode(code: RecoveryCode) {
+        takePlace()
         this.code = code
         driveCode = null
         keyInDrive = false
@@ -263,6 +292,7 @@ class FakeAccounts : AccountRepository {
 
     override suspend fun keepInDrive() {
         if (!isDriveAllowed) throw AccountException(AccountProblem.NeedsDrive)
+        takePlace()
         val hidden = RecoveryCode.create()
         code = hidden
         driveCode = hidden
