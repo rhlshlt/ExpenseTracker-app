@@ -1,6 +1,6 @@
 # 11. Progress: what is done and what is left
 
-**As of 25 December 2026, EvenUp 0.11.1 is released.** Update this page whenever a step is finished. The plan behind it is in the [roadmap](06-roadmap.md) and the [groups plan](10-groups-plan.md).
+**As of 25 December 2026, EvenUp 0.11.1 is released. The next version has a new name: HisaabSaathi.** Update this page whenever a step is finished. The plan behind it is in the [roadmap](06-roadmap.md) and the [groups plan](10-groups-plan.md).
 
 ## 11.1 At a glance
 
@@ -111,7 +111,7 @@
 - [x] Decided on 25 December 2026: the Play Store version gets it, the website version does not ([v2/22](v2/22-play-internal-testing.md)). In India, Play Protect [can refuse to install](https://developers.google.com/android/play-protect/warning-dev-guidance) an app that declares this access when it comes from a browser, chat or file manager. It is declared in `app/src/messages/AndroidManifest.xml`, used by the test and Play versions. The privacy policy must describe it before the first upload
 
 ### Next: step 7, trial with friends
-- [x] Name for now: EvenUp. It can change later. See the [release plan](13-release-plan.md)
+- [x] Name: EvenUp up to 0.11.1. From 0.12.0 it is HisaabSaathi, chosen on 25 December 2026 because other products are called EvenUp. The ID, signing key, data and links stay the same. The owner still has to change the name on the Google sign-in screen
 - [x] Final app ID and signing key
 - [ ] A copy of the key that is not on this PC (**you**)
 - [x] First signed build on GitHub

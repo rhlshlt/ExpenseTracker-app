@@ -184,7 +184,7 @@ The app needs only these public values, which are in the code instead of a `goog
 
 Its setting "Verify JWT with legacy secret" is on. This project signs its logins with the newer ES256 keys, and Supabase's pages do not say clearly whether the setting accepts them. If the first phone test shows `UNAUTHORIZED_ASYMMETRIC_JWT` for a signed-in user, turn the setting off: the function checks the login itself with `auth.getUser`.
 
-## Part 8: The final app, EvenUp
+## Part 8: The final app, HisaabSaathi
 
 The final app has its own ID and its own key, so Google and Firebase have to know it as well. Everything here is free and nothing is secret.
 
@@ -196,7 +196,7 @@ The final app has its own ID and its own key, so Google and Firebase have to kno
 | Field | Enter exactly |
 |---|---|
 | Application type | **Android** |
-| Name | `EvenUp` |
+| Name | `HisaabSaathi` |
 | Package name | `io.github.rhlshlt.expensetracker` |
 | SHA-1 certificate fingerprint | the SHA-1 of the release key (from `keytool -list`) |
 
@@ -208,15 +208,15 @@ Keep the client of the test app: the test version still uses it.
 ### B. Firebase
 
 1. Open [Firebase, Project settings](https://console.firebase.google.com/project/<Google project ID>/settings/general). Under **Your apps**, choose **Add app**, then **Android**.
-2. Android package name: `io.github.rhlshlt.expensetracker`. Nickname: `EvenUp`. **Leave the SHA-1 field empty**, because Firebase would otherwise create a second sign-in client.
+2. Android package name: `io.github.rhlshlt.expensetracker`. Nickname: `HisaabSaathi`. **Leave the SHA-1 field empty**, because Firebase would otherwise create a second sign-in client.
 3. Choose **Register app**. Skip the remaining steps with **Next** and **Continue to console**. The file it offers is not needed.
-4. Under **Your apps**, choose EvenUp and copy its **App ID**. It looks like `1:<project number>:android:<app>`.
+4. Under **Your apps**, choose HisaabSaathi and copy its **App ID**. It looks like `1:<project number>:android:<app>`.
 
 Send me only the App ID. It is public.
 
 ### C. The name people see when signing in
 
-Open [Google Cloud, Branding](https://console.cloud.google.com/auth/branding?project=<Google project ID>), change **App name** to `EvenUp` and choose **Save**. If Google asks for a new review, leave the old name for now: sign-in works with either.
+Open [Google Cloud, Branding](https://console.cloud.google.com/auth/branding?project=<Google project ID>), change **App name** to `HisaabSaathi` and choose **Save**. If Google asks for a new review, leave the old name for now: sign-in works with either.
 
 ## If something goes wrong
 

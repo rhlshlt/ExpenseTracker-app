@@ -114,7 +114,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           mkdir dist
-          cp app/build/outputs/apk/release/app-release.apk "dist/EvenUp-${GITHUB_REF_NAME#v}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "dist/HisaabSaathi-${GITHUB_REF_NAME#v}.apk"
           # Only for uploading to the Play Console. It cannot be installed directly.
-          cp app/build/outputs/bundle/play/app-play.aab "dist/EvenUp-${GITHUB_REF_NAME#v}-play.aab"
-          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "EvenUp ${GITHUB_REF_NAME#v}" --generate-notes
+          cp app/build/outputs/bundle/play/app-play.aab "dist/HisaabSaathi-${GITHUB_REF_NAME#v}-play.aab"
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "HisaabSaathi ${GITHUB_REF_NAME#v}" --generate-notes

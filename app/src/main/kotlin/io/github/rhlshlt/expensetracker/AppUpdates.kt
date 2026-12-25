@@ -100,7 +100,7 @@ private suspend fun latestVersion(): String? = withContext(Dispatchers.IO) {
         connection.readTimeout = TIMEOUT
         connection.instanceFollowRedirects = false
         // Android would otherwise send the model of the phone.
-        connection.setRequestProperty("User-Agent", "EvenUp")
+        connection.setRequestProperty("User-Agent", "HisaabSaathi")
         if (connection.responseCode != HttpURLConnection.HTTP_OK) return@withContext null
         val text = CharArray(MAX_LENGTH)
         val length = connection.inputStream.bufferedReader().use { it.read(text) }

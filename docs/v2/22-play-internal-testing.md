@@ -18,7 +18,7 @@
 - Play Protect [blocks](https://developers.google.com/android/play-protect/warning-dev-guidance) apps with notification access when they come from a browser, a chat or a file manager. The Play Store is not one of these, so the Play version can have the feature. The version on the website stays without it
 - It stays off until the user reads the explanation in the app and allows it in Android's settings
 - **Not guaranteed:** Google wants clear consent and a good reason for such access. We found no rule that forbids it for an expense app, and none that promises approval. If Google objects, it is removed from the Play version again; sharing a message keeps working
-- Whether it notices a real new payment is still to be confirmed in EvenUp test
+- Whether it notices a real new payment is still to be confirmed in the test app
 
 ## 3. Two versions of the same app
 
@@ -26,7 +26,7 @@
 |---|---|---|
 | Notices bank messages | No | Yes, off by default |
 | Tells about updates | A notice in the app | The Play Store |
-| File of a release | `EvenUp-X.apk` | `EvenUp-X-play.aab`, only for uploading |
+| File of a release | `HisaabSaathi-X.apk` | `HisaabSaathi-X-play.aab`, only for uploading |
 | ID, signing key, data, server | Same | Same |
 
 Both come from the same tag. The Release workflow checks the key, the ID, and that only the Play version has notification access.
@@ -39,7 +39,7 @@ The Play Store signs apps itself, so Google must hold a signing key. This is cho
 
 | | Give Google our existing key (recommended) | Let Google make a new key |
 |---|---|---|
-| Phones that have EvenUp from the website | Updated in place, data stays | Must remove EvenUp first, then get the data back through sync |
+| Phones that have the app from the website | Updated in place, data stays | Must remove the app first, then get the data back through sync |
 | Invitation links and Google sign-in | Keep working | The new key must be added in Google Cloud, Firebase and on the website |
 | Website and Play Store | One app, can be exchanged | Two apps that refuse to replace each other |
 | Risk | Google also holds the key that signs the website version | Google holds only the Play key |
@@ -56,10 +56,10 @@ The owner encrypts the key on their own PC with Google's tool and uploads it. Th
 | 2. Publish the new privacy policy, which describes bank messages | Claude, after the owner's OK |
 | 3. Release the next version (0.12.0): website file and Play file | Claude, after the owner's OK |
 | 4. Play Console: finish the checks of the developer account, if any are open | Owner |
-| 5. Play Console: **Create app**. Name EvenUp, English, App, Free. Accept the declarations | Owner |
+| 5. Play Console: **Create app**. Name HisaabSaathi, English, App, Free. Accept the declarations | Owner |
 | 6. **Test and release, Testing, Internal testing**: make an email list with the family's Google accounts | Owner |
 | 7. Create the first release. **Before uploading, choose the signing key** (section 4) | Owner, guided step by step |
-| 8. Upload `EvenUp-0.12.0-play.aab`, add the notes, start the test | Owner |
+| 8. Upload `HisaabSaathi-0.12.0-play.aab`, add the notes, start the test | Owner |
 | 9. Open the test link on the owner's phone, install over the website version, and check: data, sign-in, sync, an invitation link, a bank message | Together |
 | 10. Send the test link to the family | Owner |
 
@@ -75,4 +75,4 @@ The names of the buttons can differ a little, because Google changes the Play Co
 
 ## 7. Only for a public release, not now
 
-A page on the website for deleting an account, the Data safety form, content rating, pictures and store text, a check of the name (a US company is also called EvenUp), the 12 testers, and a full review that may not accept notification access.
+A page on the website for deleting an account, the Data safety form, content rating, pictures and store text, a trademark check of the name, the 12 testers, and a full review that may not accept notification access.

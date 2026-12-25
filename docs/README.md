@@ -1,4 +1,4 @@
-# EvenUp: design documents
+# HisaabSaathi: design documents
 
 **Status:** 19 December 2026. Phases 0 to 3 are done, phase 4 (encrypted sync and backup) is built, and phase 5 (groups) is at step 6 of 7. See [what is done and what is left](11-progress.md).
 

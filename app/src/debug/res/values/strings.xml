@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The test version can be installed next to the real app, so it must look different. -->
-    <string name="app_name">EvenUp test</string>
+    <!-- The test version can be installed next to the real app, so it must look different. "Test" comes first: home screens cut long names. -->
+    <string name="app_name">Test HisaabSaathi</string>
 </resources>

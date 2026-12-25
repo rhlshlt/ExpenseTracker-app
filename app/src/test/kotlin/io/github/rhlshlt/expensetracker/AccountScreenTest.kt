@@ -86,7 +86,7 @@ class AccountScreenTest {
         button("Keep my key in Google Drive").performClick()
         compose.waitForIdle()
 
-        compose.onNodeWithText("Sync is full right now. You can keep using EvenUp on this phone", substring = true).assertExists()
+        compose.onNodeWithText("Sync is full right now. You can keep using HisaabSaathi on this phone", substring = true).assertExists()
         assertNull("no account was made", accounts.code)
 
         accounts.rememberInvitation("https://rhlshlt.github.io/join/#good")
@@ -226,7 +226,7 @@ class AccountScreenTest {
         accounts.status.value = AccountStatus.SignedIn("asha@example.com", KeyStatus.Ready)
         show(GoogleResult.Cancelled)
         compose.runOnUiThread { viewModel.sendTransfer("https://example.com/not-ours") }
-        compose.onNodeWithText("This is not a code from EvenUp", substring = true).assertExists()
+        compose.onNodeWithText("This is not a code from HisaabSaathi", substring = true).assertExists()
         assertNull(accounts.sent)
 
         compose.runOnUiThread { viewModel.sendTransfer("evenup-phone:00000000000040008000000000000001.AAAA") }

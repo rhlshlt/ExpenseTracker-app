@@ -141,7 +141,7 @@
     <string name="invite_share">लिंक भेजें</string>
     <string name="invite_copy">लिंक कॉपी करें</string>
     <string name="invite_qr">निमंत्रण का QR कोड</string>
-    <string name="invite_message">EvenUp में मेरे समूह “%1$s” से जुड़ें: %2$s</string>
+    <string name="invite_message">HisaabSaathi में मेरे समूह “%1$s” से जुड़ें: %2$s</string>
     <string name="invite_rules">इस लिंक से 7 दिन में 10 लोग तक जुड़ सकते हैं। इसे सिर्फ़ उन्हें भेजें जिन्हें आप समूह में चाहते हैं।</string>
     <string name="invite_stop">सभी निमंत्रण लिंक बंद करें</string>
     <string name="invite_stopped">इस समूह के सभी निमंत्रण लिंक बंद हो गए हैं।</string>
@@ -219,7 +219,7 @@
     <string name="invite_person_title">%s को बुलाएँ</string>
     <string name="invite_person_rules">यह लिंक सिर्फ़ %s के लिए है। यह 7 दिन में एक बार काम करता है, और वे उसी नाम से जुड़ते हैं।</string>
     <string name="invite_email">ईमेल से भेजें</string>
-    <string name="invite_email_subject">EvenUp में %s से जुड़ें</string>
+    <string name="invite_email_subject">HisaabSaathi में %s से जुड़ें</string>
     <string name="join_as_question">%2$s के रूप में %1$s से जुड़ें?</string>
     <string name="join_as_button">%s के रूप में जुड़ें</string>
     <string name="join_not_me">यह मैं नहीं हूँ</string>
@@ -244,7 +244,7 @@
     <string name="history_to_tracking">%s ने ग्रुप को सिर्फ़ खर्च दर्ज करने वाला बनाया</string>
     <string name="history_to_split">%s ने ग्रुप को खर्च बाँटने वाला बनाया</string>
     <string name="group_missing_title">यह ग्रुप अभी इस फ़ोन पर नहीं है</string>
-    <string name="group_missing_message">सिंक होते ही यह दिख जाएगा। अगर न दिखे, तो इस ग्रुप को EvenUp के नए वर्शन की ज़रूरत हो सकती है: इसे इंस्टॉल पेज से अपडेट करें।</string>
+    <string name="group_missing_message">सिंक होते ही यह दिख जाएगा। अगर न दिखे, तो इस ग्रुप को HisaabSaathi के नए वर्शन की ज़रूरत हो सकती है: इसे इंस्टॉल पेज से अपडेट करें।</string>
     <string name="destination_kept_group">रकम और शीर्षक साथ जाएँगे। किसने दिए और बँटवारा यहीं रहेंगे।</string>
     <string name="group_report">सारांश और रिपोर्ट</string>
     <string name="report_title">रिपोर्ट: %s</string>
