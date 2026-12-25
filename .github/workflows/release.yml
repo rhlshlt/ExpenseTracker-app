@@ -104,6 +104,11 @@ jobs:
           grep -q "BIND_NOTIFICATION_LISTENER_SERVICE" play-manifest.txt || { echo "::error::Cannot notice bank messages."; exit 1; }
           # The Play Store does not accept apps that do not fit phones with 16 KB memory pages.
           "$tools/zipalign" -c -P 16 4 "$apk" || { echo "::error::Not aligned for 16 KB pages."; exit 1; }
+          # With the same number, the Play Store would not replace the website version on a phone.
+          number() { sed -nE "s/^package: .*versionCode='([0-9]+)'.*/\1/p" "$1"; }
+          website=$(number badging.txt)
+          play=$(number play-badging.txt)
+          [ "$play" -eq $((website + 1)) ] || { echo "::error::Play number $play does not follow website number $website."; exit 1; }
           head -1 play-badging.txt
           ls -l "$bundle"
 

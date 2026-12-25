@@ -409,8 +409,9 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] Written: a Play version with bank messages and without the website's update notice, checks in the Release workflow, new text for the privacy policy
 - [x] Checks pass on GitHub (pull request 43, main build 94). A signed trial build of both versions passed before the rename
 - [x] New name tried on the phone (Test HisaabSaathi, build 1094, 25 December 2026): works, data kept
-- [x] Released as 0.12.0: tag `v0.12.0` on `198bd7f`, signed (versionCode 1010), `HisaabSaathi.apk` on the website (download checked), installed over 0.11.1 on the phone, pages with the new name and `version.txt` published. `HisaabSaathi-0.12.0-play.aab` is attached to the release of this repository, ready to upload
-- [ ] Offline copy of the signing key (**you**)
+- [x] Released as 0.12.0: tag `v0.12.0` on `198bd7f`, signed (versionCode 1010), `HisaabSaathi.apk` on the website (download checked), installed over 0.11.1 on the phone, pages with the new name and `version.txt` published. `HisaabSaathi-0.12.0-play.aab` is attached to the release of this repository, but must not be uploaded: it has the same number as the website file
+- [x] Backup copy of the signing key, made by the user on 25 December 2026
+- [ ] Release 0.12.1: the Play file gets a higher number than the website file, so the Play Store can replace the website version
 - [x] Privacy policy published on 25 December 2026
 - [ ] First release uploaded (**you**), and installed from the Play Store on the phone
 

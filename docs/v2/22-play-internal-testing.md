@@ -28,10 +28,13 @@
 | Tells about updates | A notice in the app | The Play Store |
 | File of a release | `HisaabSaathi-X.apk` | `HisaabSaathi-X-play.aab`, only for uploading |
 | ID, signing key, data, server | Same | Same |
+| Version number inside the file | Even | The next, odd number |
 
 Both come from the same tag. The Release workflow checks the key, the ID, and that only the Play version has notification access.
 
-A phone should stay with one of them. Installing the website version over the Play version takes the bank message feature away again.
+The Play file has the higher number, so that the Play Store replaces the website version of the same release. In 0.12.0 both files had 1010, so **the Play file of 0.12.0 must not be uploaded**. The first upload is 0.12.1.
+
+A phone should stay with one of them. Installing a newer website version over the Play version takes the bank message feature away again.
 
 ## 4. The signing key: a decision for the owner
 
@@ -46,7 +49,7 @@ The Play Store signs apps itself, so Google must hold a signing key. This is cho
 
 What Google could do with the key is sign an update. It cannot read anyone's entries with it: the keys for the data are different and never leave the phones unlocked. With either choice, Google controls what the Play Store installs.
 
-The owner encrypts the key on their own PC with Google's tool and uploads it. The key file and its password never go into the chat, the repository or a screenshot. **Make the offline copy of the key first.**
+The owner encrypts the key on their own PC with Google's tool and uploads it. The key file and its password never go into the chat, the repository or a screenshot. The owner made a backup copy of the key on 25 December 2026.
 
 ## 5. Steps
 
@@ -59,7 +62,7 @@ The owner encrypts the key on their own PC with Google's tool and uploads it. Th
 | 5. Play Console: **Create app**. Name HisaabSaathi, English, App, Free. Accept the declarations | Owner |
 | 6. **Test and release, Testing, Internal testing**: make an email list with the family's Google accounts | Owner |
 | 7. Create the first release. **Before uploading, choose the signing key** (section 4) | Owner, guided step by step |
-| 8. Upload `HisaabSaathi-0.12.0-play.aab`, add the notes, start the test | Owner |
+| 8. Upload `HisaabSaathi-0.12.1-play.aab`, add the notes, start the test | Owner |
 | 9. Open the test link on the owner's phone, install over the website version, and check: data, sign-in, sync, an invitation link, a bank message | Together |
 | 10. Send the test link to the family | Owner |
 
