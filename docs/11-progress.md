@@ -397,6 +397,7 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 
 ### Kept for later
 - The unfinished bill-photo work is in a git stash on this PC only (`stash@{0}`). Keep it until phase 6 is decided
+- Limits on accounts, and personal sync in Google Drive, so the free database has room for a public app: planned, not approved ([v2/20](v2/20-drive-sync-plan.md)). The limits come before any public release
 
 ### Smaller gaps against the requirements
 
