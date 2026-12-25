@@ -1,0 +1,39 @@
+name: Server room
+
+# Asks the real server once a day whether its free database still has room for new accounts. The
+# server says only true or false (backend/supabase/migrations/0012_limits.sql). When it says false,
+# this fails, and GitHub sends the owner an email. The numbers: backend/supabase/checks/usage.sql.
+#
+# GitHub may switch this off after a long time without changes in the repository.
+on:
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  room:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Ask the server
+        run: |
+          # The address and the public key that every copy of the app contains.
+          file=core/data/src/main/kotlin/io/github/rhlshlt/expensetracker/data/SupabaseConnection.kt
+          url=$(sed -n 's/^private const val URL = "\(.*\)"$/\1/p' "$file")
+          key=$(sed -n 's/^private const val PUBLISHABLE_KEY = "\(.*\)"$/\1/p' "$file")
+          if [ -z "$url" ] || [ -z "$key" ]; then echo "::error::The server's address was not found in $file."; exit 1; fi
+          if ! answer=$(curl -sS --fail-with-body --max-time 30 --retry 3 --retry-all-errors \
+              -X POST "$url/rest/v1/rpc/has_room" -H "apikey: $key" -H "Content-Type: application/json" -d '{}'); then
+            echo "::error::The server did not answer. It may be paused, or 0012_limits.sql was not run. $answer"
+            exit 1
+          fi
+          case "$answer" in
+            true) echo "There is room." ;;
+            false) echo "::error::The database is 70% full, so new accounts are stopped. See docs/v2/20-drive-sync-plan.md."; exit 1 ;;
+            *) echo "::error::Unexpected answer: $answer"; exit 1 ;;
+          esac

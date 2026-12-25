@@ -61,12 +61,12 @@ begin
     update private.usage set minute = minute - interval '1 minute' where user_id = asha;
     perform expect('a minute later', attempt('authenticated', asha, format(push, trip, '[]')), 'ok');
 
-    update public.spaces set total_bytes = 60 * 1024 * 1024 where id = solo;
-    update public.spaces set total_bytes = 45 * 1024 * 1024 where id = trip;
+    update public.spaces set total_bytes = 6 * 1024 * 1024 where id = solo;
+    update public.spaces set total_bytes = 45 * 1024 * 1024 / 10 where id = trip;
     perform expect('too much in all spaces together', attempt('authenticated', asha, format(push, trip, '[]')), 'space_full');
     update public.spaces set total_bytes = 0;
     -- A tiny record counts with the space its row takes, so that many of them cannot fill the server.
-    update public.spaces set total_bytes = 50 * 1024 * 1024 - 100 where id = trip;
+    update public.spaces set total_bytes = 10 * 1024 * 1024 - 100 where id = trip;
     perform expect('a tiny record in a full group', attempt('authenticated', asha, format(push, trip, replace(item, doc::text, gen_random_uuid()::text))), 'space_full');
     update public.spaces set total_bytes = 0;
 
