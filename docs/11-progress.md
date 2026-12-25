@@ -397,9 +397,10 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 
 ### Account and space limits ([v2/20](v2/20-drive-sync-plan.md), part A)
 - [x] Written: server update `0012` (100 accounts, 150 with invited people, 10 MB each, no new accounts above 350 MB), messages in the app, daily check on GitHub
-- [ ] Checks on GitHub
-- [ ] `0012` run on Supabase; live check: all 9 OK
-- [ ] Tried on the phone in EvenUp test
+- [x] Checks pass on GitHub (pull request 40, main build 88), and the daily check answers "There is room"
+- [x] `0012` run on Supabase on 25 December 2026; seen from outside: the new functions answer, and people who are not signed in are refused
+- [ ] Live check run again after `0012`: all 9 OK
+- [x] Tried on the phone (test app build 1088, 25 December 2026): sync works
 - [ ] Released
 
 ### Kept for later
