@@ -420,7 +420,8 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 
 ### Play Store, closed testing ([v2/24](v2/24-closed-testing.md))
 - [x] Drafts written on 26 December 2026: account deletion page, store text and pictures, answers for the forms, a script for deletion requests by email
-- [ ] Server tests passed with the script, and the script tried once with a test account
+- [x] Server tests passed with the script
+- [ ] The script tried once with a test account
 - [ ] Account deletion page and corrected privacy policy published (set the new date in the policy)
 - [ ] Forms filled in, Google Group and closed test created, sent for review (**you**)
 
