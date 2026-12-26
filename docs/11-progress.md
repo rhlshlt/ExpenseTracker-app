@@ -1,6 +1,6 @@
 # 11. Progress: what is done and what is left
 
-**As of 25 December 2026, HisaabSaathi 0.12.0 is released (called EvenUp before).** Update this page whenever a step is finished. The plan behind it is in the [roadmap](06-roadmap.md) and the [groups plan](10-groups-plan.md).
+**As of 25 December 2026, HisaabSaathi 0.12.1 is released for the Play Store, and 0.12.0 is on the website (called EvenUp before).** Update this page whenever a step is finished. The plan behind it is in the [roadmap](06-roadmap.md) and the [groups plan](10-groups-plan.md).
 
 ## 11.1 At a glance
 
@@ -16,7 +16,7 @@
 | 7. Bank messages | In progress: sharing works on the phone; noticing messages by itself is built, to be tried on the phone |
 | 8. Release to your group | Started: EvenUp 0.9.2 is public on the install page; friends not yet invited |
 | 9. Barcode scanning | Not started, after version 1 |
-| 10. Play Store | Not started, optional |
+| 10. Play Store | Internal testing for the family is live since 25 December 2026; a public release is optional |
 
 ## 11.2 Done
 
@@ -70,6 +70,7 @@
 | 0.11.0 | 23 December 2026 | Borrow & Lend: money borrowed from or lent to one person, with part returns and reminders | Installed over 0.10.5 on the phone; the user confirmed the data. The tablet still to update from 0.10.2 |
 | 0.11.1 | 25 December 2026 | Limited places for sync, with places kept for invited people, and clear messages when sync is full | Installed over 0.11.0 on the phone; the user confirmed the data. The tablet still to update |
 | 0.12.0 | 25 December 2026 | New name HisaabSaathi, and a separate Play Store file that can notice bank messages | Installed over 0.11.1 on the phone; the user confirmed the data. The tablet still to update |
+| 0.12.1 | 25 December 2026 | The Play file has a higher number than the website file. Nothing new for users, so the website stays on 0.12.0 | In internal testing on the Play Store. Installed on the phone as an update of the website version; checks of data, sync and a real bank message still open |
 
 - Each release is built and signed on GitHub, then attached as `HisaabSaathi.apk` (`EvenUp.apk` before 0.12.0) to the public website repository. The steps are in the [release plan](13-release-plan.md)
 - Install page in English and Hindi: https://rhlshlt.github.io/install/ (tried on the phone, the download matched the published file)
@@ -411,9 +412,11 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] New name tried on the phone (Test HisaabSaathi, build 1094, 25 December 2026): works, data kept
 - [x] Released as 0.12.0: tag `v0.12.0` on `198bd7f`, signed (versionCode 1010), `HisaabSaathi.apk` on the website (download checked), installed over 0.11.1 on the phone, pages with the new name and `version.txt` published. `HisaabSaathi-0.12.0-play.aab` is attached to the release of this repository, but must not be uploaded: it has the same number as the website file
 - [x] Backup copy of the signing key, made by the user on 25 December 2026
-- [ ] Release 0.12.1: the Play file gets a higher number than the website file, so the Play Store can replace the website version
+- [x] Release 0.12.1: tag `v0.12.1` on `53d7387`, website file 2024 and Play file 2025, so the Play Store can replace the website version. `HisaabSaathi-0.12.1-play.aab` is the first file to upload
 - [x] Privacy policy published on 25 December 2026
-- [ ] First release uploaded (**you**), and installed from the Play Store on the phone
+- [x] First release uploaded (**you**), and installed from the Play Store on the phone. Notification access was blocked by Android at first, and allowed in the app info page ([v2/22](v2/22-play-internal-testing.md), section 5)
+- [ ] Checked on the phone after the update: data, sign-in, sync, an invitation link, a real bank message
+- [ ] A first install on a new phone. On 26 December 2026 the Play Store showed "Something went wrong on our end" there; the cause is not known, to be tried again later. Invite the rest of the family after this works
 
 ### Kept for later
 - The unfinished bill-photo work is in a git stash on this PC only (`stash@{0}`). Keep it until phase 6 is decided

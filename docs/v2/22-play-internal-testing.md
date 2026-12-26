@@ -1,6 +1,6 @@
 # Play Store: internal testing for the family
 
-**25 December 2026. Status: steps 1 to 3 are done, the Play Console is next. Nothing is uploaded to the Play Store yet.** The user decided to use internal testing, so that only invited family members get the app from the Play Store, with noticing of bank messages included.
+**25 December 2026. Status: steps 1 to 8 are done. 0.12.1 is in internal testing and installed on the owner's phone. The checks of step 9 are next.** The user decided to use internal testing, so that only invited family members get the app from the Play Store, with noticing of bank messages included.
 
 ## 1. What internal testing gives
 
@@ -67,6 +67,8 @@ The owner encrypts the key on their own PC with Google's tool and uploads it. Th
 | 10. Send the test link to the family | Owner |
 
 The names of the buttons can differ a little, because Google changes the Play Console now and then.
+
+**If Android says "Restricted setting"** when turning on notification access: this happened on the owner's phone, which had the website version before. Probably Android kept its block for apps from outside the Play Store. In the phone's settings, open the app info of HisaabSaathi, tap the three dots, then **Allow restricted settings**, and try the switch again. Do not uninstall the app for this, because that deletes the data on the phone. A first install from the Play Store should not show the block; this is not tested yet.
 
 **What testers see:** the app's page with the developer name of the account, and possibly its contact email. Family members need a Google account, and must use the one on the list in the Play Store.
 
