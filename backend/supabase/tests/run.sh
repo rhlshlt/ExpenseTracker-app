@@ -27,6 +27,16 @@ wait "$first"
 grep -q "sync_full" <<< "$second" || { echo "Two people got the last place: $second"; exit 1; }
 psql -v ON_ERROR_STOP=1 -q -c "update private.limits set accounts = 100, invited_accounts = 150; delete from auth.users;"
 
+echo "test: deleting an account that was asked for by email"
+psql -v ON_ERROR_STOP=1 -q -c "delete from public.spaces; insert into auth.users (id, email) values ('00000000-0000-4000-8000-00000000000a', 'asha@example.com'), ('00000000-0000-4000-8000-00000000000b', 'bilal@example.com'); insert into public.spaces (id, kind, created_by) select gen_random_uuid(), 'personal', id from auth.users;"
+delete_account() { sed "s/WRITE-THE-ADDRESS-HERE/$1/" ../admin/delete_account.sql | psql -v ON_ERROR_STOP=1 -q 2>&1; }
+left() { psql -qtA -c "select (select string_agg(email, ',' order by email) from auth.users) || ' ' || (select count(*) from public.spaces)"; }
+if delete_account "nobody@example.com" > /dev/null; then echo "An unknown address was accepted"; exit 1; fi
+[ "$(left)" = "asha@example.com,bilal@example.com 2" ] || { echo "An unknown address deleted something: $(left)"; exit 1; }
+delete_account " Asha@Example.com"
+[ "$(left)" = "bilal@example.com 1" ] || { echo "The wrong things were deleted: $(left)"; exit 1; }
+psql -v ON_ERROR_STOP=1 -q -c "delete from public.spaces; delete from auth.users;"
+
 # Newest first, the way they would be taken back, and then everything again.
 for file in $(ls -r ../rollback/*_down.sql); do
     echo "rollback: $(basename "$file")"

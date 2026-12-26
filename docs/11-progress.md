@@ -418,6 +418,12 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [ ] Checked on the phone after the update: data, sign-in, sync, an invitation link, a real bank message
 - [ ] A first install on a new phone. On 26 December 2026 the Play Store showed "Something went wrong on our end" there; the cause is not known, to be tried again later. Invite the rest of the family after this works
 
+### Play Store, closed testing ([v2/24](v2/24-closed-testing.md))
+- [x] Drafts written on 26 December 2026: account deletion page, store text and pictures, answers for the forms, a script for deletion requests by email
+- [ ] Server tests passed with the script, and the script tried once with a test account
+- [ ] Account deletion page and corrected privacy policy published (set the new date in the policy)
+- [ ] Forms filled in, Google Group and closed test created, sent for review (**you**)
+
 ### Kept for later
 - The unfinished bill-photo work is in a git stash on this PC only (`stash@{0}`). Keep it until phase 6 is decided
 - Personal sync in Google Drive, so the free database has room for a public app: planned, not approved ([v2/20](v2/20-drive-sync-plan.md), part B)
