@@ -40,7 +40,7 @@
     </plurals>
     <string name="pin_wait">Too many wrong tries. Wait %s.</string>
     <string name="pin_forgot">Forgot PIN?</string>
-    <string name="pin_forgot_help">If you forget the PIN, open the app with your fingerprint and set a new one in Settings. Without a fingerprint, you have to reinstall the app and restore a backup, so save one first.</string>
+    <string name="pin_forgot_help">If you forget the PIN, open the app with your fingerprint or face and set a new one in Settings. If neither is set up, you have to reinstall the app and restore a backup, so save one first.</string>
     <string name="seconds">%d s</string>
     <string name="minutes">%d min</string>
     <string name="save">Save</string>

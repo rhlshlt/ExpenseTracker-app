@@ -249,7 +249,11 @@ class FakeGroups : GroupsRepository {
     var restoredVersion: String? = null
     private val deleted = mutableListOf<SharedExpense>()
 
-    override suspend fun saveGroup(group: Group) {
+    /** How the group was when the user started editing it. */
+    var editedFrom: Group? = null
+
+    override suspend fun saveGroup(group: Group, before: Group?) {
+        editedFrom = before
         // Like a group that is only on this phone: whoever made it is its admin.
         groups.value = groups.value.filter { it.id != group.id } + group.copy(isAdmin = !group.isLeft)
     }

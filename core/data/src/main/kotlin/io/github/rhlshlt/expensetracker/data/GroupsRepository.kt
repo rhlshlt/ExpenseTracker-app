@@ -37,8 +37,13 @@ interface GroupsRepository {
     val expenses: Flow<List<SharedExpense>>
     val settlements: Flow<List<Settlement>>
 
-    /** Adds or changes a group. Members missing from the list are removed for good. */
-    suspend fun saveGroup(group: Group)
+    /**
+     * Adds or changes a group. Members missing from the list are removed.
+     *
+     * [before] is the group as the user saw it when they started editing. Only what they changed since
+     * then is saved, so that someone who joined in the meantime stays.
+     */
+    suspend fun saveGroup(group: Group, before: Group? = null)
 
     /**
      * Takes out someone who was only added by name. They stay in the history if any expense or payment
@@ -117,7 +122,7 @@ internal class RoomGroupsRepository(
         database.activities().observeGroups().map { rows -> rows.mapNotNull { it.toActivity() } }
     }
 
-    override suspend fun saveGroup(group: Group) {
+    override suspend fun saveGroup(group: Group, before: Group?) {
         val me = requireNotNull(group.me) { "The user is always a member" }
         val database = provider.get()
         database.withTransaction {
@@ -125,14 +130,14 @@ internal class RoomGroupsRepository(
             val existing = database.groups().group(group.id)
             val entity = GroupEntity(
                 id = group.id,
-                name = group.name.trim(),
-                icon = group.icon,
+                name = newest(group.name, before?.name, existing?.name).trim(),
+                icon = newest(group.icon, before?.icon, existing?.icon),
                 currency = existing?.currency ?: "INR",
-                hasFewestPayments = group.hasFewestPayments,
-                myMemberId = me.id,
+                hasFewestPayments = newest(group.hasFewestPayments, before?.hasFewestPayments, existing?.hasFewestPayments),
+                myMemberId = newest(me.id, before?.me?.id, existing?.myMemberId),
                 createdAt = existing?.createdAt ?: time,
                 updatedAt = time,
-                mode = group.mode.key,
+                mode = newest(group.mode.key, before?.mode?.key, existing?.mode),
             )
             // Only a real change is sent: changing the group itself is for admins, adding people is not.
             val unchanged = existing != null && entity.copy(updatedAt = existing.updatedAt, myMemberId = existing.myMemberId) == existing
@@ -143,25 +148,42 @@ internal class RoomGroupsRepository(
                 database.activities().save(ActivityEntity(UUID.randomUUID().toString(), group.id, group.id, action, me.id, "", time))
             }
             val known = database.groups().members(group.id).associateBy { it.id }
-            val current = group.members.mapIndexed { index, member ->
-                val before = known[member.id]
-                val after = MemberEntity(
-                    id = member.id,
-                    groupId = group.id,
-                    name = member.name.trim(),
-                    status = if (member.isActive) "active" else "removed",
+            val seen = (before?.members ?: known.values.filter { it.deletedAt == null }.map { it.toMember(entity.myMemberId) }).associateBy { it.id }
+            // Added by name when the user looked, and joined with the app since: they still have access, so they stay.
+            fun hasJoined(member: MemberEntity) = member.userId != null && seen[member.id]?.hasAccount == false
+            val current = group.members.mapIndexedNotNull { index, member ->
+                val status = if (member.isActive) "active" else "removed"
+                val latest = known[member.id]
                     // Added together, but still shown in the order they were typed.
-                    createdAt = before?.createdAt ?: (time + index),
-                    updatedAt = before?.updatedAt ?: time,
-                    userId = before?.userId,
-                    publicKey = before?.publicKey,
+                    ?: return@mapIndexedNotNull MemberEntity(member.id, group.id, member.name.trim(), status, time + index, time)
+                val old = seen[member.id]
+                val isSame = old != null && old.name == member.name && old.isActive == member.isActive
+                if (isSame || (!member.isActive && hasJoined(latest))) return@mapIndexedNotNull null
+                val after = latest.copy(
+                    name = newest(member.name, old?.name, latest.name).trim(),
+                    status = if (member.isActive == old?.isActive) latest.status else status,
+                    deletedAt = null,
                 )
                 // Nothing to send for people who stayed the same.
-                if (after == before || before == null) after else after.copy(updatedAt = time)
+                if (after == latest) null else after.copy(updatedAt = time)
             }
-            val removed = (known - current.map { it.id }.toSet()).values.map { it.copy(deletedAt = time, updatedAt = time) }
+            val staying = group.members.map { it.id }.toSet()
+            val removed = (seen.keys - staying).mapNotNull { known[it] }
+                .filter { it.deletedAt == null && !hasJoined(it) }
+                .map { database.withoutMember(it, time) }
             database.groups().saveMembers(current + removed)
         }
+    }
+
+    /** What the user chose, or what is there by now if they left it as they [seen] it. */
+    private fun <T : Any> newest(chosen: T, seen: T?, current: T?): T = if (current != null && chosen == seen) current else chosen
+
+    /** [member] after being taken out. Someone an expense or payment refers to stays in the history. */
+    private suspend fun ExpenseDatabase.withoutMember(member: MemberEntity, time: Long): MemberEntity {
+        val isUsed = groups().settlementsOf(member.groupId).any { it.fromMemberId == member.id || it.toMemberId == member.id } ||
+            groups().expensesOf(member.groupId).map { ExpenseParts.of(it.parts) }
+                .any { parts -> (parts.paid + parts.shares).any { it.member == member.id } }
+        return member.copy(status = "removed", updatedAt = time, deletedAt = if (isUsed) null else time)
     }
 
     override suspend fun removeGuest(groupId: String, memberId: String) {
@@ -170,13 +192,7 @@ internal class RoomGroupsRepository(
             val guest = database.groups().members(groupId).find { it.id == memberId } ?: return@withTransaction
             // They may have joined with the app a moment ago.
             if (guest.userId != null || guest.deletedAt != null || memberId == database.myMemberId(groupId)) return@withTransaction
-            val time = now()
-            val isUsed = database.groups().settlementsOf(groupId).any { it.fromMemberId == memberId || it.toMemberId == memberId } ||
-                database.groups().expensesOf(groupId).map { ExpenseParts.of(it.parts) }
-                    .any { parts -> (parts.paid + parts.shares).any { it.member == memberId } }
-            database.groups().saveMembers(
-                listOf(guest.copy(status = "removed", updatedAt = time, deletedAt = if (isUsed) null else time)),
-            )
+            database.groups().saveMembers(listOf(database.withoutMember(guest, now())))
         }
     }
 
@@ -465,12 +481,14 @@ internal val GroupMode.key: String
         GroupMode.Tracking -> GroupEntity.TRACKING
     }
 
+private fun MemberEntity.toMember(myMemberId: String) =
+    Member(id, name, isMe = id == myMemberId, isActive = status == "active", hasAccount = userId != null)
+
 private fun GroupEntity.toGroup(members: List<MemberEntity>, isLeft: Boolean, isAdmin: Boolean) = Group(
     id = id,
     name = name,
     icon = icon,
-    members = members.map { Member(it.id, it.name, it.id == myMemberId, it.status == "active", hasAccount = it.userId != null) }
-        .sortedByDescending { it.isMe },
+    members = members.map { it.toMember(myMemberId) }.sortedByDescending { it.isMe },
     hasFewestPayments = hasFewestPayments,
     isLeft = isLeft,
     mode = if (mode == GroupEntity.TRACKING) GroupMode.Tracking else GroupMode.Split,

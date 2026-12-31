@@ -777,6 +777,24 @@ class GroupScreensTest {
         assertTrue(groups.groups.value.first { it.id == "goa" }.members.any { it.name == "Dev" })
     }
 
+    @Test
+    fun `saving a group says how it was when editing started`() {
+        runBlocking { groups.addExamples() }
+        val opened = groups.groups.value.first { it.id == "goa" }
+        start()
+        button("Goa trip").performClick()
+        compose.onNodeWithContentDescription("Edit group").performClick()
+        compose.waitForIdle()
+        // Dev joins while the page is open.
+        groups.groups.value = groups.groups.value.map {
+            if (it.id == "goa") it.copy(members = it.members + Member("d", "Dev", hasAccount = true)) else it
+        }
+        button("Save").performClick()
+        compose.waitForIdle()
+
+        assertEquals(opened, groups.editedFrom)
+    }
+
     private fun start() {
         compose.setContent { ExpenseTheme { ExpenseApp(openLock(), null) } }
         button("Groups").performClick()

@@ -424,6 +424,18 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] Build and tests passed on GitHub (build 103), and tried on the phone in the test app on 31 December 2026: works
 - [x] Released as 0.13.0: tag `v0.13.0` on `750e728`, website file 2026 and Play file 2027, public download checked, `version.txt` published
 
+### Invitations and editing a group
+
+Written after 0.13.0, on 31 December 2026.
+
+- [x] Written: server update `0013` (an invitation always needs its secret), with server tests and line 10 in the live check. It changes no data, and links that were already sent keep working. It has no undo file on purpose
+- [x] Written: saving a group only saves what the user changed. Someone who joined, or a change from another phone, while the page was open stays
+- [x] Written: the help under "Forgot PIN?" also mentions the face
+- [x] `0013` run on Supabase on 31 December 2026
+- [ ] Live check run again after `0013`: all 10 OK
+- [ ] Build, device tests and server tests passed on GitHub, and tried on the phone
+- [ ] Released
+
 ### Play Store, closed testing ([v2/24](v2/24-closed-testing.md))
 - [x] Drafts written on 26 December 2026: account deletion page, store text and pictures, answers for the forms, a script for deletion requests by email
 - [x] Server tests passed with the script
