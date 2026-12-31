@@ -403,7 +403,7 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [x] Written: server update `0012` (100 accounts, 150 with invited people, 10 MB each, no new accounts above 350 MB), messages in the app, daily check on GitHub
 - [x] Checks pass on GitHub (pull request 40, main build 88), and the daily check answers "There is room"
 - [x] `0012` run on Supabase on 25 December 2026; seen from outside: the new functions answer, and people who are not signed in are refused
-- [ ] Live check run again after `0012`: all 9 OK
+- [x] Live check run again after `0012`: covered by the check after `0013`, all 10 OK
 - [x] Tried on the phone (test app build 1088, 25 December 2026): sync works
 - [x] Released as 0.11.1: tag `v0.11.1` on `251bd11`, signed (versionCode 1008), `EvenUp.apk` on the website (download checked), installed over 0.11.0 on the phone, `version.txt` published
 
@@ -432,8 +432,8 @@ Written after 0.13.0, on 31 December 2026.
 - [x] Written: saving a group only saves what the user changed. Someone who joined, or a change from another phone, while the page was open stays
 - [x] Written: the help under "Forgot PIN?" also mentions the face
 - [x] `0013` run on Supabase on 31 December 2026
-- [ ] Live check run again after `0013`: all 10 OK
-- [ ] Build, device tests and server tests passed on GitHub, and tried on the phone
+- [x] Live check run again after `0013` on 31 December 2026: all 10 OK
+- [x] Build (108), device tests and server tests passed on GitHub, and tried in the test app on 31 December 2026: works
 - [ ] Released
 
 ### Play Store, closed testing ([v2/24](v2/24-closed-testing.md))
