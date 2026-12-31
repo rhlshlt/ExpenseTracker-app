@@ -1,6 +1,6 @@
 # 11. Progress: what is done and what is left
 
-**As of 31 December 2026, HisaabSaathi 0.13.0 is on the Play Store (internal testing) and on the website (called EvenUp before).** Update this page whenever a step is finished. The plan behind it is in the [roadmap](06-roadmap.md) and the [groups plan](10-groups-plan.md).
+**As of 31 December 2026, HisaabSaathi 0.13.1 is on the Play Store (internal testing) and on the website (called EvenUp before).** Update this page whenever a step is finished. The plan behind it is in the [roadmap](06-roadmap.md) and the [groups plan](10-groups-plan.md).
 
 ## 11.1 At a glance
 
@@ -72,6 +72,7 @@
 | 0.12.0 | 25 December 2026 | New name HisaabSaathi, and a separate Play Store file that can notice bank messages | Installed over 0.11.1 on the phone; the user confirmed the data. The tablet still to update |
 | 0.12.1 | 25 December 2026 | The Play file has a higher number than the website file. Nothing new for users, so the website stays on 0.12.0 | In internal testing on the Play Store. Installed on the phone as an update of the website version; checks of data, sync and a real bank message still open |
 | 0.13.0 | 31 December 2026 | App lock can use the phone's own lock: fingerprint, face, PIN, pattern or password | Updated from the Play Store on the phone; the user confirmed the data. The website file passed the checks on GitHub, but is not yet tried on a device. The tablet still to update |
+| 0.13.1 | 31 December 2026 | Editing a group keeps people who join meanwhile, help for a forgotten PIN mentions the face. Server update `0013` | Updated from the Play Store on the phone; the user confirmed the data. The website file passed the checks on GitHub, but is not yet tried on a device. The tablet still to update |
 
 - Each release is built and signed on GitHub, then attached as `HisaabSaathi.apk` (`EvenUp.apk` before 0.12.0) to the public website repository. The steps are in the [release plan](13-release-plan.md)
 - Install page in English and Hindi: https://rhlshlt.github.io/install/ (tried on the phone, the download matched the published file)
@@ -434,7 +435,7 @@ Written after 0.13.0, on 31 December 2026.
 - [x] `0013` run on Supabase on 31 December 2026
 - [x] Live check run again after `0013` on 31 December 2026: all 10 OK
 - [x] Build (108), device tests and server tests passed on GitHub, and tried in the test app on 31 December 2026: works
-- [ ] Released
+- [x] Released as 0.13.1: tag `v0.13.1` on `160a1a7`, website file 2028 and Play file 2029, public download checked, `version.txt` published
 
 ### Play Store, closed testing ([v2/24](v2/24-closed-testing.md))
 - [x] Drafts written on 26 December 2026: account deletion page, store text and pictures, answers for the forms, a script for deletion requests by email
