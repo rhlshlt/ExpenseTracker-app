@@ -40,7 +40,7 @@
     </plurals>
     <string name="pin_wait">कई बार गलत पिन डाला गया। %s रुकें।</string>
     <string name="pin_forgot">पिन भूल गए?</string>
-    <string name="pin_forgot_help">पिन भूलने पर फ़िंगरप्रिंट से ऐप खोलें और सेटिंग में नया पिन बनाएँ। फ़िंगरप्रिंट न हो तो ऐप दोबारा इंस्टॉल करके बैकअप वापस लाना होगा, इसलिए पहले बैकअप सेव कर लें।</string>
+    <string name="pin_forgot_help">पिन भूलने पर फ़िंगरप्रिंट या चेहरे से ऐप खोलें और सेटिंग में नया पिन बनाएँ। दोनों में से कुछ भी सेट न हो तो ऐप दोबारा इंस्टॉल करके बैकअप वापस लाना होगा, इसलिए पहले बैकअप सेव कर लें।</string>
     <string name="seconds">%d से॰</string>
     <string name="minutes">%d मिनट</string>
     <string name="save">सेव करें</string>

@@ -283,4 +283,48 @@ class GroupsRepositoryTest {
 
         assertEquals(changed.copy(isAdmin = true), groups.groups.first().single())
     }
+
+    @Test
+    fun `what changed while the user was editing the group stays`() = runBlocking {
+        val before = groups.groups.first().single()
+        // Meanwhile Dev joins with the app, Bilal's name is corrected, and another admin picks a new icon.
+        val bilal = database.groups().members("goa").first { it.id == "b" }
+        database.groups().saveMembers(
+            listOf(bilal.copy(name = "Bilal K"), MemberEntity("d", "goa", "Dev", "active", 5_000, 5_000, userId = "dev")),
+        )
+        database.groups().saveGroup(checkNotNull(database.groups().group("goa")).copy(icon = "food"))
+
+        groups.saveGroup(before.copy(name = "Goa 2026", members = before.members.filter { it.id != "c" } + Member("e", "Esha")), before)
+
+        val after = groups.groups.first().single()
+        assertEquals("Goa 2026", after.name)
+        assertEquals("food", after.icon)
+        assertEquals(setOf("", "Bilal K", "Dev", "Esha"), after.members.filter { it.isActive }.map { it.name }.toSet())
+        assertTrue("Dev still has the app", after.members.first { it.id == "d" }.hasAccount)
+        assertEquals("nothing to send for Dev", 5_000L, database.groups().members("goa").first { it.id == "d" }.updatedAt)
+    }
+
+    @Test
+    fun `someone taken out just after they joined with the app stays, because they still have access`() = runBlocking {
+        val before = groups.groups.first().single()
+        val joined = database.groups().members("goa").filter { it.id != "me" }.map { it.copy(userId = "user-${it.id}") }
+        database.groups().saveMembers(joined)
+
+        // One is gone from the list, and the other only marked as removed.
+        val members = before.members.filter { it.id != "b" }.map { if (it.id == "c") it.copy(isActive = false) else it }
+        groups.saveGroup(before.copy(members = members), before)
+
+        val after = groups.groups.first().single().members
+        assertEquals(setOf("me", "b", "c"), after.filter { it.isActive }.map { it.id }.toSet())
+    }
+
+    @Test
+    fun `someone taken out just after an expense was added for them stays in the history`() = runBlocking {
+        val before = groups.groups.first().single()
+        groups.saveExpense(dinner, "bank")
+
+        groups.saveGroup(before.copy(members = before.members.filter { it.id != "c" }), before)
+
+        assertEquals(false, groups.groups.first().single().members.first { it.id == "c" }.isActive)
+    }
 }

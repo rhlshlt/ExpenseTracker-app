@@ -49,7 +49,7 @@ for file in ../migrations/*.sql; do
 done
 echo "check: the one for the real server"
 psql -v ON_ERROR_STOP=1 -f ../checks/live_check.sql | tee check.txt
-[ "$(grep -c ' OK ' check.txt)" -eq 9 ] || { echo "The check found a problem"; exit 1; }
+[ "$(grep -c ' OK ' check.txt)" -eq 10 ] || { echo "The check found a problem"; exit 1; }
 rm check.txt
 psql -v ON_ERROR_STOP=1 -f ../checks/usage.sql
 echo "All server tests passed"

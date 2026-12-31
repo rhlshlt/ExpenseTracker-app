@@ -35,6 +35,9 @@ begin
     perform expect('a wrong token', attempt('authenticated', bilal, format(peek, invite, repeat('ac', 32))), 'invite_not_valid');
     perform expect('an invitation that does not exist', attempt('authenticated', bilal, format(peek, gen_random_uuid(), token)), 'invite_not_valid');
     perform expect('joining with a wrong token', attempt('authenticated', bilal, format(accept, invite, repeat('ac', 32))), 'invite_not_valid');
+    perform expect('looking without a token', attempt('authenticated', bilal, format('select * from public.peek_invite(%L, null)', invite)), 'invite_not_valid');
+    perform expect('joining without a token', attempt('authenticated', bilal, format('select * from public.accept_invite(%L, null)', invite)), 'invite_not_valid');
+    if exists (select 1 from public.space_members where user_id = bilal) then raise exception 'joined without the right token'; end if;
     perform expect('saving a key before joining', attempt('authenticated', bilal, format(save, trip, repeat('22', 40))), 'not_a_member');
 
     -- Joining

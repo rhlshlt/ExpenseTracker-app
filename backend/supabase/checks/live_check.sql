@@ -41,5 +41,8 @@ with tables as (
     union all select 9, 'Accounts and their space are limited',
         (select '0012_limits.sql was not run' where not exists (select 1 from functions where proname = 'has_place')
             or not exists (select 1 from functions where proname = 'push_records' and prosrc like '%account_bytes%'))
+    union all select 10, 'Invitations always need their secret',
+        (select '0013_invite_check.sql was not run' where (select count(*) from functions
+            where proname in ('peek_invite', 'accept_invite') and prosrc like '%token_hash is distinct from sha256(p_token)%') <> 2)
 )
 select nr, case when problems is null then 'OK' else 'PROBLEM' end as result, what, problems from checks order by nr;

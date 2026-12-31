@@ -262,6 +262,7 @@ class GroupEditorViewModel(
                     hasFewestPayments = state.hasFewestPayments,
                     mode = mode,
                 ),
+                before = ledger?.group,
             )
             mutableState.update { it.copy(outcome = GroupEditorState.Outcome.Saved(id)) }
         }
