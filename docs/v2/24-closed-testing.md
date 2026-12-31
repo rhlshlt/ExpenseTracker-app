@@ -1,6 +1,6 @@
 # Play Store: closed testing for friends
 
-**26 December 2026. Status: drafts. Nothing here is published or sent to Google yet.** The user decided to prepare closed testing, because friends can then join through a Google Group without giving their email address first. Family members stay in [internal testing](22-play-internal-testing.md).
+**26 December 2026. Status: the account deletion page and the corrected privacy policy are published. Nothing is sent to Google yet.** The user decided to prepare closed testing, because friends can then join through a Google Group without giving their email address first. Family members stay in [internal testing](22-play-internal-testing.md).
 
 ## 1. Before sending it to Google
 
@@ -8,7 +8,7 @@
 |---|---|
 | 1. A first install from the Play Store works on a new phone | Owner |
 | 2. A real bank payment is noticed, and data and sync are fine after the update | Owner |
-| 3. Approve and publish the [account deletion page](../../website/delete-account/index.html) and the corrected privacy policy | Owner approves, Claude publishes |
+| 3. Publish the [account deletion page](../../website/delete-account/index.html) and the corrected privacy policy | Claude. Done on 26 December 2026 |
 | 4. Make a separate Google account for Google's reviewers (section 5) | Owner |
 | 5. Lower the open places for sync (section 6) | Owner, in Supabase |
 | 6. Create the Google Group (section 7) | Owner |

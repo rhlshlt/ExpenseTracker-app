@@ -418,11 +418,16 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 - [ ] Checked on the phone after the update: data, sign-in, sync, an invitation link, a real bank message
 - [ ] A first install on a new phone. On 26 December 2026 the Play Store showed "Something went wrong on our end" there; the cause is not known, to be tried again later. Invite the rest of the family after this works
 
+### App lock with the phone's own lock
+- [x] Written on 31 December 2026: App lock can use whatever opens the phone (fingerprint, face, PIN, pattern or password) without a separate app PIN. The separate PIN stays, and people who use it are not switched
+- [ ] Build and tests passed on GitHub, and tried on the phone in the test app
+- [ ] Released
+
 ### Play Store, closed testing ([v2/24](v2/24-closed-testing.md))
 - [x] Drafts written on 26 December 2026: account deletion page, store text and pictures, answers for the forms, a script for deletion requests by email
 - [x] Server tests passed with the script
 - [ ] The script tried once with a test account
-- [ ] Account deletion page and corrected privacy policy published (set the new date in the policy)
+- [x] Account deletion page and corrected privacy policy published on 26 December 2026 (live pages checked)
 - [ ] Forms filled in, Google Group and closed test created, sent for review (**you**)
 
 ### Kept for later

@@ -280,13 +280,18 @@ private enum class Tab(val key: NavKey, @param:StringRes val label: Int, @param:
 }
 
 @Composable
-fun ExpenseApp(lock: AppLock, askFingerprint: AskFingerprint?, viewModel: AppViewModel = koinViewModel()) {
+fun ExpenseApp(
+    lock: AppLock,
+    askFingerprint: AskFingerprint?,
+    askPhoneLock: AskFingerprint? = null,
+    viewModel: AppViewModel = koinViewModel(),
+) {
     val isLocked by lock.isLocked.collectAsStateWithLifecycle()
     val storage by viewModel.storage.collectAsStateWithLifecycle()
     Surface {
         when (storage) {
             null -> Unit // the splash screen is still showing
-            StorageStatus.Ready -> MainScreens(viewModel, lock, isLocked, askFingerprint)
+            StorageStatus.Ready -> MainScreens(viewModel, lock, isLocked, askFingerprint, askPhoneLock)
             StorageStatus.KeyLost -> EmptyState(
                 icon = UiR.drawable.ic_warning,
                 title = stringResource(R.string.storage_lost_title),
@@ -303,6 +308,7 @@ private fun MainScreens(
     lock: AppLock,
     isLocked: Boolean,
     askFingerprint: AskFingerprint?,
+    askPhoneLock: AskFingerprint?,
 ) {
     val backStack = rememberNavBackStack(HomeKey)
     // So that the form for a new entry opens without reading every earlier entry first.
@@ -596,7 +602,7 @@ private fun MainScreens(
                 )
             }
             entry<AccountKey> { AccountScreen(onClose = backStack::close) }
-            entry<LockKey> { LockSettingsScreen(lock, askFingerprint, onClose = backStack::close) }
+            entry<LockKey> { LockSettingsScreen(lock, askFingerprint, onClose = backStack::close, askPhoneLock = askPhoneLock) }
             entry<ThemeKey> { ThemeScreen(koinInject(), onClose = backStack::close) }
             entry<ExportKey> { ExportScreen(onClose = backStack::close) }
             entry<BackupKey> {
@@ -620,7 +626,7 @@ private fun MainScreens(
 
     // The screens are removed and not just covered: menus and dialogs would float above a cover.
     if (isLocked) {
-        LockScreen(lock, askFingerprint)
+        LockScreen(lock, askFingerprint, askPhoneLock)
         return
     }
     Scaffold(

@@ -235,7 +235,7 @@
     <string name="backup_file_failed">फ़ाइल पढ़ी या सेव नहीं की जा सकी। ऐप में आपका डेटा वैसा ही है।</string>
 
     <string name="lock">ऐप लॉक</string>
-    <string name="lock_details">ऐप को पिन या फ़िंगरप्रिंट से खोलें</string>
+    <string name="lock_details">ऐप को फ़ोन के लॉक या पिन से खोलें</string>
 
     <string name="account">अकाउंट</string>
     <string name="account_details">समूह और सिंक के लिए Google से साइन इन करें</string>

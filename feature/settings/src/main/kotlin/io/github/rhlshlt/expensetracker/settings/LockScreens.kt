@@ -1,7 +1,12 @@
 package io.github.rhlshlt.expensetracker.settings
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -56,13 +62,20 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import io.github.rhlshlt.expensetracker.ui.R as UiR
 
-/** Asks Android for a fingerprint or face. Calls back only after it was recognised. */
+/** Asks Android for a fingerprint or face, or for the phone's lock. Calls back only after it was recognised. */
 typealias AskFingerprint = (onSuccess: () -> Unit) -> Unit
 
-/** Covers everything while the app is locked. [askFingerprint] is null if the phone has none set up. */
+/**
+ * Covers everything while the app is locked. [askFingerprint] is null if the phone has none set up, and
+ * [askPhoneLock] if the phone itself has no lock.
+ */
 @Composable
-fun LockScreen(lock: AppLock, askFingerprint: AskFingerprint?) {
+fun LockScreen(lock: AppLock, askFingerprint: AskFingerprint?, askPhoneLock: AskFingerprint? = null) {
     val settings by lock.settings.collectAsStateWithLifecycle()
+    if (settings.kind == LockKind.Phone) {
+        PhoneLockPrompt(lock, askPhoneLock)
+        return
+    }
     val ask = askFingerprint.takeIf { settings.useFingerprint }
     LaunchedEffect(ask != null) { ask?.invoke(lock::unlockWithFingerprint) }
 
@@ -73,6 +86,53 @@ fun LockScreen(lock: AppLock, askFingerprint: AskFingerprint?) {
         onCorrect = {},
         onFingerprint = ask?.let { { it(lock::unlockWithFingerprint) } },
     )
+}
+
+@Composable
+private fun PhoneLockPrompt(lock: AppLock, ask: AskFingerprint?) {
+    LaunchedEffect(ask != null) { ask?.invoke(lock::unlockWithFingerprint) }
+    LockPage(stringResource(R.string.lock_phone_title)) {
+        if (ask != null) {
+            Button(onClick = { ask(lock::unlockWithFingerprint) }) { Text(stringResource(R.string.lock_phone_open)) }
+        } else {
+            // Stays closed: a phone without a lock cannot tell who is holding it.
+            val context = LocalContext.current
+            Text(stringResource(R.string.lock_phone_gone), textAlign = TextAlign.Center)
+            Button(onClick = context::openSecuritySettings) { Text(stringResource(R.string.lock_phone_settings)) }
+        }
+    }
+}
+
+private fun Context.openSecuritySettings() {
+    try {
+        startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS))
+    } catch (_: ActivityNotFoundException) {
+        startActivity(Intent(Settings.ACTION_SETTINGS))
+    }
+}
+
+@Composable
+private fun LockPage(title: String, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .safeDrawingPadding()
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Icon(
+            painter = painterResource(UiR.drawable.ic_lock),
+            contentDescription = null,
+            modifier = Modifier
+                .padding(top = 48.dp)
+                .size(48.dp),
+            tint = MaterialTheme.colorScheme.primary,
+        )
+        Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+        content()
+    }
 }
 
 @Composable
@@ -102,24 +162,7 @@ private fun PinPrompt(
     // With a fingerprint, Android's own window comes first and the keyboard would only get in the way.
     LaunchedEffect(Unit) { if (onFingerprint == null) focus.requestFocus() }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .safeDrawingPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Icon(
-            painter = painterResource(UiR.drawable.ic_lock),
-            contentDescription = null,
-            modifier = Modifier
-                .padding(top = 48.dp)
-                .size(48.dp),
-            tint = MaterialTheme.colorScheme.primary,
-        )
-        Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+    LockPage(title) {
         PinField(
             label = stringResource(R.string.pin),
             value = pin,
@@ -195,10 +238,15 @@ private fun PinField(
     )
 }
 
-private enum class Change { NewPin, TurnOff }
+private enum class Change { NewPin, PhoneLock, TurnOff }
 
 @Composable
-fun LockSettingsScreen(lock: AppLock, askFingerprint: AskFingerprint?, onClose: () -> Unit) {
+fun LockSettingsScreen(
+    lock: AppLock,
+    askFingerprint: AskFingerprint?,
+    onClose: () -> Unit,
+    askPhoneLock: AskFingerprint? = null,
+) {
     val settings by lock.settings.collectAsStateWithLifecycle()
     var change by remember { mutableStateOf<Change?>(null) }
     var isConfirmed by remember { mutableStateOf(false) }
@@ -213,14 +261,28 @@ fun LockSettingsScreen(lock: AppLock, askFingerprint: AskFingerprint?, onClose: 
         val wanted = change
         when {
             !settings.isOn -> {
-                Text(stringResource(R.string.lock_intro), Modifier.padding(bottom = 12.dp))
+                Text(stringResource(R.string.lock_intro))
+                Section(stringResource(R.string.lock_phone))
+                Text(stringResource(R.string.lock_phone_intro), Modifier.padding(bottom = 12.dp))
+                if (askPhoneLock != null) {
+                    // Asked once first, so that nobody turns on a lock they cannot open.
+                    Button(onClick = { askPhoneLock(lock::usePhoneLock) }, Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.lock_phone_use))
+                    }
+                } else {
+                    Text(stringResource(R.string.lock_phone_missing), color = MaterialTheme.colorScheme.primary)
+                }
+                Section(stringResource(R.string.lock_own_pin))
+                Text(stringResource(R.string.lock_own_pin_intro), Modifier.padding(bottom = 12.dp))
                 NewPinForm(stringResource(R.string.lock_turn_on)) { pin -> scope.launch { lock.setPin(pin) } }
             }
             wanted == null -> LockOptions(
                 settings = settings,
                 hasFingerprint = askFingerprint != null,
+                hasPhoneLock = askPhoneLock != null,
                 lock = lock,
                 onChangePin = { change = Change.NewPin },
+                onUsePhoneLock = { change = Change.PhoneLock },
                 onTurnOff = { change = Change.TurnOff },
             )
             // Someone holding an unlocked phone must not be able to change the lock.
@@ -234,7 +296,15 @@ fun LockSettingsScreen(lock: AppLock, askFingerprint: AskFingerprint?, onClose: 
                     }
                 }
                 val ask = askFingerprint.takeIf { settings.useFingerprint }
-                PinConfirmation(lock, onConfirmed, ask?.let { { it(onConfirmed) } })
+                if (settings.kind == LockKind.Phone) {
+                    PhoneConfirmation(askPhoneLock, onConfirmed)
+                } else {
+                    PinConfirmation(lock, onConfirmed, ask?.let { { it(onConfirmed) } })
+                }
+            }
+            wanted == Change.PhoneLock -> PhoneConfirmation(askPhoneLock) {
+                lock.usePhoneLock()
+                finish()
             }
             else -> NewPinForm(stringResource(R.string.save)) { pin ->
                 scope.launch {
@@ -242,6 +312,26 @@ fun LockSettingsScreen(lock: AppLock, askFingerprint: AskFingerprint?, onClose: 
                     finish()
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun Section(title: String) = Text(
+    text = title,
+    modifier = Modifier
+        .padding(top = 24.dp, bottom = 4.dp)
+        .semantics { heading() },
+    style = MaterialTheme.typography.titleMedium,
+)
+
+@Composable
+private fun PhoneConfirmation(ask: AskFingerprint?, onConfirmed: () -> Unit) {
+    LaunchedEffect(ask != null) { ask?.invoke(onConfirmed) }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(stringResource(if (ask != null) R.string.lock_confirm else R.string.lock_phone_gone))
+        if (ask != null) {
+            Button(onClick = { ask(onConfirmed) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.lock_phone_use)) }
         }
     }
 }
@@ -309,12 +399,16 @@ private fun NewPinForm(action: String, onSave: (String) -> Unit) {
 private fun LockOptions(
     settings: LockSettings,
     hasFingerprint: Boolean,
+    hasPhoneLock: Boolean,
     lock: AppLock,
     onChangePin: () -> Unit,
+    onUsePhoneLock: () -> Unit,
     onTurnOff: () -> Unit,
 ) {
     Text(stringResource(R.string.lock_is_on), style = MaterialTheme.typography.titleMedium)
-    if (hasFingerprint) {
+    val isPhone = settings.kind == LockKind.Phone
+    if (isPhone) Text(stringResource(R.string.lock_phone_is_on))
+    if (hasFingerprint && !isPhone) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -347,7 +441,12 @@ private fun LockOptions(
         }
     }
     OutlinedButton(onClick = onChangePin, Modifier.fillMaxWidth().padding(top = 16.dp)) {
-        Text(stringResource(R.string.pin_change))
+        Text(stringResource(if (isPhone) R.string.lock_pin_instead else R.string.pin_change))
+    }
+    if (hasPhoneLock && !isPhone) {
+        OutlinedButton(onClick = onUsePhoneLock, Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.lock_phone_instead))
+        }
     }
     TextButton(onClick = onTurnOff, Modifier.fillMaxWidth()) { Text(stringResource(R.string.lock_turn_off)) }
 }

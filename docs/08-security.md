@@ -34,7 +34,9 @@ Level = how serious it would be, taking both likelihood and harm into account, *
 
 | Threat | Level | Protection |
 |---|---|---|
-| Thief opens the app | High | Biometric or PIN lock after 1 minute away (adjustable) |
+| Thief opens the app | High | App lock after 1 minute away (adjustable): the phone's own lock (fingerprint, face, PIN, pattern or password), or a separate app PIN with fingerprint or face |
+| Family or friends who know the phone's PIN | Medium | With the phone's lock they can open the app too, and the setting says so. The separate app PIN keeps them out, unless their fingerprint or face is on the phone |
+| The phone's lock is removed while the app uses it | Low | The app stays closed until the phone has a lock again. No data is lost |
 | Thief copies the database file | High | AES-256 through SQLCipher; key locked by Android Keystore |
 | Guessing the PIN | Medium | 6 digits; waiting time grows after 5 wrong tries; biometric or Google sign-in to reset |
 | Modified (rooted) phone | Medium | Warning only. A rooted phone cannot be fully protected, and blocking it would be false comfort. |

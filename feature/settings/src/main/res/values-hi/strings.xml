@@ -2,7 +2,7 @@
 <resources>
     <string name="lock">ऐप लॉक</string>
     <string name="lock_title">अपना पिन डालें</string>
-    <string name="lock_intro">लॉक चालू होने पर ऐप खुलते समय पिन या फ़िंगरप्रिंट माँगता है।</string>
+    <string name="lock_intro">लॉक चालू होने पर ऐप खुलते समय पूछता है कि आप कौन हैं। चुनें कि ऐप कैसे खुले।</string>
     <string name="lock_turn_on">चालू करें</string>
     <string name="lock_turn_off">बंद करें</string>
     <string name="lock_is_on">लॉक चालू है</string>
@@ -11,7 +11,20 @@
     <string name="lock_delay_none">तुरंत</string>
     <string name="lock_delay_one_minute">1 मिनट बाद</string>
     <string name="lock_delay_five_minutes">5 मिनट बाद</string>
-    <string name="use_fingerprint">फ़िंगरप्रिंट इस्तेमाल करें</string>
+    <string name="lock_phone">फ़ोन का लॉक</string>
+    <string name="lock_phone_intro">जिससे आपका फ़ोन खुलता है, उसी से ऐप खोलें: फ़िंगरप्रिंट, चेहरा, पिन, पैटर्न या पासवर्ड। कुछ नया याद नहीं रखना है। जो आपका फ़ोन इस तरह खोल सकता है, वह ऐप भी खोल सकता है।</string>
+    <string name="lock_phone_use">फ़ोन का लॉक इस्तेमाल करें</string>
+    <string name="lock_phone_missing">आपके फ़ोन में अभी स्क्रीन लॉक नहीं है। फ़ोन की सेटिंग में लॉक लगाएँ, फिर यहाँ वापस आएँ।</string>
+    <string name="lock_phone_is_on">ऐप आपके फ़ोन के फ़िंगरप्रिंट, चेहरे, पिन, पैटर्न या पासवर्ड से खुलता है।</string>
+    <string name="lock_phone_instead">इसकी जगह फ़ोन का लॉक रखें</string>
+    <string name="lock_phone_title">ऐप लॉक है</string>
+    <string name="lock_phone_open">खोलें</string>
+    <string name="lock_phone_gone">आपके फ़ोन में अब स्क्रीन लॉक नहीं है। आगे बढ़ने के लिए फ़ोन की सेटिंग में लॉक लगाएँ। आपका डेटा सुरक्षित है।</string>
+    <string name="lock_phone_settings">फ़ोन की सेटिंग खोलें</string>
+    <string name="lock_own_pin">इस ऐप के लिए अलग पिन</string>
+    <string name="lock_own_pin_intro">अगर और लोग भी आपका फ़ोन खोल सकते हैं, तो यह बेहतर है। इसके साथ फ़िंगरप्रिंट या चेहरा भी इस्तेमाल कर सकते हैं।</string>
+    <string name="lock_pin_instead">इसकी जगह अलग पिन रखें</string>
+    <string name="use_fingerprint">फ़िंगरप्रिंट या चेहरा इस्तेमाल करें</string>
     <string name="pin">पिन</string>
     <string name="pin_current">मौजूदा पिन</string>
     <string name="pin_new">नया पिन</string>

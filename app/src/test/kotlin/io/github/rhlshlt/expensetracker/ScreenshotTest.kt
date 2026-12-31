@@ -383,13 +383,25 @@ class ScreenshotTest {
     }
 
     @Test
-    fun lockSettingsOff() = capture("lock-off") { LockSettingsScreen(openLock(), {}, {}) }
+    fun lockSettingsOff() = capture("lock-off", qualifiers = "+w411dp-h1100dp") { LockSettingsScreen(openLock(), {}, {}, {}) }
+
+    @Test
+    fun lockScreenPhone() {
+        val lock = openLock().apply { usePhoneLock() }
+        capture("lock-phone") { LockScreen(lock, {}, {}) }
+    }
+
+    @Test
+    fun lockSettingsPhoneHindi() {
+        val lock = openLock().apply { usePhoneLock() }
+        capture("lock-on-phone-hindi", qualifiers = "+hi") { LockSettingsScreen(lock, {}, {}, {}) }
+    }
 
     @Test
     fun lockSettingsOnHindiDark() {
         val lock = openLock()
         runBlocking { lock.setPin("402817") }
-        capture("lock-on-hindi-dark", qualifiers = "+hi-night") { LockSettingsScreen(lock, {}, {}) }
+        capture("lock-on-hindi-dark", qualifiers = "+hi-night") { LockSettingsScreen(lock, {}, {}, {}) }
     }
 
     private fun capture(

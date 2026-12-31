@@ -26,8 +26,18 @@ enum class LockDelay(val duration: Duration, internal val label: Int) {
     FiveMinutes(Duration.ofMinutes(5), R.string.lock_delay_five_minutes),
 }
 
+/** What opens the app. */
+enum class LockKind {
+    /** A PIN only for this app, and a fingerprint or face if wanted. */
+    Pin,
+
+    /** Whatever opens the phone: fingerprint, face, PIN, pattern or password. The app stores nothing for it. */
+    Phone,
+}
+
 data class LockSettings(
     val isOn: Boolean = false,
+    val kind: LockKind = LockKind.Pin,
     val useFingerprint: Boolean = true,
     val delay: LockDelay = LockDelay.OneMinute,
 )
@@ -54,7 +64,8 @@ class AppLock(
 ) {
     private val mutableSettings = MutableStateFlow(
         LockSettings(
-            isOn = preferences.contains(HASH),
+            isOn = preferences.contains(HASH) || preferences.getBoolean(PHONE, false),
+            kind = if (preferences.getBoolean(PHONE, false)) LockKind.Phone else LockKind.Pin,
             useFingerprint = preferences.getBoolean(FINGERPRINT, true),
             delay = LockDelay.entries.find { it.name == preferences.getString(DELAY, null) } ?: LockDelay.OneMinute,
         ),
@@ -78,9 +89,11 @@ class AppLock(
         if (settings.isOn && uptime() - since >= settings.delay.duration.toMillis()) mutableIsLocked.value = true
     }
 
-    /** Call only after Android confirmed the user's fingerprint or face. */
+    /** Call only after Android confirmed the user's fingerprint or face, or with [LockKind.Phone] the phone's lock. */
     fun unlockWithFingerprint() {
         forgetWrongTries()
+        // Android's own PIN screen can hide the app for a moment. That must not lock it again.
+        hiddenAt = null
         mutableIsLocked.value = false
     }
 
@@ -90,6 +103,8 @@ class AppLock(
 
     /** Checks the PIN without unlocking, for example before turning the lock off. */
     suspend fun check(pin: String): PinResult {
+        // With the phone's lock there is no PIN, so none is right.
+        if (!preferences.contains(HASH)) return PinResult.Wrong(FREE_PIN_TRIES)
         val remaining = remainingWait()
         if (remaining > Duration.ZERO) return PinResult.Wait(remaining)
 
@@ -121,13 +136,26 @@ class AppLock(
         val hash = hash(pin, salt)
         preferences.edit(commit = true) {
             putString(SALT, salt.encode()).putString(HASH, hash.encode()).remove(WRONG_TRIES).remove(LAST_TRY)
+            remove(PHONE)
         }
-        mutableSettings.update { it.copy(isOn = true) }
+        mutableSettings.update { it.copy(isOn = true, kind = LockKind.Pin) }
+    }
+
+    /** Turns the lock on with the phone's own lock, and forgets the PIN. Call only after Android confirmed the user. */
+    fun usePhoneLock() {
+        preferences.edit(commit = true) {
+            putBoolean(PHONE, true).remove(SALT).remove(HASH).remove(WRONG_TRIES).remove(LAST_TRY)
+        }
+        mutableSettings.update { it.copy(isOn = true, kind = LockKind.Phone) }
+        hiddenAt = null
+        mutableIsLocked.value = false
     }
 
     fun turnOff() {
-        preferences.edit(commit = true) { remove(SALT).remove(HASH).remove(WRONG_TRIES).remove(LAST_TRY) }
-        mutableSettings.update { it.copy(isOn = false) }
+        preferences.edit(commit = true) {
+            remove(PHONE).remove(SALT).remove(HASH).remove(WRONG_TRIES).remove(LAST_TRY)
+        }
+        mutableSettings.update { it.copy(isOn = false, kind = LockKind.Pin) }
         mutableIsLocked.value = false
     }
 
@@ -159,6 +187,7 @@ class AppLock(
         const val WRONG_TRIES = "wrong-tries"
         const val LAST_TRY = "last-try"
         const val FINGERPRINT = "fingerprint"
+        const val PHONE = "phone"
         const val DELAY = "delay"
     }
 }

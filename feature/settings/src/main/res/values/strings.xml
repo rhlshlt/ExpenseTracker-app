@@ -2,7 +2,7 @@
 <resources>
     <string name="lock">App lock</string>
     <string name="lock_title">Enter your PIN</string>
-    <string name="lock_intro">With the lock on, the app asks for a PIN or your fingerprint when it opens.</string>
+    <string name="lock_intro">With the lock on, the app asks who you are when it opens. Choose how you want to open it.</string>
     <string name="lock_turn_on">Turn on</string>
     <string name="lock_turn_off">Turn off</string>
     <string name="lock_is_on">The lock is on</string>
@@ -11,7 +11,20 @@
     <string name="lock_delay_none">Immediately</string>
     <string name="lock_delay_one_minute">After 1 minute</string>
     <string name="lock_delay_five_minutes">After 5 minutes</string>
-    <string name="use_fingerprint">Use fingerprint</string>
+    <string name="lock_phone">Phone lock</string>
+    <string name="lock_phone_intro">Use what already opens your phone: fingerprint, face, PIN, pattern or password. There is nothing new to remember. Anyone who can open your phone this way can also open the app.</string>
+    <string name="lock_phone_use">Use phone lock</string>
+    <string name="lock_phone_missing">Your phone has no screen lock yet. Set one up in the phone\'s settings, then come back.</string>
+    <string name="lock_phone_is_on">The app opens with your phone\'s fingerprint, face, PIN, pattern or password.</string>
+    <string name="lock_phone_instead">Use phone lock instead</string>
+    <string name="lock_phone_title">The app is locked</string>
+    <string name="lock_phone_open">Unlock</string>
+    <string name="lock_phone_gone">Your phone no longer has a screen lock. Set one up in the phone\'s settings to continue. Your data is safe.</string>
+    <string name="lock_phone_settings">Open phone settings</string>
+    <string name="lock_own_pin">Separate PIN for this app</string>
+    <string name="lock_own_pin_intro">Better if other people know how to open your phone. You can also use your fingerprint or face with it.</string>
+    <string name="lock_pin_instead">Use a separate PIN instead</string>
+    <string name="use_fingerprint">Use fingerprint or face</string>
     <string name="pin">PIN</string>
     <string name="pin_current">Current PIN</string>
     <string name="pin_new">New PIN</string>
