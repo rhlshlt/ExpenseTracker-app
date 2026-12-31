@@ -18,6 +18,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import io.github.rhlshlt.expensetracker.settings.AppLock
 import io.github.rhlshlt.expensetracker.settings.AskFingerprint
 import io.github.rhlshlt.expensetracker.settings.LockDelay
+import io.github.rhlshlt.expensetracker.settings.LockKind
 import io.github.rhlshlt.expensetracker.settings.PinResult
 import io.github.rhlshlt.expensetracker.ui.ExpenseTheme
 import java.time.Duration
@@ -109,7 +110,7 @@ class AppLockTest {
     @Test
     fun `a fingerprint unlocks the app`() {
         lockWithPin()
-        show(newLock()) { onSuccess -> onSuccess() }
+        show(newLock(), askFingerprint = { onSuccess -> onSuccess() })
 
         compose.onNodeWithText("See where your money goes").assertIsDisplayed()
     }
@@ -161,8 +162,118 @@ class AppLockTest {
         assertFalse(lock.settings.value.isOn)
     }
 
-    private fun show(lock: AppLock, askFingerprint: AskFingerprint? = null) =
-        compose.setContent { ExpenseTheme { ExpenseApp(lock, askFingerprint) } }
+    @Test
+    fun `the phone's lock needs no PIN and survives a restart`() {
+        val lock = lockWithPin()
+        lock.usePhoneLock()
+        assertFalse("choosing it does not lock the user out", lock.isLocked.value)
+
+        val restarted = newLock()
+        assertTrue(restarted.isLocked.value)
+        assertEquals(LockKind.Phone, restarted.settings.value.kind)
+        assertFalse("the old PIN is forgotten", preferences.contains("hash"))
+        assertTrue("and opens nothing", runBlocking { restarted.unlock(PIN) } is PinResult.Wrong)
+        assertTrue(restarted.isLocked.value)
+
+        restarted.turnOff()
+        assertFalse(newLock().isLocked.value)
+    }
+
+    @Test
+    fun `a new PIN replaces the phone's lock`() {
+        val lock = newLock().apply { usePhoneLock() }
+        runBlocking { lock.setPin(PIN) }
+        assertEquals(LockKind.Pin, newLock().settings.value.kind)
+        assertTrue(newLock().isLocked.value)
+    }
+
+    @Test
+    fun `Android's own PIN screen does not lock the app again`() {
+        val lock = newLock().apply {
+            usePhoneLock()
+            setDelay(LockDelay.Immediately)
+            onHidden()
+            onShown()
+        }
+        assertTrue(lock.isLocked.value)
+
+        lock.onHidden() // Android's PIN screen covers the app
+        lock.unlockWithFingerprint()
+        lock.onShown()
+        assertFalse(lock.isLocked.value)
+
+        lock.onHidden()
+        lock.onShown()
+        assertTrue("leaving later locks as usual", lock.isLocked.value)
+    }
+
+    @Test
+    fun `with the phone's lock the app opens only after Android confirmed`() {
+        newLock().usePhoneLock()
+        var confirm: (() -> Unit)? = null
+        show(newLock(), askPhoneLock = { confirm = it })
+
+        compose.onNodeWithText("The app is locked").assertIsDisplayed()
+        compose.onNodeWithText("See where your money goes").assertDoesNotExist()
+        compose.onNodeWithText("PIN").assertDoesNotExist()
+
+        compose.runOnUiThread { checkNotNull(confirm)() }
+        compose.onNodeWithText("See where your money goes").assertIsDisplayed()
+    }
+
+    @Test
+    fun `without a lock on the phone the app stays closed`() {
+        newLock().usePhoneLock()
+        show(newLock())
+
+        button("Open phone settings").assertIsDisplayed()
+        button("Unlock").assertDoesNotExist()
+        compose.onNodeWithText("See where your money goes").assertDoesNotExist()
+    }
+
+    @Test
+    fun `the phone's lock is turned on only after Android confirmed`() {
+        val lock = newLock()
+        var confirm: (() -> Unit)? = null
+        show(lock, askPhoneLock = { confirm = it })
+        compose.onNodeWithContentDescription("Settings").performClick()
+        button("App lock").performScrollTo().performClick()
+
+        button("Use phone lock").performScrollTo().performClick()
+        assertFalse(lock.settings.value.isOn)
+        compose.runOnUiThread { checkNotNull(confirm)() }
+        compose.onNodeWithText("The lock is on").assertIsDisplayed()
+        assertEquals(LockKind.Phone, lock.settings.value.kind)
+
+        confirm = null
+        button("Turn off").performScrollTo().performClick()
+        compose.waitForIdle()
+        assertTrue("turning it off asks first", lock.settings.value.isOn)
+        compose.runOnUiThread { checkNotNull(confirm)() }
+        compose.waitForIdle()
+        assertFalse(lock.settings.value.isOn)
+    }
+
+    @Test
+    fun `changing from a PIN to the phone's lock needs the PIN first`() {
+        val lock = lockWithPin()
+        var confirm: (() -> Unit)? = null
+        show(lock, askPhoneLock = { confirm = it })
+        compose.onNodeWithContentDescription("Settings").performClick()
+        button("App lock").performScrollTo().performClick()
+        button("Use phone lock instead").performScrollTo().performClick()
+        assertEquals("the phone is not asked yet", null, confirm)
+
+        field("Current PIN").performTextInput(PIN)
+        compose.waitUntil(10_000) { confirm != null }
+        assertEquals(LockKind.Pin, lock.settings.value.kind)
+        compose.runOnUiThread { checkNotNull(confirm)() }
+        compose.waitForIdle()
+        assertEquals(LockKind.Phone, lock.settings.value.kind)
+    }
+
+    private fun show(lock: AppLock, askFingerprint: AskFingerprint? = null, askPhoneLock: AskFingerprint? = null) =
+        compose.setContent { ExpenseTheme { ExpenseApp(lock, askFingerprint, askPhoneLock) } }
 
     /** Checking a PIN is slow on purpose and happens on another thread. */
     private fun waitForText(text: String) = compose.waitUntil(10_000) {

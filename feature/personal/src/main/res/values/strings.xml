@@ -235,7 +235,7 @@
     <string name="backup_file_failed">The file could not be read or saved. Your data in the app is unchanged.</string>
 
     <string name="lock">App lock</string>
-    <string name="lock_details">Open the app with a PIN or fingerprint</string>
+    <string name="lock_details">Open the app with your phone\'s lock or a PIN</string>
 
     <string name="account">Account</string>
     <string name="account_details">Sign in with Google for groups and sync</string>

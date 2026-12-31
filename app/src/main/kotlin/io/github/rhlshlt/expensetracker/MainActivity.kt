@@ -10,9 +10,12 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
+import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import androidx.biometric.BiometricPrompt
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.fragment.app.FragmentActivity
@@ -35,6 +38,10 @@ class MainActivity : FragmentActivity() {
     private val lock: AppLock by inject()
     private val look: ThemeSettings by inject()
 
+    // Looked up each time the app is shown, because the user may have changed the phone's settings meanwhile.
+    private var fingerprint by mutableStateOf<AskFingerprint?>(null)
+    private var phoneLock by mutableStateOf<AskFingerprint?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen().setKeepOnScreenCondition { viewModel.storage.value == null }
         enableEdgeToEdge()
@@ -46,7 +53,7 @@ class MainActivity : FragmentActivity() {
             val choice by look.choice.collectAsStateWithLifecycle()
             val isDark = choice.mode.isDark()
             LaunchedEffect(isDark) { showBarsFor(isDark) }
-            ExpenseTheme(choice) { ExpenseApp(lock, fingerprint(), viewModel) }
+            ExpenseTheme(choice) { ExpenseApp(lock, fingerprint, phoneLock, viewModel) }
         }
     }
 
@@ -59,6 +66,8 @@ class MainActivity : FragmentActivity() {
 
     override fun onStart() {
         super.onStart()
+        fingerprint = ::askFingerprint.takeIf { canAsk(BIOMETRIC_WEAK) }
+        phoneLock = ::askPhoneLock.takeIf { canAsk(BIOMETRIC_WEAK or DEVICE_CREDENTIAL) }
         lock.onShown()
         viewModel.onShown()
     }
@@ -91,20 +100,27 @@ class MainActivity : FragmentActivity() {
         else -> null
     }?.toString()
 
-    /** Null if this phone has no fingerprint or face set up. */
-    private fun fingerprint(): AskFingerprint? {
-        val canAsk = BiometricManager.from(this).canAuthenticate(BIOMETRIC_WEAK) == BiometricManager.BIOMETRIC_SUCCESS
-        return if (canAsk) ::askFingerprint else null
+    /** Whether this phone has any of [authenticators] set up. */
+    private fun canAsk(authenticators: Int) =
+        BiometricManager.from(this).canAuthenticate(authenticators) == BiometricManager.BIOMETRIC_SUCCESS
+
+    private fun askFingerprint(onSuccess: () -> Unit) = ask(onSuccess) {
+        setAllowedAuthenticators(BIOMETRIC_WEAK)
+        setNegativeButtonText(getString(R.string.use_pin))
     }
 
-    private fun askFingerprint(onSuccess: () -> Unit) {
+    /** Fingerprint or face, and otherwise the phone's PIN, pattern or password. Android adds the button for that. */
+    private fun askPhoneLock(onSuccess: () -> Unit) = ask(onSuccess) {
+        setAllowedAuthenticators(BIOMETRIC_WEAK or DEVICE_CREDENTIAL)
+    }
+
+    private fun ask(onSuccess: () -> Unit, choose: BiometricPrompt.PromptInfo.Builder.() -> Unit) {
         val callback = object : BiometricPrompt.AuthenticationCallback() {
             override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) = onSuccess()
         }
         val text = BiometricPrompt.PromptInfo.Builder()
             .setTitle(getString(R.string.app_name))
-            .setNegativeButtonText(getString(R.string.use_pin))
-            .setAllowedAuthenticators(BIOMETRIC_WEAK)
+            .apply(choose)
             .build()
         BiometricPrompt(this, ContextCompat.getMainExecutor(this), callback).authenticate(text)
     }
