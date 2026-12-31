@@ -420,7 +420,7 @@ Plan: [V2 documents](v2/00-proposed-scope.md), scope and decisions approved 21 D
 
 ### App lock with the phone's own lock
 - [x] Written on 31 December 2026: App lock can use whatever opens the phone (fingerprint, face, PIN, pattern or password) without a separate app PIN. The separate PIN stays, and people who use it are not switched
-- [ ] Build and tests passed on GitHub, and tried on the phone in the test app
+- [x] Build and tests passed on GitHub (build 103), and tried on the phone in the test app on 31 December 2026: works
 - [ ] Released
 
 ### Play Store, closed testing ([v2/24](v2/24-closed-testing.md))

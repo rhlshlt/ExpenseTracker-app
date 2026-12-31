@@ -70,7 +70,7 @@ PRIVATE
 • Works offline, and without an account
 • Synced entries and backups are encrypted on your phone before they are sent
 • No advertising
-• Lock the app with a PIN or your fingerprint
+• Lock the app with your phone's lock or a separate PIN
 
 In English and Hindi, with a light and a dark theme.
 
@@ -121,7 +121,7 @@ HisaabSaathi में आपका अपना खर्च और दोस�
 • बिना इंटरनेट और बिना अकाउंट के भी चलता है
 • सिंक और बैकअप का डेटा भेजे जाने से पहले आपके फ़ोन पर एन्क्रिप्ट होता है
 • कोई विज्ञापन नहीं
-• PIN या फ़िंगरप्रिंट से ऐप को लॉक करें
+• फ़ोन के लॉक या अलग PIN से ऐप को लॉक करें
 
 हिंदी और अंग्रेज़ी में, लाइट और डार्क थीम के साथ।
 
