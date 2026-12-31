@@ -78,10 +78,12 @@ dd { margin: 0; color: var(--soft); }
   background: var(--teal); color: var(--on-teal); font-weight: 650; text-decoration: none;
 }
 .field .button { background: #82d5c8; color: #003731; }
+.button.second { background: transparent; color: var(--teal); border: 2px solid var(--teal); }
 .join { max-width: 520px; margin: 0 auto; }
 .join h1 { font-size: clamp(30px, 7vw, 42px); }
 .join ol { padding-left: 24px; }
 .join li { margin-bottom: 10px; padding-left: 4px; }
+.join .gains { padding-left: 22px; margin: 0 0 16px; }
 .hindi { border-top: 1px solid var(--line); margin-top: 36px; padding-top: 28px; }
 .install-top { padding-top: 12px; }
 .install-top p:last-child { margin: 0; }
