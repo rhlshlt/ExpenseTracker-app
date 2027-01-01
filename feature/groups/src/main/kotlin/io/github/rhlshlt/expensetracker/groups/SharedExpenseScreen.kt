@@ -120,7 +120,8 @@ fun SharedExpenseScreen(
                 state.addedBy?.let { AddedBy(it) }
                 ExpenseForm(groupId, state, viewModel, onAddAccount) {
                     if (state.isNew && onMoveTo != null) {
-                        val draftNow = EntryDraft(state.amount, state.title)
+                        val payment = draft?.payment?.copy(date = state.date, accountId = state.accountId)
+                        val draftNow = EntryDraft(state.amount, state.title, payment)
                         DestinationPicker(
                             selected = groupId,
                             hasTyped = !draftNow.isEmpty,

@@ -85,6 +85,7 @@ import io.github.rhlshlt.expensetracker.personal.LoanReturnScreen
 import io.github.rhlshlt.expensetracker.personal.LoanReturnTarget
 import io.github.rhlshlt.expensetracker.personal.LoanScreen
 import io.github.rhlshlt.expensetracker.personal.LoansScreen
+import io.github.rhlshlt.expensetracker.personal.MessagePayment
 import io.github.rhlshlt.expensetracker.personal.RecentlyDeletedScreen
 import io.github.rhlshlt.expensetracker.personal.RecurringScreen
 import io.github.rhlshlt.expensetracker.personal.RuleEditorScreen
@@ -123,15 +124,27 @@ internal data class GroupKey(val id: String) : NavKey
 @Serializable
 internal data class GroupEditorKey(val id: String? = null) : NavKey
 
-/** [id] is null when adding. */
+/** What goes along when the user picks another place for a new entry. The date is ISO text. */
 @Serializable
-internal data class SharedExpenseKey(
-    val groupId: String,
-    val id: String? = null,
-    /** What was typed before choosing this group in New Entry. */
-    val draftAmount: String = "",
-    val draftTitle: String = "",
-) : NavKey
+internal data class DraftKey(
+    val amount: String,
+    val title: String,
+    val messageId: String? = null,
+    val type: EntryType = EntryType.Expense,
+    val date: String = "",
+    val accountId: String? = null,
+) {
+    fun draft() = EntryDraft(amount, title, messageId?.let { MessagePayment(it, type, LocalDate.parse(date), accountId) })
+}
+
+private fun EntryDraft.key(): DraftKey? = when (val from = payment) {
+    null -> DraftKey(amount, title).takeIf { !isEmpty }
+    else -> DraftKey(amount, title, from.messageId, from.type, from.date.toString(), from.accountId)
+}
+
+/** [id] is null when adding. The draft is what was typed before choosing this group in New Entry. */
+@Serializable
+internal data class SharedExpenseKey(val groupId: String, val id: String? = null, val draft: DraftKey? = null) : NavKey
 
 /** With [memberId], an invitation for that person only. */
 @Serializable
@@ -172,7 +185,7 @@ internal data class SettlementKey(
 
 /** [id] is null when adding. The draft is what was typed in a group's form before choosing Personal. */
 @Serializable
-internal data class EntryEditorKey(val id: String? = null, val draftAmount: String = "", val draftTitle: String = "") : NavKey
+internal data class EntryEditorKey(val id: String? = null, val draft: DraftKey? = null) : NavKey
 
 @Serializable
 internal data object LoansKey : NavKey
@@ -182,7 +195,7 @@ internal data class LoanKey(val id: String) : NavKey
 
 /** [id] is null when adding. The draft is what was typed in another form before choosing Borrow / Lend. */
 @Serializable
-internal data class LoanEditorKey(val id: String? = null, val draftAmount: String = "", val draftNote: String = "") : NavKey
+internal data class LoanEditorKey(val id: String? = null, val draft: DraftKey? = null) : NavKey
 
 /** [id] is null when adding. */
 @Serializable
@@ -440,7 +453,7 @@ private fun MainScreens(
                     onClose = backStack::close,
                     onDeleted = { id -> offerUndo { viewModel.restoreGroupRecord(id) } },
                     onAddAccount = { backStack.open(AccountEditorKey()) },
-                    draft = EntryDraft(key.draftAmount, key.draftTitle).takeIf { !it.isEmpty },
+                    draft = key.draft?.draft(),
                     onMoveTo = { groupId, draft -> backStack.switchEntry(groupId, draft) },
                 )
             }
@@ -509,7 +522,7 @@ private fun MainScreens(
                     onDeleted = { id -> offerUndo { viewModel.restoreEntry(id) } },
                     onAddAccount = { backStack.open(AccountEditorKey()) },
                     onAddCategory = { backStack.open(CategoryEditorKey(null, it)) },
-                    draft = EntryDraft(key.draftAmount, key.draftTitle).takeIf { !it.isEmpty },
+                    draft = key.draft?.draft(),
                     onMoveTo = { groupId, draft -> backStack.switchEntry(groupId, draft) },
                 )
             }
@@ -521,6 +534,7 @@ private fun MainScreens(
                     onAddAccount = { backStack.open(AccountEditorKey()) },
                     onAddCategory = { backStack.open(CategoryEditorKey(null, it)) },
                     message = key.message(),
+                    onMoveTo = { place, draft -> backStack.switchEntry(place, draft) },
                 )
             }
             entry<AccountEditorKey> { key -> AccountEditorScreen(key.id, onClose = backStack::close) }
@@ -581,7 +595,7 @@ private fun MainScreens(
                         if (backStack.last() == LoanKey(id)) backStack.close()
                         offerUndo { viewModel.restoreLoan(id) }
                     },
-                    draft = EntryDraft(key.draftAmount, key.draftNote).takeIf { !it.isEmpty },
+                    draft = key.draft?.draft(),
                     onMoveTo = { place, draft -> backStack.switchEntry(place, draft) },
                 )
             }
@@ -685,9 +699,9 @@ internal fun MutableList<NavKey>.switchEntry(place: String?, draft: EntryDraft) 
 
 /** The form for something new. [place] is null for Personal, [LOANS] for Borrow / Lend, or a group's ID. */
 private fun newEntryKey(place: String?, draft: EntryDraft = EntryDraft()): NavKey = when (place) {
-    null -> EntryEditorKey(draftAmount = draft.amount, draftTitle = draft.title)
-    LOANS -> LoanEditorKey(draftAmount = draft.amount, draftNote = draft.title)
-    else -> SharedExpenseKey(place, draftAmount = draft.amount, draftTitle = draft.title)
+    null -> EntryEditorKey(draft = draft.key())
+    LOANS -> LoanEditorKey(draft = draft.key())
+    else -> SharedExpenseKey(place, draft = draft.key())
 }
 
 /** Never removes the last screen, even if a screen asks to close twice. */

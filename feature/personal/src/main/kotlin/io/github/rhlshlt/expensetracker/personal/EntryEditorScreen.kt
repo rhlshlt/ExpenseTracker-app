@@ -90,8 +90,13 @@ fun EntryEditorScreen(
                     DestinationPicker(
                         selected = null,
                         hasTyped = state.hasTyped,
-                        kept = stringResource(R.string.destination_kept_personal),
-                        onMove = { place -> if (place != null) onMoveTo(place, EntryDraft(state.amount, state.description)) },
+                        kept = stringResource(
+                            if (state.payment == null) R.string.destination_kept_personal else R.string.destination_kept_message,
+                        ),
+                        offersGroups = state.payment.fitsGroups,
+                        onMove = { place ->
+                            if (place != null) onMoveTo(place, EntryDraft(state.amount, state.description, state.payment))
+                        },
                     )
                 }
             }

@@ -27,6 +27,7 @@ import io.github.rhlshlt.expensetracker.domain.splitBill
 import io.github.rhlshlt.expensetracker.domain.splitExpense
 import io.github.rhlshlt.expensetracker.personal.EntryDraft
 import io.github.rhlshlt.expensetracker.personal.EntryMemory
+import io.github.rhlshlt.expensetracker.personal.UsedMessages
 import java.time.LocalDate
 import java.util.UUID
 import kotlinx.coroutines.async
@@ -161,6 +162,7 @@ class SharedExpenseViewModel(
     private val groups: GroupsRepository,
     private val personal: PersonalRepository,
     private val memory: EntryMemory,
+    private val usedMessages: UsedMessages,
     today: LocalDate = LocalDate.now(),
     /** What was typed in the other form before the user chose this group. */
     private val draft: EntryDraft? = null,
@@ -205,11 +207,13 @@ class SharedExpenseViewModel(
                     habits = habits,
                 )
                 if (expense == null) {
-                    loaded.withDefaults(ledger.group.me?.id).let { if (draft == null) it else it.copy(amount = draft.amount, title = draft.title) }
+                    loaded.withDefaults(ledger.group.me?.id).let { if (draft == null) it else it.with(draft) }
                 } else {
                     loaded.with(expense)
                 }
             }
+            // Also suggests a category, as if it had been typed here.
+            if (expense == null && draft != null) setTitle(draft.title)
             launch { personal.accounts.collect { latest -> mutableState.update { it.copy(allAccounts = latest) } } }
         }
     }
@@ -217,6 +221,12 @@ class SharedExpenseViewModel(
     /** Only the user takes part at first: they add whoever shares it, so nobody owes anything by accident. */
     private fun SharedExpenseState.withDefaults(me: String?) =
         copy(included = setOfNotNull(me), payerId = me)
+
+    private fun SharedExpenseState.with(draft: EntryDraft): SharedExpenseState {
+        val filled = copy(amount = draft.amount)
+        // If the message's account is not known, the usual one would probably be wrong, so the user has to choose.
+        return draft.payment?.let { filled.copy(date = it.date, accountId = it.accountId) } ?: filled
+    }
 
     private fun SharedExpenseState.with(expense: SharedExpense) = copy(
         amount = amountForEditing(expense.totalPaise),
@@ -363,6 +373,7 @@ class SharedExpenseViewModel(
                 ),
                 accountId = state.accountId.takeIf { state.needsAccount },
             )
+            draft?.payment?.let { usedMessages.add(it.messageId, state.id) }
             mutableState.update { it.copy(outcome = SharedExpenseState.Outcome.Saved) }
         }
     }
