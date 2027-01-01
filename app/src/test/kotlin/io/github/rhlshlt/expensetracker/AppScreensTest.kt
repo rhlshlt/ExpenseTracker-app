@@ -1,5 +1,6 @@
 package io.github.rhlshlt.expensetracker
 
+import android.content.ComponentName
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
@@ -71,6 +72,29 @@ class AppScreensTest {
 
         button("Later").performClick()
         compose.onNodeWithText("New version", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `the setting for bank messages opens its page where the app can notice them`() {
+        val service = ComponentName(compose.activity, MessageListener::class.java)
+        shadowOf(compose.activity.packageManager).addServiceIfNotPresent(service)
+        start()
+        compose.onNodeWithContentDescription("Settings").performClick()
+        button("Notice bank messages").performScrollTo().assertTextContains("Offers to add a payment when its message arrives").performClick()
+        compose.onNodeWithText("This is off").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the downloaded app says that bank messages need the Play Store version`() {
+        // Like the website version, which leaves the service out of its manifest.
+        shadowOf(compose.activity.packageManager).removeService(ComponentName(compose.activity, MessageListener::class.java))
+        start()
+        compose.onNodeWithContentDescription("Settings").performClick()
+        button("Notice bank messages").performScrollTo()
+            .assertTextContains("Only works in the Play Store version. Tap to see how to get it").performClick()
+
+        assertEquals("https://rhlshlt.github.io/install/", shadowOf(compose.activity).nextStartedActivity.dataString)
+        compose.onNodeWithText("This is off").assertDoesNotExist()
     }
 
     @Test

@@ -331,6 +331,7 @@
     <string name="message_which_account">मैसेज में नहीं लिखा है कि कौन-सा कार्ड या खाता था। उसे नीचे चुनें।</string>
     <string name="detection">बैंक संदेश पहचानें</string>
     <string name="detection_details">भुगतान का संदेश आने पर उसे जोड़ने के लिए पूछता है</string>
+    <string name="detection_play_only">यह सिर्फ़ Play Store वाले ऐप में चलता है। उसे पाने का तरीका देखने के लिए टैप करें</string>
     <string name="destination_label">किसके लिए</string>
     <string name="destination_personal">निजी</string>
     <string name="destination_title">किसमें जोड़ें</string>

@@ -49,6 +49,7 @@ import io.github.rhlshlt.expensetracker.personal.LoanScreen
 import io.github.rhlshlt.expensetracker.personal.LoansScreen
 import io.github.rhlshlt.expensetracker.personal.RecurringScreen
 import io.github.rhlshlt.expensetracker.personal.RuleEditorScreen
+import io.github.rhlshlt.expensetracker.personal.SettingsScreen
 import io.github.rhlshlt.expensetracker.settings.LockScreen
 import io.github.rhlshlt.expensetracker.settings.LockSettingsScreen
 import io.github.rhlshlt.expensetracker.settings.ThemeScreen
@@ -384,6 +385,16 @@ class ScreenshotTest {
 
     @Test
     fun lockSettingsOff() = capture("lock-off", qualifiers = "+w411dp-h1100dp") { LockSettingsScreen(openLock(), {}, {}, {}) }
+
+    @Test
+    fun settingsDownloaded() = capture("settings-downloaded", qualifiers = "+w411dp-h1100dp") {
+        SettingsScreen({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, canNoticeMessages = false, version = "0.13.3")
+    }
+
+    @Test
+    fun settingsDownloadedHindi() = capture("settings-downloaded-hindi", qualifiers = "+hi-w411dp-h1100dp") {
+        SettingsScreen({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, canNoticeMessages = false, version = "0.13.3")
+    }
 
     @Test
     fun lockScreenPhone() {

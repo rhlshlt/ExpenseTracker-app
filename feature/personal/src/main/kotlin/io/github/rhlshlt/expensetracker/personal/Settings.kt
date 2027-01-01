@@ -43,8 +43,9 @@ fun SettingsScreen(
     onOpenLock: () -> Unit,
     onOpenTheme: () -> Unit,
     onOpenAccount: () -> Unit,
-    /** Null if this version of the app cannot notice messages. */
-    onOpenDetection: (() -> Unit)?,
+    onOpenDetection: () -> Unit,
+    /** Otherwise the setting only says which version of the app can. */
+    canNoticeMessages: Boolean,
     version: String,
 ) {
     ListScaffold(stringResource(R.string.settings), onClose) {
@@ -61,9 +62,11 @@ fun SettingsScreen(
         SettingRow(stringResource(R.string.recurring), stringResource(R.string.recurring_details), onOpenRecurring)
         SettingRow(stringResource(R.string.budgets), stringResource(R.string.budgets_details), onOpenBudgets)
         SettingRow(stringResource(R.string.loans), stringResource(R.string.loans_details), onOpenLoans)
-        if (onOpenDetection != null) {
-            SettingRow(stringResource(R.string.detection), stringResource(R.string.detection_details), onOpenDetection)
-        }
+        SettingRow(
+            title = stringResource(R.string.detection),
+            details = stringResource(if (canNoticeMessages) R.string.detection_details else R.string.detection_play_only),
+            onClick = onOpenDetection,
+        )
         SettingRow(stringResource(R.string.deleted), stringResource(R.string.deleted_details), onOpenDeleted)
         Text(
             text = stringResource(R.string.version, version),
