@@ -540,6 +540,8 @@ private fun MainScreens(
             entry<AccountEditorKey> { key -> AccountEditorScreen(key.id, onClose = backStack::close) }
             entry<SettingsKey> {
                 val context = LocalContext.current
+                val canNoticeMessages = remember(context) { MessageAccess.isOffered(context) }
+                val installPage = stringResource(R.string.update_page)
                 SettingsScreen(
                     onClose = backStack::close,
                     onOpenCategories = { backStack.open(CategoriesKey) },
@@ -552,7 +554,8 @@ private fun MainScreens(
                     onOpenLock = { backStack.open(LockKey) },
                     onOpenTheme = { backStack.open(ThemeKey) },
                     onOpenAccount = { backStack.open(AccountKey) },
-                    onOpenDetection = { backStack.open(DetectionKey) }.takeIf { MessageAccess.isOffered(context) },
+                    onOpenDetection = { if (canNoticeMessages) backStack.open(DetectionKey) else openPage(context, installPage) },
+                    canNoticeMessages = canNoticeMessages,
                     version = appVersion(),
                 )
             }

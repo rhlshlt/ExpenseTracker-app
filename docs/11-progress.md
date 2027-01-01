@@ -117,7 +117,8 @@
 - [x] The same: checks passed on GitHub, and the user confirmed it in the test app (build 115) on 1 January 2027
 - [x] Released as 0.13.2: tag `v0.13.2` on `ae9e2f2`, website file 2030 and Play file 2031, public download checked, `version.txt` published
 - [x] The install page offers the Play Store first and explains why; the direct download is the second choice
-- [ ] Idea, not decided: the downloaded app says in Settings that bank messages need the Play Store version
+- [x] Written: the downloaded app says in Settings that noticing bank messages needs the Play Store version, and opens the install page (branch `feature/play-store-reminder`)
+- [ ] The same: checks on GitHub, and tried in the downloaded app. The test app can notice messages, so it does not show this
 - [x] Decided on 25 December 2026: the Play Store version gets it, the website version does not ([v2/22](v2/22-play-internal-testing.md)). In India, Play Protect [can refuse to install](https://developers.google.com/android/play-protect/warning-dev-guidance) an app that declares this access when it comes from a browser, chat or file manager. It is declared in `app/src/messages/AndroidManifest.xml`, used by the test and Play versions. The privacy policy must describe it before the first upload
 
 ### Next: step 7, trial with friends

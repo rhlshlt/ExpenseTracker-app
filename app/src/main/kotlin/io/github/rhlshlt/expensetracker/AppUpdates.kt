@@ -143,7 +143,7 @@ internal fun UpdateNotice(version: String, onLater: () -> Unit) {
     }
 }
 
-private fun openPage(context: Context, page: String) {
+internal fun openPage(context: Context, page: String) {
     try {
         context.startActivity(Intent(Intent.ACTION_VIEW, page.toUri()))
     } catch (_: ActivityNotFoundException) {
