@@ -28,6 +28,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.rhlshlt.expensetracker.data.LoansRepository
 import io.github.rhlshlt.expensetracker.data.PersonalRepository
 import io.github.rhlshlt.expensetracker.domain.Account
+import io.github.rhlshlt.expensetracker.domain.EntryType
 import io.github.rhlshlt.expensetracker.domain.Loan
 import io.github.rhlshlt.expensetracker.domain.LoanSide
 import io.github.rhlshlt.expensetracker.domain.amountForEditing
@@ -87,7 +88,8 @@ class LoanEditorViewModel(
     private val loanId: String?,
     private val loans: LoansRepository,
     personal: PersonalRepository,
-    draft: EntryDraft? = null,
+    private val usedMessages: UsedMessages,
+    private val draft: EntryDraft? = null,
     today: LocalDate = LocalDate.now(),
 ) : ViewModel() {
 
@@ -106,7 +108,7 @@ class LoanEditorViewModel(
                         accountId = accounts.firstOrNull { !it.isArchived }?.id,
                         amount = draft?.amount.orEmpty(),
                         note = draft?.title.orEmpty(),
-                    )
+                    ).let { if (draft?.payment == null) it else it.with(draft.payment) }
                 } else {
                     loaded.copy(
                         side = loan.side,
@@ -123,6 +125,13 @@ class LoanEditorViewModel(
             }
         }
     }
+
+    /** Money that went out was lent, money that came in was borrowed. */
+    private fun LoanEditorState.with(payment: MessagePayment) = copy(
+        side = if (payment.type == EntryType.Expense) LoanSide.Lent else LoanSide.Borrowed,
+        date = payment.date,
+        accountId = payment.accountId,
+    )
 
     fun change(update: (LoanEditorState) -> LoanEditorState) = mutableState.update(update)
 
@@ -148,6 +157,7 @@ class LoanEditorViewModel(
         )
         viewModelScope.launch {
             loans.saveLoan(loan)
+            draft?.payment?.let { usedMessages.add(it.messageId, loan.id) }
             mutableState.update { it.copy(outcome = LoanEditorState.Outcome.Saved) }
         }
     }
@@ -208,11 +218,17 @@ fun LoanEditorScreen(
         if (state.isLoaded) {
             LoanForm(state, viewModel) {
                 if (state.isNew) {
+                    val payment = draft?.payment?.copy(
+                        type = if (state.side == LoanSide.Lent) EntryType.Expense else EntryType.Income,
+                        date = state.date,
+                        accountId = state.accountId,
+                    )
                     DestinationPicker(
                         selected = LOANS,
                         hasTyped = state.hasTyped,
                         kept = stringResource(R.string.loan_kept),
-                        onMove = { place -> onMoveTo(place, EntryDraft(state.amount, state.note)) },
+                        offersGroups = payment.fitsGroups,
+                        onMove = { place -> onMoveTo(place, EntryDraft(state.amount, state.note, payment)) },
                     )
                 }
             }

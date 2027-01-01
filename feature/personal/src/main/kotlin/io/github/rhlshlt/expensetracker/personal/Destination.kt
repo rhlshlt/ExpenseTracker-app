@@ -45,7 +45,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import io.github.rhlshlt.expensetracker.data.GroupsRepository
+import io.github.rhlshlt.expensetracker.domain.EntryType
 import io.github.rhlshlt.expensetracker.domain.Group
+import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -63,9 +65,15 @@ data class Destination(val id: String, val name: String)
 const val LOANS = "loans"
 
 /** What was typed, carried to the other form when the user picks another destination. */
-data class EntryDraft(val amount: String = "", val title: String = "") {
-    val isEmpty: Boolean get() = amount.isBlank() && title.isBlank()
+data class EntryDraft(val amount: String = "", val title: String = "", val payment: MessagePayment? = null) {
+    val isEmpty: Boolean get() = amount.isBlank() && title.isBlank() && payment == null
 }
+
+/** What else is known about a payment that came from a bank message. Without an account the user has to choose one. */
+data class MessagePayment(val messageId: String, val type: EntryType, val date: LocalDate, val accountId: String?)
+
+/** Money that came in would turn into an expense there. */
+val MessagePayment?.fitsGroups: Boolean get() = this == null || type == EntryType.Expense
 
 /** Where new entries start: the group the user asked for on this phone, [LOANS], or null for Personal. */
 class EntryStart(private val preferences: SharedPreferences) {
@@ -111,13 +119,19 @@ class DestinationsViewModel(
 /**
  * Says where a new expense goes, and lets the user change it: Personal, money borrowed or lent, or
  * one of their groups. [selected] is null for Personal and [LOANS] for borrowed or lent. With
- * [hasTyped] it asks before moving; [kept] says what stays behind.
+ * [hasTyped] it asks before moving; [kept] says what stays behind. Groups are left out without [offersGroups].
  */
 @Composable
-fun DestinationPicker(selected: String?, hasTyped: Boolean, kept: String, onMove: (String?) -> Unit) {
+fun DestinationPicker(
+    selected: String?,
+    hasTyped: Boolean,
+    kept: String,
+    offersGroups: Boolean = true,
+    onMove: (String?) -> Unit,
+) {
     val viewModel = koinViewModel<DestinationsViewModel>()
     val groups by viewModel.destinations.collectAsStateWithLifecycle()
-    val destinations = listOf(Destination(LOANS, stringResource(R.string.destination_loans))) + groups
+    val destinations = listOf(Destination(LOANS, stringResource(R.string.destination_loans))) + groups.takeIf { offersGroups }.orEmpty()
     val startId by viewModel.startId.collectAsStateWithLifecycle()
     var isOpen by rememberSaveable { mutableStateOf(false) }
     var isStart by rememberSaveable { mutableStateOf(false) }

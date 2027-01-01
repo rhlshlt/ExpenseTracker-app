@@ -55,6 +55,7 @@ import io.github.rhlshlt.expensetracker.domain.SplitType
 import io.github.rhlshlt.expensetracker.groups.groupsModule
 import io.github.rhlshlt.expensetracker.personal.EntryMemory
 import io.github.rhlshlt.expensetracker.personal.EntryStart
+import io.github.rhlshlt.expensetracker.personal.UsedMessages
 import io.github.rhlshlt.expensetracker.personal.personalModule
 import io.github.rhlshlt.expensetracker.settings.AppLock
 import io.github.rhlshlt.expensetracker.settings.ThemeSettings
@@ -476,6 +477,10 @@ class FakeRepositoryRule(val repository: FakeRepository = FakeRepository()) : Ex
             single {
                 val context = ApplicationProvider.getApplicationContext<Context>()
                 EntryStart(context.getSharedPreferences("entry-start", Context.MODE_PRIVATE))
+            }
+            single {
+                val context = ApplicationProvider.getApplicationContext<Context>()
+                UsedMessages(context.getSharedPreferences("used-messages", Context.MODE_PRIVATE))
             }
             single {
                 val context = ApplicationProvider.getApplicationContext<Context>()

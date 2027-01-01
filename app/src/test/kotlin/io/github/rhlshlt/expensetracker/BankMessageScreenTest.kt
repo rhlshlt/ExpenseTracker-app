@@ -3,6 +3,7 @@ package io.github.rhlshlt.expensetracker
 import android.content.ClipData
 import android.content.ClipboardManager
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
@@ -28,10 +29,12 @@ import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.koin.compose.viewmodel.koinViewModel
 
 @RunWith(AndroidJUnit4::class)
 class BankMessageScreenTest {
@@ -145,6 +148,102 @@ class BankMessageScreenTest {
         val accounts = runBlocking { storage.repository.accounts.first() }
         assertEquals("5789", accounts.first { it.id == "bank" }.lastDigits)
         compose.onNodeWithContentDescription("Add expense").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a payment from a message can go to a group, and is then known as added`() {
+        addBank(lastDigits = "5789")
+        runBlocking { storage.groups.addExamples() }
+        val app = openInApp(message)
+        button("For").performScrollTo().assertTextContains("Personal")
+        moveTo("Goa trip")
+
+        field("Total").performScrollTo().assertTextContains("854")
+        button("Save to Goa trip").performClick()
+        compose.waitForIdle()
+        val added = storage.groups.expenses.value.single { it.title == "TEST SHOP" }
+        assertEquals("goa", added.groupId)
+        assertEquals(854_00L, added.totalPaise)
+        assertEquals(LocalDate.of(2026, 11, 8), added.date)
+        assertEquals("bank", storage.groups.accounts[added.id])
+        // The message's own ID follows from its text, so it must not leave the phone.
+        assertNotEquals(message.id, added.id)
+        assertTrue(entries().isEmpty())
+
+        // The real storage lists the user's part of a group expense among the entries.
+        saveEntry(added.id, "TEST SHOP", "system:other")
+        app().openMessage(message)
+        compose.waitForIdle()
+        compose.onNodeWithText("You already added this message. Saving adds it a second time.").assertIsDisplayed()
+    }
+
+    @Test
+    fun `an unknown account has to be chosen in a group as well`() {
+        addBank(lastDigits = null)
+        runBlocking { storage.groups.addExamples() }
+        val before = storage.groups.expenses.value.size
+        openInApp(message)
+        moveTo("Goa trip")
+        button("Save to Goa trip").performClick()
+        compose.waitForIdle()
+        assertEquals(before, storage.groups.expenses.value.size)
+
+        button("My bank").performScrollTo().performClick()
+        button("Save to Goa trip").performClick()
+        compose.waitForIdle()
+        val added = storage.groups.expenses.value.single { it.title == "TEST SHOP" }
+        assertEquals("bank", storage.groups.accounts[added.id])
+    }
+
+    @Test
+    fun `going to a group and back to personal loses nothing from the message`() {
+        addBank(lastDigits = "5789")
+        runBlocking { storage.groups.addExamples() }
+        openInApp(message)
+        moveTo("Goa trip")
+        moveTo("Personal")
+        button("Save to Personal").performClick()
+        compose.waitForIdle()
+
+        val saved = entries().single()
+        assertEquals(message.id, saved.id)
+        assertEquals("bank", saved.accountId)
+        assertEquals(854_00L, saved.amountPaise)
+        assertEquals(LocalDate.of(2026, 11, 8), saved.date)
+    }
+
+    @Test
+    fun `money that came in can be a loan, but not a group expense`() {
+        addBank(lastDigits = "5789")
+        runBlocking { storage.groups.addExamples() }
+        openInApp(message.copy(type = EntryType.Income))
+        button("For").performScrollTo().performClick()
+        button("Goa trip").assertDoesNotExist()
+        button("Borrow / Lend").performClick()
+        button("Move").performClick()
+        compose.waitForIdle()
+
+        button("I borrowed").performScrollTo().assertIsSelected()
+        button("My bank").performScrollTo().assertIsSelected()
+    }
+
+    /** Opens the message the way its notification does. Returns what can open another. */
+    private fun openInApp(message: BankMessage): () -> AppViewModel {
+        lateinit var app: AppViewModel
+        compose.setContent {
+            app = koinViewModel<AppViewModel>()
+            LaunchedEffect(Unit) { app.openMessage(message) }
+            ExpenseTheme { ExpenseApp(openLock(), null, viewModel = app) }
+        }
+        compose.waitForIdle()
+        return { app }
+    }
+
+    private fun moveTo(place: String) {
+        button("For").performScrollTo().performClick()
+        button(place).performClick()
+        button("Move").performClick()
+        compose.waitForIdle()
     }
 
     private fun open(message: BankMessage?) =

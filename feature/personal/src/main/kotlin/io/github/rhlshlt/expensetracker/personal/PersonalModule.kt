@@ -13,6 +13,7 @@ val personalModule = module {
             parameters.getOrNull<String>(),
             get(),
             get(),
+            get(),
             message = parameters.getOrNull<BankMessage>(),
             draft = parameters.getOrNull<EntryDraft>(),
         )
@@ -20,7 +21,7 @@ val personalModule = module {
     viewModel { LoansViewModel(get()) }
     viewModel { parameters -> LoanViewModel(parameters.get(), get(), get()) }
     viewModel { parameters ->
-        LoanEditorViewModel(parameters.getOrNull<String>(), get(), get(), draft = parameters.getOrNull<EntryDraft>())
+        LoanEditorViewModel(parameters.getOrNull<String>(), get(), get(), get(), draft = parameters.getOrNull<EntryDraft>())
     }
     viewModel { parameters -> LoanReturnViewModel(parameters.get(), get(), get()) }
     viewModel { DestinationsViewModel(get(), get(), get()) }

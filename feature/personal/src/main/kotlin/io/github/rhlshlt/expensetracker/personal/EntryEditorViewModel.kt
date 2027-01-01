@@ -56,10 +56,15 @@ data class EntryEditorState(
      * Empty if the message has none.
      */
     val unknownDigits: String? = null,
+    /** The bank message the form was filled in from. */
+    val messageId: String? = null,
     val outcome: Outcome? = null,
 ) {
     /** Something was typed that would be lost by starting over. */
     val hasTyped: Boolean get() = amount.isNotBlank() || description.isNotBlank() || tags.isNotEmpty()
+
+    /** What goes along to another form, besides the amount and the description. */
+    val payment: MessagePayment? get() = messageId?.let { MessagePayment(it, type, date, accountId) }
 
     sealed interface Outcome {
         data object Saved : Outcome
@@ -92,6 +97,7 @@ class EntryEditorViewModel(
     private val entryId: String?,
     private val repository: PersonalRepository,
     private val memory: EntryMemory,
+    private val usedMessages: UsedMessages,
     private val today: LocalDate = LocalDate.now(),
     message: BankMessage? = null,
     /** What was typed in the group form before the user chose Personal. */
@@ -121,7 +127,7 @@ class EntryEditorViewModel(
                     allAccounts = accounts,
                     knownTags = habits.tags,
                     habits = habits.categories,
-                    isLoaded = message == null,
+                    isLoaded = message == null && draft == null,
                 )
                 if (entry == null) {
                     // Most people pay from the same account each time.
@@ -145,7 +151,10 @@ class EntryEditorViewModel(
                 fill(message)
                 mutableState.update { it.copy(isLoaded = true) }
             }
-            if (draft != null) mutableState.update { it.copy(amount = draft.amount, description = draft.title) }
+            if (draft != null) {
+                fill(draft)
+                mutableState.update { it.copy(isLoaded = true) }
+            }
             // Keeps up with accounts and categories added from within this screen.
             launch { repository.accounts.collect { latest -> mutableState.update { it.copy(allAccounts = latest) } } }
             launch { repository.categories.collect(::updateCategories) }
@@ -157,19 +166,40 @@ class EntryEditorViewModel(
         viewModelScope.launch { fill(readBankMessage(text, today)) }
     }
 
+    /** What was in the other form. */
+    private suspend fun fill(draft: EntryDraft) {
+        mutableState.update { it.copy(amount = draft.amount) }
+        draft.payment?.let { payment ->
+            val notice = if (recognise(payment.messageId)) MessageNotice.AlreadyAdded else MessageNotice.Check
+            setType(payment.type)
+            mutableState.update {
+                it.copy(notice = notice, messageId = payment.messageId, date = payment.date, accountId = payment.accountId)
+            }
+        }
+        setDescription(draft.title)
+    }
+
+    /** True if the message was added already: here, to a group or as a loan. Also decides on [newId]. */
+    private suspend fun recognise(messageId: String): Boolean {
+        val record = usedMessages.recordOf(messageId)
+        val isAdded = repository.entries.first().any { it.id == messageId || it.id == record }
+        // A deleted entry keeps its ID, so adding its message again needs a new one.
+        val isDeleted = repository.deletedEntries.first().any { it.id == messageId }
+        newId = messageId.takeUnless { isAdded || isDeleted }
+        return isAdded
+    }
+
     /** Only fills in. Nothing is saved until the user agrees. */
     private suspend fun fill(message: BankMessage) {
-        val isAdded = repository.entries.first().any { it.id == message.id }
-        // A deleted entry keeps its ID, so adding its message again needs a new one.
-        val isDeleted = repository.deletedEntries.first().any { it.id == message.id }
-        newId = message.id.takeUnless { isAdded || isDeleted || message.amountPaise == null }
+        val isAdded = recognise(message.id)
+        if (message.amountPaise == null) newId = null
         val notice = when {
             message.isOneTimePassword -> MessageNotice.OneTimePassword
             message.amountPaise == null -> MessageNotice.NoAmount
             isAdded -> MessageNotice.AlreadyAdded
             else -> MessageNotice.Check
         }
-        mutableState.update { it.copy(notice = notice, unknownDigits = null) }
+        mutableState.update { it.copy(notice = notice, unknownDigits = null, messageId = message.id.takeIf { message.amountPaise != null }) }
         val amount = message.amountPaise ?: return
 
         message.type?.let(::setType)
