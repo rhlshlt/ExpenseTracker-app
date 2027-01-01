@@ -73,10 +73,11 @@
 | 0.12.1 | 25 December 2026 | The Play file has a higher number than the website file. Nothing new for users, so the website stays on 0.12.0 | In internal testing on the Play Store. Installed on the phone as an update of the website version; checks of data, sync and a real bank message still open |
 | 0.13.0 | 31 December 2026 | App lock can use the phone's own lock: fingerprint, face, PIN, pattern or password | Updated from the Play Store on the phone; the user confirmed the data. The website file passed the checks on GitHub, but is not yet tried on a device. The tablet still to update |
 | 0.13.1 | 31 December 2026 | Editing a group keeps people who join meanwhile, help for a forgotten PIN mentions the face. Server update `0013` | Updated from the Play Store on the phone; the user confirmed the data. The website file passed the checks on GitHub, but is not yet tried on a device. The tablet still to update |
+| 0.13.2 | 1 January 2027 | A payment from a bank message can go to a group or to Borrow / Lend | Updated from the Play Store on the phone; the user confirmed the data. The website file passed the checks on GitHub, but is not yet tried on a device. The tablet still to update |
 
 - Each release is built and signed on GitHub, then attached as `HisaabSaathi.apk` (`EvenUp.apk` before 0.12.0) to the public website repository. The steps are in the [release plan](13-release-plan.md)
 - Install page in English and Hindi: https://rhlshlt.github.io/install/ (tried on the phone, the download matched the published file)
-- `version.txt` on the website says 0.12.0; it is changed only after the new file is public
+- `version.txt` on the website says 0.13.2; it is changed only after the new file is public
 - Invitation links are verified for EvenUp and the test app
 
 **Server and security**
@@ -114,6 +115,9 @@
 - [ ] Noticing messages: tried on the phone with the app closed
 - [x] Written: a payment from a bank message can go to a group or to Borrow / Lend, like any new entry (branch `feature/group-from-message`). The amount, name, date and account go along. Groups are not offered for money that came in
 - [x] The same: checks passed on GitHub, and the user confirmed it in the test app (build 115) on 1 January 2027
+- [x] Released as 0.13.2: tag `v0.13.2` on `ae9e2f2`, website file 2030 and Play file 2031, public download checked, `version.txt` published
+- [x] The install page offers the Play Store first and explains why; the direct download is the second choice
+- [ ] Idea, not decided: the downloaded app says in Settings that bank messages need the Play Store version
 - [x] Decided on 25 December 2026: the Play Store version gets it, the website version does not ([v2/22](v2/22-play-internal-testing.md)). In India, Play Protect [can refuse to install](https://developers.google.com/android/play-protect/warning-dev-guidance) an app that declares this access when it comes from a browser, chat or file manager. It is declared in `app/src/messages/AndroidManifest.xml`, used by the test and Play versions. The privacy policy must describe it before the first upload
 
 ### Next: step 7, trial with friends
