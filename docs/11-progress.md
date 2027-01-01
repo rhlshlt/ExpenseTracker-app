@@ -113,7 +113,7 @@
 - [ ] Messages without digits and AutoPay: checks on GitHub passed; in the test app since build 1074, still to be seen with a real payment
 - [ ] Noticing messages: tried on the phone with the app closed
 - [x] Written: a payment from a bank message can go to a group or to Borrow / Lend, like any new entry (branch `feature/group-from-message`). The amount, name, date and account go along. Groups are not offered for money that came in
-- [ ] The same: checks on GitHub, and tried on the phone
+- [x] The same: checks passed on GitHub, and the user confirmed it in the test app (build 115) on 1 January 2027
 - [x] Decided on 25 December 2026: the Play Store version gets it, the website version does not ([v2/22](v2/22-play-internal-testing.md)). In India, Play Protect [can refuse to install](https://developers.google.com/android/play-protect/warning-dev-guidance) an app that declares this access when it comes from a browser, chat or file manager. It is declared in `app/src/messages/AndroidManifest.xml`, used by the test and Play versions. The privacy policy must describe it before the first upload
 
 ### Next: step 7, trial with friends
